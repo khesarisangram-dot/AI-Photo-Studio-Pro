@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,17 +9,15 @@
 :root{--bg:#0b1020;--panel:#151e35;--panel2:#202d49;--line:#354464;--blue:#477bff;--text:#f5f7ff;--muted:#aab6d0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{text-align:center;padding:22px 12px;background:linear-gradient(120deg,#17294c,#38215c)}
-header h1{margin:0 0 7px;font-size:26px}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#10182c;padding:12px;position:sticky;top:0;z-index:10}
-button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+header{text-align:center;padding:22px;background:linear-gradient(120deg,#17294c,#38215c)}
+header h1{margin:0 0 7px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#10182c;padding:12px}
+button{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:#394866}
 button.danger{background:#b83b55}
-button:disabled{opacity:.5;cursor:not-allowed}
 main{max-width:1400px;margin:auto;padding:16px}
 section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:17px}
-h2{font-size:21px;margin:0 0 14px}
-h3{font-size:16px;margin:8px 0}
+h2{font-size:21px}h3{font-size:16px}
 .small{font-size:13px;line-height:1.5;color:var(--muted)}
 .hidden{display:none!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -41,18 +40,14 @@ video{max-width:100%}
 .preview-wrap{position:relative;background:#05070c;text-align:center;border-radius:10px;overflow:hidden}
 #videoPreview{width:100%;max-height:430px;background:#05070c;object-fit:contain;display:block}
 #captionOverlay{position:absolute;bottom:12%;left:5%;width:90%;text-align:center;font-size:28px;font-weight:bold;color:white;text-shadow:2px 2px 4px #000;pointer-events:none}
-#stickerOverlay{position:absolute;top:10%;right:8%;font-size:42px;pointer-events:none}
+#stickerOverlay{position:absolute;top:10%;right:8%;font-size:42px}
 .timeline{background:#0a1120;border:1px solid #354464;padding:12px;border-radius:9px;margin:12px 0}
 .clip-timeline{min-height:75px;display:flex;flex-wrap:wrap;gap:9px;padding:12px;background:#080e1b;border:1px solid #354464;border-radius:9px;margin-top:10px}
-.clip-item{min-width:125px;max-width:190px;flex:1;padding:10px;background:#263c66;border:2px solid transparent;border-radius:8px;cursor:grab;overflow:hidden}
-.clip-item.selected{border-color:#65a0ff;background:#304e80}
-.clip-item.dragging{opacity:.4}
-.clip-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-.clip-item small{color:#d1def7;font-size:11px}
-.clip-item button{padding:5px 8px;margin-top:7px;font-size:11px}
+.clip-item{min-width:125px;flex:1;padding:10px;background:#263c66;border:2px solid transparent;border-radius:8px;cursor:grab}
+.clip-item.selected{border-color:#65a0ff}
 footer{text-align:center;color:var(--muted);padding:25px}
-@media(max-width:850px){.editor{grid-template-columns:1fr}nav{position:static}.stage{min-height:250px}}
-@media(max-width:500px){header h1{font-size:21px}main{padding:8px}section{padding:11px}.clip-item{min-width:100px}}
+@media(max-width:850px){.editor{grid-template-columns:1fr}}
+@media(max-width:500px){main{padding:8px}section{padding:11px}}
 </style>
 </head>
 <body>
@@ -60,7 +55,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <h1>✨ Sangram AI Photo Studio Pro</h1>
 <p>Free Photo Studio • Professional Video Editor • Online Tools</p>
 </header>
-
 <nav>
 <button onclick="showPage('photo')">Photo Studio</button>
 <button onclick="showPage('video')">Video Editor Pro</button>
@@ -70,8 +64,8 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <button onclick="showPage('articles')">Learning</button>
 <button onclick="showPage('about')">About / Contact</button>
 </nav>
-
 <main>
+
 <div id="photoPage">
 <section>
 <h2>📸 AI Photo Studio</h2>
@@ -80,26 +74,22 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <button class="secondary" onclick="resetPhoto()">Reset Photo</button>
 <button onclick="downloadPhoto()">Download PNG</button>
 </div>
-<p class="small">Upload photo, remove background, edit and download. AI removal needs internet and model download.</p>
+<p id="photoStatus" class="small">Upload photo to start.</p>
 </section>
-
 <section>
 <div class="tabs">
 <button class="tab active" onclick="photoTab('edit',this)">Editor</button>
-<button class="tab" onclick="photoTab('brush',this)">Eraser / Restore</button>
+<button class="tab" onclick="photoTab('brush',this)">Eraser</button>
 <button class="tab" onclick="photoTab('crop',this)">Crop</button>
 <button class="tab" onclick="photoTab('adjust',this)">Adjustments</button>
 </div>
 <div class="editor">
+<div><div class="stage"><canvas id="photoCanvas" width="900" height="650"></canvas></div></div>
 <div>
-<div class="stage"><canvas id="photoCanvas" width="900" height="650"></canvas></div>
-<p id="photoStatus" class="small">Upload a photo to start.</p>
-</div>
-<div class="controls">
 <div class="controlbox" id="editTools">
 <h3>Photo Controls</h3>
 <button id="removeBgBtn" style="width:100%" onclick="removeBackground()">✨ AI Remove Background</button>
-<div class="row" style="margin-top:8px">
+<div class="row">
 <button class="secondary" onclick="rotatePhoto(-90)">↶ Rotate</button>
 <button class="secondary" onclick="rotatePhoto(90)">↷ Rotate</button>
 </div>
@@ -108,28 +98,24 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <button class="secondary" onclick="flipPhoto('v')">Flip V</button>
 </div>
 <label>Zoom</label><input type="range" min="50" max="160" value="100" oninput="setZoom(this.value)">
-<label>Text on photo</label><input id="photoText" placeholder="Enter text">
+<label>Text</label><input id="photoText" placeholder="Enter text">
 <div class="row"><input id="textColor" type="color" value="#ffffff"><input id="textSize" type="number" value="42"></div>
-<button onclick="addPhotoText()" style="width:100%">Add Text</button>
-<div class="row">
-<button class="secondary" onclick="undoPhoto()">Undo</button>
-<button class="secondary" onclick="redoPhoto()">Redo</button>
-</div>
+<button onclick="addPhotoText()">Add Text</button>
+<div class="row"><button class="secondary" onclick="undoPhoto()">Undo</button><button class="secondary" onclick="redoPhoto()">Redo</button></div>
 </div>
 <div class="controlbox hidden" id="brushTools">
 <h3>Brush Tools</h3>
-<button style="width:100%" onclick="setBrush('erase')">Eraser Brush</button>
-<button class="secondary" style="width:100%;margin-top:6px" onclick="setBrush('restore')">Restore Brush</button>
+<button onclick="setBrush('erase')">Eraser</button>
+<button class="secondary" onclick="setBrush('restore')">Restore</button>
 <label>Brush Size</label><input type="range" id="brushSize" min="5" max="150" value="35">
-<p class="small">Restore brush original uploaded image se pixels restore karta hai.</p>
 </div>
 <div class="controlbox hidden" id="cropTools">
 <h3>Crop Photo</h3>
-<label>Left (X)</label><input type="number" id="cropX" value="0">
-<label>Top (Y)</label><input type="number" id="cropY" value="0">
+<label>Left X</label><input type="number" id="cropX" value="0">
+<label>Top Y</label><input type="number" id="cropY" value="0">
 <label>Width</label><input type="number" id="cropW" value="600">
 <label>Height</label><input type="number" id="cropH" value="600">
-<button onclick="cropPhoto()" style="width:100%">Apply Crop</button>
+<button onclick="cropPhoto()">Apply Crop</button>
 </div>
 <div class="controlbox hidden" id="adjustTools">
 <h3>Adjustments</h3>
@@ -147,132 +133,77 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <div id="videoPage" class="hidden">
 <section>
 <h2>🎬 Sangram Video Editor Pro</h2>
-<p class="small">Multiple clips • Timeline • Split • Trim • Reorder • Music • Text • Export</p>
-<div class="toolcard">
-<h3>📁 Import Media</h3>
-<label>Multiple videos select karo</label>
-<input type="file" id="videoUpload" accept="video/*" multiple>
-<label>Background Music / Voice-over</label>
-<input type="file" id="musicUpload" accept="audio/*">
-<p class="small">Videos add karne ke baad timeline mein unhe drag karke order badal sakte ho.</p>
-</div>
-<div class="editor" style="margin-top:14px">
+<label>Upload multiple videos</label><input type="file" id="videoUpload" accept="video/*" multiple>
+<label>Background Music / Voice</label><input type="file" id="musicUpload" accept="audio/*">
+<div class="editor">
 <div>
 <div class="preview-wrap">
 <video id="videoPreview" controls playsinline></video>
-<div id="captionOverlay"></div>
-<div id="stickerOverlay"></div>
+<div id="captionOverlay"></div><div id="stickerOverlay"></div>
 </div>
-<div class="row" style="margin-top:9px">
+<div class="row">
 <button onclick="playSequence()">▶ Play All</button>
-<button class="secondary" onclick="pauseSequence()">⏸ Pause</button>
-<button class="secondary" onclick="stopSequence()">⏹ Stop</button>
+<button class="secondary" onclick="pauseSequence()">Pause</button>
+<button class="secondary" onclick="stopSequence()">Stop</button>
 </div>
-<p id="videoStatus" class="small">Videos upload karke editing shuru karo.</p>
+<p id="videoStatus" class="small">Upload videos to start.</p>
 </div>
 <div class="controlbox">
-<h3>✂️ Selected Clip</h3>
-<p id="selectedClipName" class="small">No clip selected</p>
-<label>Trim Start (seconds)</label>
-<input id="trimStart" type="number" min="0" step="0.1" value="0">
-<label>Trim End (seconds)</label>
-<input id="trimEnd" type="number" min="0" step="0.1" value="0">
-<div class="row">
+<h3>Selected Clip</h3><p id="selectedClipName" class="small">No clip selected</p>
+<label>Trim Start</label><input id="trimStart" type="number" value="0" step=".1">
+<label>Trim End</label><input id="trimEnd" type="number" value="0" step=".1">
 <button onclick="applyClipTrim()">Apply Trim</button>
-<button class="secondary" onclick="resetClipTrim()">Reset</button>
-</div>
-<hr style="border-color:#354464">
-<h3>Timeline Editing</h3>
-<button style="width:100%" onclick="splitSelectedClip()">✂️ Split at Playhead</button>
-<button class="danger" style="width:100%;margin-top:7px" onclick="deleteSelectedClip()">Delete Selected Clip</button>
-<button class="secondary" style="width:100%;margin-top:7px" onclick="clearTimeline()">Clear All Clips</button>
+<button class="secondary" onclick="resetClipTrim()">Reset Trim</button>
+<button onclick="splitSelectedClip()">Split at Playhead</button>
+<button class="danger" onclick="deleteSelectedClip()">Delete Clip</button>
+<button class="secondary" onclick="clearTimeline()">Clear Timeline</button>
 <label>Playback Speed</label>
-<select id="videoSpeed">
-<option value="0.5">0.5x Slow</option>
-<option value="0.75">0.75x</option>
-<option value="1" selected>1x Normal</option>
-<option value="1.5">1.5x</option>
-<option value="2">2x Fast</option>
-</select>
+<select id="videoSpeed"><option value=".5">0.5x</option><option value=".75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
 </div>
 </div>
-
 <div class="timeline">
-<h3>🎞️ Multi-Clip Timeline</h3>
-<div class="row">
-<span class="small">Total Duration: <b id="totalDuration">0.0 sec</b></span>
-<span class="small">Clips: <b id="clipCount">0</b></span>
+<h3>🎞️ Timeline</h3>
+<p class="small">Clips: <b id="clipCount">0</b> | Duration: <b id="totalDuration">0 sec</b></p>
+<div id="clipTimeline" class="clip-timeline"></div>
 </div>
-<div id="clipTimeline" class="clip-timeline">
-<p class="small">Upload videos to create your timeline.</p>
-</div>
-<p class="small">Clip ko drag karke order badlo. Clip select karke trim, split ya delete karo.</p>
-</div>
-
 <div class="grid">
 <div class="toolcard">
-<h3>🎨 Video Effects</h3>
+<h3>Video Effects</h3>
 <label>Filter</label>
 <select id="videoFilter">
-<option value="none">Normal</option>
-<option value="grayscale(1)">Black & White</option>
-<option value="sepia(1)">Vintage</option>
-<option value="contrast(1.3) saturate(1.4)">Cinematic</option>
-<option value="brightness(1.2)">Bright</option>
-<option value="saturate(2)">Color Boost</option>
-<option value="blur(2px)">Blur</option>
+<option value="none">Normal</option><option value="grayscale(1)">Black & White</option><option value="sepia(1)">Vintage</option><option value="contrast(1.3) saturate(1.4)">Cinematic</option><option value="brightness(1.2)">Bright</option><option value="saturate(2)">Color Boost</option>
 </select>
-<label>Fade In (seconds)</label><input id="fadeIn" type="number" min="0" value="0" step="0.5">
-<label>Fade Out (seconds)</label><input id="fadeOut" type="number" min="0" value="0" step="0.5">
+<label>Fade In</label><input id="fadeIn" type="number" value="0">
+<label>Fade Out</label><input id="fadeOut" type="number" value="0">
 </div>
 <div class="toolcard">
-<h3>🎵 Music & Voice</h3>
+<h3>Music</h3>
 <label>Music Volume</label><input id="musicVolume" type="range" min="0" max="100" value="50">
 <label>Video Volume</label><input id="videoVolume" type="range" min="0" max="100" value="100">
-<audio id="musicPreview" controls style="width:100%;margin-top:8px"></audio>
-<div class="row">
-<button class="secondary" onclick="playMusic()">Play Music</button>
-<button class="secondary" onclick="pauseMusic()">Pause Music</button>
-</div>
+<audio id="musicPreview" controls style="width:100%"></audio>
+<button onclick="playMusic()">Play Music</button><button class="secondary" onclick="pauseMusic()">Pause</button>
 </div>
 <div class="toolcard">
-<h3>🔤 Text & Subtitles</h3>
-<label>Caption</label><input id="videoCaption" placeholder="Write your video text">
+<h3>Text & Subtitles</h3>
+<input id="videoCaption" placeholder="Write video text">
 <label>Text Color</label><input id="captionColor" type="color" value="#ffffff">
 <label>Text Size</label><input id="captionSize" type="range" min="16" max="60" value="30">
-<label>Position</label>
-<select id="captionPosition">
-<option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option>
-</select>
+<select id="captionPosition"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select>
 <button onclick="updateCaption()">Preview Text</button>
 </div>
 <div class="toolcard">
-<h3>😀 Stickers</h3>
-<select id="videoSticker">
-<option value="">No Sticker</option>
-<option>❤️</option><option>⭐</option><option>🔥</option><option>🌸</option>
-<option>🎉</option><option>💍</option><option>✨</option><option>🦋</option>
-</select>
+<h3>Stickers</h3>
+<select id="videoSticker"><option value="">None</option><option>❤️</option><option>⭐</option><option>🔥</option><option>🌸</option><option>🎉</option><option>💍</option><option>✨</option><option>🦋</option></select>
 <button onclick="updateSticker()">Add Sticker</button>
 </div>
 <div class="toolcard">
-<h3>📱 Video Format</h3>
-<label>Aspect Ratio</label>
-<select id="aspectRatio">
-<option value="original">Original</option><option value="16:9">YouTube 16:9</option>
-<option value="9:16">Reels / Shorts 9:16</option><option value="1:1">Square 1:1</option>
-<option value="4:5">Portrait 4:5</option>
-</select>
-<label>Export Resolution</label>
-<select id="exportResolution">
-<option value="480">480p</option><option value="720" selected>720p HD</option><option value="1080">1080p Full HD</option>
-</select>
+<h3>Video Format</h3>
+<select id="aspectRatio"><option value="original">Original</option><option value="16:9">16:9</option><option value="9:16">9:16 Reels</option><option value="1:1">Square</option><option value="4:5">4:5</option></select>
+<select id="exportResolution"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select>
 </div>
 </div>
-<div class="row" style="margin-top:14px">
-<button onclick="exportVideo()">⬇ Export / Merge Video</button>
-</div>
-<p class="small">Export WebM format mein hota hai. Bade videos ko export karne mein device ki RAM aur processor ke hisaab se samay lag sakta hai.</p>
+<button onclick="exportVideo()">⬇ Export Video</button>
+<p class="small">Video export WebM format mein hota hai. Browser aur device support par depend karta hai.</p>
 </section>
 </div>
 
@@ -284,37 +215,31 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <section><h2>🧰 Free Online Tools</h2><div class="grid">
 <div class="toolcard"><h3>QR Code Maker</h3><input id="qrText" placeholder="Text or website URL"><button onclick="makeQR()">Create QR</button><div id="qrResult"></div></div>
 <div class="toolcard"><h3>Image Resizer</h3><input type="file" id="resizeFile" accept="image/*"><label>Width</label><input id="resizeWidth" type="number" value="600"><label>Height</label><input id="resizeHeight" type="number" value="600"><button onclick="resizeImage()">Resize & Download</button></div>
-<div class="toolcard"><h3>Resume Maker</h3><input id="resumeName" placeholder="Full Name"><input id="resumePhone" placeholder="Phone"><input id="resumeEmail" placeholder="Email"><textarea id="resumeSkills" placeholder="Skills"></textarea><textarea id="resumeEducation" placeholder="Education"></textarea><button onclick="makeResume()">Create / Print Resume</button></div>
+<div class="toolcard"><h3>Resume Maker</h3><input id="resumeName" placeholder="Full Name"><input id="resumePhone" placeholder="Phone"><input id="resumeEmail" placeholder="Email"><textarea id="resumeSkills" placeholder="Skills"></textarea><textarea id="resumeEducation" placeholder="Education"></textarea><button onclick="makeResume()">Create Resume</button></div>
 <div class="toolcard"><h3>Student ID Card</h3><input id="idName" placeholder="Student Name"><input id="idSchool" placeholder="School Name"><input id="idRoll" placeholder="Roll Number"><input id="idClass" placeholder="Class"><button onclick="makeID()">Create ID Card</button><div id="idResult"></div></div>
-<div class="toolcard"><h3>PDF / Print Helper</h3><p>Browser print option se Save as PDF select karein.</p><button onclick="window.print()">Print / Save PDF</button></div>
+<div class="toolcard"><h3>Print / Save PDF</h3><button onclick="window.print()">Print / Save PDF</button></div>
 </div></section>
 </div>
 
 <div id="odishaPage" class="hidden">
-<section>
-<h2>🏛️ Odisha Government Portals</h2>
-<p class="small">Independent website. Government website nahi hai. Official portal par latest details check karein.</p>
-<div class="grid">
-<div class="toolcard"><h3>Odisha Government</h3><a href="https://odisha.gov.in/" target="_blank">Open Official Portal ↗</a></div>
-<div class="toolcard"><h3>Odisha One</h3><a href="https://www.odishaone.gov.in/" target="_blank">Open Odisha One ↗</a></div>
-<div class="toolcard"><h3>eDistrict Odisha</h3><a href="https://edistrict.odisha.gov.in/" target="_blank">Open eDistrict ↗</a></div>
-<div class="toolcard"><h3>OPSC</h3><a href="https://www.opsc.gov.in/" target="_blank">Open OPSC ↗</a></div>
-<div class="toolcard"><h3>OSSC</h3><a href="https://www.ossc.gov.in/" target="_blank">Open OSSC ↗</a></div>
-<div class="toolcard"><h3>OSSSC</h3><a href="https://osssc.gov.in/" target="_blank">Open OSSSC ↗</a></div>
-<div class="toolcard"><h3>Odisha Police</h3><a href="https://odishapolice.gov.in/" target="_blank">Open Police ↗</a></div>
-<div class="toolcard"><h3>School & Mass Education</h3><a href="https://sme.odisha.gov.in/" target="_blank">Open Department ↗</a></div>
-<div class="toolcard"><h3>Scholarship Portal</h3><a href="https://scholarship.odisha.gov.in/" target="_blank">Open Scholarship ↗</a></div>
-<div class="toolcard"><h3>Odisha Career Portal</h3><a href="https://odishacareerportal.com/" target="_blank">Open Career Portal ↗</a></div>
-</div>
-</section>
+<section><h2>🏛️ Odisha Government Portals</h2><p class="small">Independent website. Check latest details on official portals.</p><div class="grid">
+<div class="toolcard"><h3>Odisha Government</h3><a href="https://odisha.gov.in/" target="_blank">Open Official Portal</a></div>
+<div class="toolcard"><h3>Odisha One</h3><a href="https://www.odishaone.gov.in/" target="_blank">Open Odisha One</a></div>
+<div class="toolcard"><h3>eDistrict</h3><a href="https://edistrict.odisha.gov.in/" target="_blank">Open eDistrict</a></div>
+<div class="toolcard"><h3>OPSC</h3><a href="https://www.opsc.gov.in/" target="_blank">Open OPSC</a></div>
+<div class="toolcard"><h3>OSSC</h3><a href="https://www.ossc.gov.in/" target="_blank">Open OSSC</a></div>
+<div class="toolcard"><h3>OSSSC</h3><a href="https://osssc.gov.in/" target="_blank">Open OSSSC</a></div>
+<div class="toolcard"><h3>Odisha Police</h3><a href="https://odishapolice.gov.in/" target="_blank">Open Police</a></div>
+<div class="toolcard"><h3>Scholarship</h3><a href="https://scholarship.odisha.gov.in/" target="_blank">Open Scholarship</a></div>
+</div></section>
 </div>
 
 <div id="articlesPage" class="hidden">
-<section><h2>📚 Learning & Articles</h2><div class="grid">
-<div class="toolcard"><h3>Photo Background Editing</h3><p>Photo upload karein, AI remove background try karein aur background select karein.</p></div>
-<div class="toolcard"><h3>Passport Photo Tips</h3><p>Clear front-facing photo aur simple background use karein. Official size requirements check karein.</p></div>
-<div class="toolcard"><h3>Computer Basics</h3><p>MS Word, Excel, PowerPoint, typing aur internet safety seekhein.</p></div>
-<div class="toolcard"><h3>Video Editing Tips</h3><p>Trim, music, captions aur correct aspect ratio se video ko social media ke liye prepare karein.</p></div>
+<section><h2>📚 Learning</h2><div class="grid">
+<div class="toolcard"><h3>Photo Editing</h3><p>Upload photo, remove background and apply new background.</p></div>
+<div class="toolcard"><h3>Passport Photo Tips</h3><p>Use a clear front-facing photo and check official size requirements.</p></div>
+<div class="toolcard"><h3>Computer Basics</h3><p>Learn MS Word, Excel, PowerPoint and internet safety.</p></div>
+<div class="toolcard"><h3>Video Editing</h3><p>Learn trim, music, captions and video formats.</p></div>
 </div></section>
 </div>
 
@@ -322,43 +247,24 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <section>
 <h2>About Sangram AI Photo Studio Pro</h2>
 <p>Independent online photo editing and creative tools project.</p>
-<h3>Contact</h3>
-<p><a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p>
-<h3>Privacy Policy</h3>
-<p>Photo and video processing features work in your browser where supported. AI removal, QR generation and background images may use external services. Do not upload confidential files.</p>
-<h3>Disclaimer</h3>
-<p>This website is independent and not affiliated with any government department. Government links are provided for convenience.</p>
-<h3>Terms</h3>
-<p>Use the tools responsibly. You must have permission to edit or use uploaded media.</p>
+<h3>Contact</h3><p><a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p>
+<h3>Privacy Policy</h3><p>Photo and video processing features work in your browser where supported. Some external services may be used. Do not upload confidential files.</p>
+<h3>Disclaimer</h3><p>This website is independent and not affiliated with any government department.</p>
+<h3>Terms</h3><p>Use tools responsibly. You must have permission to use uploaded media.</p>
 </section>
 </div>
 </main>
-
-<footer>© 2026 Sangram AI Photo Studio Pro • Contact: sangramdascomputeracademy@gmail.com</footer>
+<footer>© 2026 Sangram AI Photo Studio Pro • sangramdascomputeracademy@gmail.com</footer>
 
 <script type="module">
 import {removeBackground as aiRemoveBackground} from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
 const $=id=>document.getElementById(id);
-
-window.showPage=name=>{
-["photo","video","backgrounds","tools","odisha","articles","about"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
-};
-
-const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
-let originalImage=null,originalCanvas=null;
-let subjectCanvas=document.createElement("canvas");
-let subjectCtx=subjectCanvas.getContext("2d");
-let bgImage=null,subjectX=0,subjectY=0;
-let brushMode="erase",drawing=false,dragging=false,lastX=0,lastY=0;
-let history=[],historyIndex=-1,adjustFilter="none";
-
+window.showPage=name=>["photo","video","backgrounds","tools","odisha","articles","about"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
 window.photoTab=(tab,b)=>{
 ["edit","brush","crop","adjust"].forEach(t=>$(t+"Tools").classList.toggle("hidden",t!==tab));
-document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");
 };
 
-/* 74 PHOTO BACKGROUNDS */
 const backgrounds=[
 ["Ocean Rock & Coconut Tree","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1000"],
 ["Misty Mountain","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000"],
@@ -366,19 +272,17 @@ const backgrounds=[
 ["Sunset Beach","https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000"],
 ["Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
 ["Rose Garden","https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1000"],
-["Butterfly Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
 ["Modern Building","https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1000"],
 ["Golden Sunset","https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=1000"],
-["Stone & Nature","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
-["Royal Red Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
+["Stone Nature","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
+["Red Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
 ["Flower Decoration Mandap","https://images.unsplash.com/photo-1519225421980-888cb4f2f5c9?w=1000"],
 ["Golden Royal Mandap","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000"],
-["Outdoor Garden Wedding Mandap","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"],
+["Outdoor Garden Wedding","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"],
 ["Waterfall","https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1000"],
 ["Snowfall Mountain","https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1000"],
-["Cherry Blossom Garden","https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1000"],
+["Cherry Blossom","https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1000"],
 ["Lavender Field","https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=1000"],
-["Tulip Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
 ["Lotus Pond","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"],
 ["Green Tea Garden","https://images.unsplash.com/photo-1515586000433-45406d8e6662?w=1000"],
 ["Coconut Beach","https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1000"],
@@ -391,562 +295,291 @@ const backgrounds=[
 ["Royal Palace","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1000"],
 ["Luxury Hotel","https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1000"],
 ["Swimming Pool Resort","https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000"],
-["Rose Arch Garden","https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1000"],
-["Butterfly Garden","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000"],
+["Red Rose Garden","https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=1000"],
 ["Golden Wheat Field","https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000"],
 ["Autumn Forest","https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=1000"],
-["Bamboo Forest","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
 ["River Side","https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?w=1000"],
 ["Green Valley","https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000"],
 ["Desert Sunset","https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1000"],
 ["Snow Village","https://images.unsplash.com/photo-1517299321609-52687d1bc55a?w=1000"],
-["Water Lily Garden","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"],
-["Royal Wedding Stage","https://images.unsplash.com/photo-1519225421980-888cb4f2f5c9?w=1000"],
-["Crystal Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
+["Butterfly Garden","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000"],
+["Blue Ocean Beach","https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1000"],
+["Beautiful Mountain Lake","https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1000"],
+["Modern Architecture","https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1000"],
 ["Night City Lights","https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000"],
-
-["Pink Rose Garden","https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1000"],
-["Red Rose Garden","https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=1000"],
-["Yellow Sunflower Garden","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"],
-["Purple Lavender Garden","https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=1000"],
-["Colorful Tulip Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
-["Jasmine Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
-["Marigold Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
-["White Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
-["Pink Cherry Blossom","https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1000"],
-["Butterfly Paradise Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
-["Blue Ocean Beach","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"],
-["Palm Tree Beach","https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1000"],
-["Rocky Sea Beach","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1000"],
-["Beautiful Tropical Island","https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1000"],
-["Green Waterfall Garden","https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1000"],
-["Snow Covered Mountain","https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1000"],
-["Green Mountain Valley","https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000"],
-["Beautiful River Valley","https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?w=1000"],
-["Deep Bamboo Forest","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
-["Autumn Golden Forest","https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=1000"],
-["Dubai Night Skyline","https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000"],
-["Paris Romantic Background","https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1000"],
-["Taj Mahal Royal Garden","https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1000"],
-["Royal Palace Garden","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1000"],
-["Luxury Resort Background","https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1000"],
-["Red Flower Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
-["Pink Flower Wedding Mandap","https://images.unsplash.com/photo-1519225421980-888cb4f2f5c9?w=1000"],
-["Golden Wedding Mandap","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000"],
-["White Crystal Wedding Stage","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
-["Beautiful Outdoor Wedding Mandap","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"]
+["Pink Flower Garden","https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=1000"],
+["Palm Tree Beach","https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1000"],
+["Forest Path","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000"]
 ];
+
+const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
+let originalImage=null,originalCanvas=null,subjectCanvas=document.createElement("canvas"),subjectCtx=subjectCanvas.getContext("2d"),bgImage=null,brushMode="erase",drawing=false,dragging=false,lastX=0,lastY=0,subjectX=0,subjectY=0,history=[],historyIndex=-1,adjustFilter="none";
 
 function drawPhoto(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
 if(bgImage)ctx.drawImage(bgImage,0,0,canvas.width,canvas.height);
-ctx.save();ctx.filter=adjustFilter;
-ctx.drawImage(subjectCanvas,subjectX,subjectY);
-ctx.restore();
+ctx.save();ctx.filter=adjustFilter;ctx.drawImage(subjectCanvas,subjectX,subjectY);ctx.restore();
 }
 function saveHistory(){
 history=history.slice(0,historyIndex+1);
 history.push(subjectCtx.getImageData(0,0,subjectCanvas.width,subjectCanvas.height));
-if(history.length>25)history.shift();
-historyIndex=history.length-1;
-}
-function fitPhoto(w,h){
-let s=Math.min(1100/w,850/h,1);
-canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);
-subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;
-subjectX=0;subjectY=0;
+if(history.length>25)history.shift();historyIndex=history.length-1;
 }
 $("photoUpload").onchange=e=>{
-let f=e.target.files[0];if(!f)return;
-let im=new Image();
+const f=e.target.files[0];if(!f)return;
+const im=new Image();
 im.onload=()=>{
-originalImage=im;bgImage=null;fitPhoto(im.width,im.height);
-subjectCtx=subjectCanvas.getContext("2d");
-subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
-originalCanvas=document.createElement("canvas");
-originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
+originalImage=im;bgImage=null;
+const scale=Math.min(1100/im.width,850/im.height,1);
+canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);
+subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;
+subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
+originalCanvas=document.createElement("canvas");originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
 originalCanvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);
 history=[];historyIndex=-1;saveHistory();resetAdjustments();drawPhoto();
 $("photoStatus").textContent="Photo ready.";
-};
-im.src=URL.createObjectURL(f);
+};im.src=URL.createObjectURL(f);
 };
 window.resetPhoto=()=>{
 if(!originalCanvas)return;
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.drawImage(originalCanvas,0,0);
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.drawImage(originalCanvas,0,0);
 bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto();
 };
 window.removeBackground=async()=>{
 if(!originalImage)return alert("Upload photo first.");
-$("removeBgBtn").disabled=true;$("photoStatus").textContent="AI processing... Please wait.";
+$("removeBgBtn").disabled=true;$("photoStatus").textContent="AI processing...";
 try{
-let blob=await fetch(originalImage.src).then(r=>r.blob());
-let out=await aiRemoveBackground(blob);
-let im=new Image();
+const blob=await fetch(originalImage.src).then(r=>r.blob());
+const out=await aiRemoveBackground(blob);
+const im=new Image();
 im.onload=()=>{
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
-bgImage=null;saveHistory();drawPhoto();
-$("photoStatus").textContent="Background removed.";
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
+bgImage=null;saveHistory();drawPhoto();$("photoStatus").textContent="Background removed.";
 URL.revokeObjectURL(im.src);$("removeBgBtn").disabled=false;
+};im.src=URL.createObjectURL(out);
+}catch(e){console.error(e);alert("AI removal failed. Check internet.");$("removeBgBtn").disabled=false;$("photoStatus").textContent="AI removal failed.";}
 };
-im.onerror=()=>{
-$("removeBgBtn").disabled=false;$("photoStatus").textContent="Could not load processed photo.";
-};
-im.src=URL.createObjectURL(out);
-}catch(e){
-console.error(e);alert("AI removal failed. Check internet.");
-$("removeBgBtn").disabled=false;$("photoStatus").textContent="AI removal failed.";
-}
-};
-window.setBrush=m=>{brushMode=m;$("photoStatus").textContent=m+" brush selected. Draw on photo.";};
-function pos(e){
-let r=canvas.getBoundingClientRect();
-return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
-}
+window.setBrush=m=>{brushMode=m;$("photoStatus").textContent=m+" brush selected.";};
+function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
 function paint(a,b){
-let n=+$("brushSize").value;
-subjectCtx.save();subjectCtx.lineWidth=n;subjectCtx.lineCap="round";subjectCtx.lineJoin="round";
-if(brushMode==="erase"){
-subjectCtx.globalCompositeOperation="destination-out";subjectCtx.strokeStyle="rgba(0,0,0,1)";
-}else{
-subjectCtx.globalCompositeOperation="source-over";
-subjectCtx.strokeStyle="#fff";
-}
-subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);
-subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();subjectCtx.restore();drawPhoto();
+const n=+$("brushSize").value;subjectCtx.save();subjectCtx.lineWidth=n;subjectCtx.lineCap="round";subjectCtx.lineJoin="round";
+if(brushMode==="erase"){subjectCtx.globalCompositeOperation="destination-out";subjectCtx.strokeStyle="black";}
+else{subjectCtx.globalCompositeOperation="source-over";subjectCtx.strokeStyle="white";}
+subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();subjectCtx.restore();drawPhoto();
 }
 canvas.onpointerdown=e=>{
-if(!originalImage)return;
-let p=pos(e);lastX=p.x;lastY=p.y;
-if(brushMode==="erase"||brushMode==="restore"){
-drawing=true;canvas.setPointerCapture(e.pointerId);paint(p,p);
-}else{dragging=true;canvas.setPointerCapture(e.pointerId);}
+if(!originalImage)return;const p=pos(e);lastX=p.x;lastY=p.y;
+if(brushMode==="erase"||brushMode==="restore"){drawing=true;canvas.setPointerCapture(e.pointerId);paint(p,p);}
+else{dragging=true;canvas.setPointerCapture(e.pointerId);}
 };
 canvas.onpointermove=e=>{
-let p=pos(e);
+const p=pos(e);
 if(drawing){
 if(brushMode==="restore"){
-let n=+$("brushSize").value;
-subjectCtx.save();subjectCtx.beginPath();
-subjectCtx.arc(p.x-subjectX,p.y-subjectY,n/2,0,Math.PI*2);
-subjectCtx.clip();
-subjectCtx.drawImage(originalCanvas,0,0);
-subjectCtx.restore();drawPhoto();
+const n=+$("brushSize").value;subjectCtx.save();subjectCtx.beginPath();subjectCtx.arc(p.x-subjectX,p.y-subjectY,n/2,0,Math.PI*2);subjectCtx.clip();subjectCtx.drawImage(originalCanvas,0,0);subjectCtx.restore();drawPhoto();
 }else paint({x:lastX,y:lastY},p);
 }
 if(dragging){subjectX+=p.x-lastX;subjectY+=p.y-lastY;drawPhoto();}
 lastX=p.x;lastY=p.y;
 };
-canvas.onpointerup=()=>{
-if(drawing)saveHistory();drawing=false;dragging=false;
-};
-window.undoPhoto=()=>{
-if(historyIndex>0){historyIndex--;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}
-};
-window.redoPhoto=()=>{
-if(historyIndex<history.length-1){historyIndex++;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}
-};
+canvas.onpointerup=()=>{if(drawing)saveHistory();drawing=false;dragging=false;};
+window.undoPhoto=()=>{if(historyIndex>0){historyIndex--;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}};
+window.redoPhoto=()=>{if(historyIndex<history.length-1){historyIndex++;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}};
 window.setZoom=v=>{canvas.style.transform=`scale(${v/100})`;canvas.style.transformOrigin="center";};
 window.rotatePhoto=deg=>{
-let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
-t.getContext("2d").drawImage(subjectCanvas,0,0);
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.save();subjectCtx.translate(canvas.width/2,canvas.height/2);
-subjectCtx.rotate(deg*Math.PI/180);subjectCtx.drawImage(t,-t.width/2,-t.height/2);
-subjectCtx.restore();saveHistory();drawPhoto();
+const t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;t.getContext("2d").drawImage(subjectCanvas,0,0);
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.save();subjectCtx.translate(canvas.width/2,canvas.height/2);subjectCtx.rotate(deg*Math.PI/180);subjectCtx.drawImage(t,-t.width/2,-t.height/2);subjectCtx.restore();saveHistory();drawPhoto();
 };
 window.flipPhoto=axis=>{
-let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
-t.getContext("2d").drawImage(subjectCanvas,0,0);
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.save();
-subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);
-subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);
-subjectCtx.drawImage(t,0,0);subjectCtx.restore();saveHistory();drawPhoto();
+const t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;t.getContext("2d").drawImage(subjectCanvas,0,0);
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.save();subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);subjectCtx.drawImage(t,0,0);subjectCtx.restore();saveHistory();drawPhoto();
 };
 window.addPhotoText=()=>{
-let s=$("photoText").value;if(!s)return;
-subjectCtx.font="bold "+(+$("textSize").value)+"px Arial";
-subjectCtx.fillStyle=$("textColor").value;
-subjectCtx.fillText(s,25,canvas.height-35);saveHistory();drawPhoto();
+const s=$("photoText").value;if(!s)return;
+subjectCtx.font="bold "+$("textSize").value+"px Arial";subjectCtx.fillStyle=$("textColor").value;subjectCtx.fillText(s,25,canvas.height-35);saveHistory();drawPhoto();
 };
 window.cropPhoto=()=>{
-let x=Math.max(0,+$("cropX").value||0),y=Math.max(0,+$("cropY").value||0);
-let w=Math.min(canvas.width-x,+$("cropW").value||canvas.width);
-let h=Math.min(canvas.height-y,+$("cropH").value||canvas.height);
-if(w<1||h<1)return alert("Invalid crop");
-let t=document.createElement("canvas");t.width=w;t.height=h;
-t.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);
-canvas.width=w;canvas.height=h;subjectCanvas.width=w;subjectCanvas.height=h;
-subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(t,0,0);
-bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto();
+const x=Math.max(0,+$("cropX").value||0),y=Math.max(0,+$("cropY").value||0);
+const w=Math.min(canvas.width-x,+$("cropW").value||canvas.width),h=Math.min(canvas.height-y,+$("cropH").value||canvas.height);
+if(w<1||h<1)return alert("Invalid crop.");
+const t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);
+canvas.width=w;canvas.height=h;subjectCanvas.width=w;subjectCanvas.height=h;subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(t,0,0);bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto();
 };
-function applyAdjust(){
-adjustFilter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;
-drawPhoto();
-}
+function applyAdjust(){adjustFilter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;drawPhoto();}
 ["brightness","contrast","saturation"].forEach(id=>$(id).oninput=applyAdjust);
-window.resetAdjustments=()=>{
-["brightness","contrast","saturation"].forEach(id=>$(id).value=100);
-adjustFilter="none";drawPhoto();
-};
+window.resetAdjustments=()=>{["brightness","contrast","saturation"].forEach(id=>$(id).value=100);adjustFilter="none";drawPhoto();};
 window.downloadPhoto=()=>{
 if(!originalImage)return alert("Upload photo first.");
-let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
-let c=t.getContext("2d");
-if(bgImage)c.drawImage(bgImage,0,0,t.width,t.height);
-c.filter=adjustFilter;c.drawImage(subjectCanvas,subjectX,subjectY);
-let a=document.createElement("a");a.download="sangram-photo.png";
-a.href=t.toDataURL("image/png");a.click();
+const t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;const c=t.getContext("2d");
+if(bgImage)c.drawImage(bgImage,0,0,t.width,t.height);c.filter=adjustFilter;c.drawImage(subjectCanvas,subjectX,subjectY);
+const a=document.createElement("a");a.download="sangram-photo.png";a.href=t.toDataURL("image/png");a.click();
 };
 function makeBG(id){
-let el=$(id);el.innerHTML="";
+const el=$(id);el.innerHTML="";
 backgrounds.forEach(([name,url])=>{
-let d=document.createElement("div");d.className="bgcard";
-let im=document.createElement("img");im.src=url;im.loading="lazy";
-let tx=document.createElement("div");tx.textContent=name;d.append(im,tx);
+const d=document.createElement("div");d.className="bgcard";
+const im=document.createElement("img");im.src=url;im.loading="lazy";im.alt=name;
+const tx=document.createElement("div");tx.textContent=name;d.append(im,tx);
 d.onclick=()=>{
 if(!originalImage)return alert("Upload photo first.");
-let b=new Image();b.crossOrigin="anonymous";
+const b=new Image();b.crossOrigin="anonymous";
 b.onload=()=>{bgImage=b;drawPhoto();$("photoStatus").textContent=name+" selected.";};
-b.onerror=()=>alert("Image load failed.");
+b.onerror=()=>alert("Background image load failed.");
 b.src=url;
-};
-el.append(d);
+};el.append(d);
 });
 }
 makeBG("backgroundGrid");makeBG("backgroundGrid2");
 
-/* MULTI-CLIP VIDEO EDITOR */
-const video=$("videoPreview");
-let clips=[],selectedClip=-1,musicUrl=null;
-let sequencePlaying=false,switchingClip=false,recording=false;
-let audioContext=null,videoSourceNode=null,musicSourceNode=null;
-let videoGainNode=null,musicGainNode=null;
-
-function clipDuration(c){return Math.max(0,c.end-c.start);}
-function totalClipDuration(){return clips.reduce((s,c)=>s+clipDuration(c),0);}
-function formatTime(s){
-s=Math.max(0,s||0);
-return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-}
+/* VIDEO EDITOR */
+const video=$("videoPreview");let clips=[],selectedClip=-1,musicUrl=null,sequencePlaying=false;
+const duration=c=>Math.max(0,c.end-c.start);
 function updateTimeline(){
-const box=$("clipTimeline");box.innerHTML="";
-$("clipCount").textContent=clips.length;
-$("totalDuration").textContent=totalClipDuration().toFixed(1)+" sec";
-if(!clips.length){
-box.innerHTML='<p class="small">Upload videos to create your timeline.</p>';
-$("selectedClipName").textContent="No clip selected";return;
+const box=$("clipTimeline");box.innerHTML="";$("clipCount").textContent=clips.length;
+$("totalDuration").textContent=clips.reduce((s,c)=>s+duration(c),0).toFixed(1)+" sec";
+if(!clips.length){box.textContent="Upload videos to create timeline.";return;}
+clips.forEach((c,i)=>{
+const d=document.createElement("div");d.className="clip-item"+(i===selectedClip?" selected":"");d.draggable=true;
+const name=document.createElement("strong");name.textContent=(i+1)+". "+c.name;
+const info=document.createElement("small");info.textContent=duration(c).toFixed(1)+" sec";
+const b=document.createElement("button");b.textContent="Select";b.onclick=()=>selectClip(i);
+d.append(name,info,b);
+d.ondragstart=e=>e.dataTransfer.setData("text/plain",i);
+d.ondragover=e=>e.preventDefault();
+d.ondrop=e=>{
+e.preventDefault();const from=+e.dataTransfer.getData("text/plain"),m=clips.splice(from,1)[0];clips.splice(i,0,m);
+if(selectedClip===from)selectedClip=i;updateTimeline();
+};box.append(d);
+});
 }
-clips.forEach((clip,index)=>{
-const item=document.createElement("div");
-item.className="clip-item"+(index===selectedClip?" selected":"");
-item.draggable=true;item.dataset.index=index;
-const name=document.createElement("strong");name.textContent=(index+1)+". "+clip.name;
-const duration=document.createElement("small");duration.textContent=formatTime(clipDuration(clip))+" • Video";
-const select=document.createElement("button");select.textContent="Select";
-select.onclick=()=>selectClip(index);
-item.append(name,duration,select);
-item.addEventListener("dragstart",e=>{
-e.dataTransfer.setData("text/plain",String(index));item.classList.add("dragging");
-});
-item.addEventListener("dragend",()=>item.classList.remove("dragging"));
-item.addEventListener("dragover",e=>e.preventDefault());
-item.addEventListener("drop",e=>{
-e.preventDefault();
-const from=Number(e.dataTransfer.getData("text/plain")),to=index;
-if(!Number.isInteger(from)||from===to||from<0||from>=clips.length)return;
-const moved=clips.splice(from,1)[0];clips.splice(to,0,moved);
-if(selectedClip===from)selectedClip=to;
-else if(from<selectedClip&&to>=selectedClip)selectedClip--;
-else if(from>selectedClip&&to<=selectedClip)selectedClip++;
-updateTimeline();
-});
-box.appendChild(item);
-});
-if(selectedClip>=0&&clips[selectedClip])$("selectedClipName").textContent=clips[selectedClip].name;
-}
-function loadClipFile(file){
-return new Promise(resolve=>{
-const url=URL.createObjectURL(file),test=document.createElement("video");
-test.preload="metadata";
-test.onloadedmetadata=()=>{
-resolve({file,url,name:file.name,duration:test.duration,start:0,end:test.duration});
-test.remove();
+function selectClip(i){
+if(!clips[i])return;sequencePlaying=false;selectedClip=i;video.pause();video.src=clips[i].url;video.load();
+video.onloadedmetadata=()=>{
+video.currentTime=clips[i].start;video.playbackRate=+$("videoSpeed").value;
+$("trimStart").value=clips[i].start;$("trimEnd").value=clips[i].end;
+$("selectedClipName").textContent=clips[i].name;updateTimeline();
 };
-test.onerror=()=>{URL.revokeObjectURL(url);resolve(null);};
-test.src=url;
-});
 }
 $("videoUpload").onchange=async e=>{
-const files=Array.from(e.target.files||[]);if(!files.length)return;
-$("videoStatus").textContent="Loading video clips...";
-for(const file of files){const clip=await loadClipFile(file);if(clip)clips.push(clip);}
-if(selectedClip<0&&clips.length)selectedClip=0;
-updateTimeline();if(selectedClip>=0)selectClip(selectedClip);
-$("videoStatus").textContent=files.length+" file(s) imported. Timeline ready.";
-e.target.value="";
-};
-function selectClip(index){
-if(index<0||index>=clips.length)return;
-sequencePlaying=false;selectedClip=index;
-const clip=clips[index];video.pause();video.src=clip.url;video.load();
-video.onloadedmetadata=()=>{
-video.currentTime=Math.min(clip.start,video.duration||clip.start);
-video.playbackRate=+$("videoSpeed").value||1;
-video.style.filter=$("videoFilter").value;
-$("trimStart").value=clip.start.toFixed(2);
-$("trimEnd").value=clip.end.toFixed(2);
-$("selectedClipName").textContent=clip.name;updateTimeline();
-};
-$("videoStatus").textContent="Selected: "+clip.name;
+for(const file of e.target.files){
+const url=URL.createObjectURL(file),v=document.createElement("video");v.preload="metadata";
+await new Promise(resolve=>{v.onloadedmetadata=()=>resolve();v.onerror=()=>resolve();v.src=url;});
+if(v.duration)clips.push({file,url,name:file.name,duration:v.duration,start:0,end:v.duration});
 }
+if(selectedClip<0&&clips.length)selectClip(0);updateTimeline();e.target.value="";
+};
 window.applyClipTrim=()=>{
-const clip=clips[selectedClip];if(!clip)return alert("Select a clip first.");
-let start=Math.max(0,Number($("trimStart").value)||0);
-let end=Math.min(clip.duration,Number($("trimEnd").value)||clip.duration);
-if(end<=start)return alert("Trim End, Trim Start se bada hona chahiye.");
-clip.start=start;clip.end=end;video.currentTime=start;
-updateTimeline();$("videoStatus").textContent="Clip trim updated.";
+const c=clips[selectedClip];if(!c)return alert("Select a clip.");
+const s=Math.max(0,+$("trimStart").value||0),e=Math.min(c.duration,+$("trimEnd").value||c.duration);
+if(e<=s)return alert("Trim end must be greater than start.");
+c.start=s;c.end=e;updateTimeline();
 };
-window.resetClipTrim=()=>{
-const clip=clips[selectedClip];if(!clip)return;
-clip.start=0;clip.end=clip.duration;
-$("trimStart").value=0;$("trimEnd").value=clip.duration.toFixed(2);
-updateTimeline();
-};
+window.resetClipTrim=()=>{const c=clips[selectedClip];if(!c)return;c.start=0;c.end=c.duration;selectClip(selectedClip);};
 window.deleteSelectedClip=()=>{
-if(selectedClip<0||!clips[selectedClip])return;
-const removed=clips.splice(selectedClip,1)[0];URL.revokeObjectURL(removed.url);
-video.pause();selectedClip=clips.length?Math.min(selectedClip,clips.length-1):-1;
-updateTimeline();
-if(selectedClip>=0)selectClip(selectedClip);
-else{video.removeAttribute("src");video.load();$("videoStatus").textContent="All clips deleted.";}
+if(selectedClip<0)return;URL.revokeObjectURL(clips[selectedClip].url);clips.splice(selectedClip,1);
+selectedClip=clips.length?0:-1;updateTimeline();if(selectedClip>=0)selectClip(0);else{video.removeAttribute("src");video.load();}
 };
 window.clearTimeline=()=>{
-if(!clips.length)return;
-if(!confirm("Timeline ke saare clips delete karne hain?"))return;
-video.pause();clips.forEach(c=>URL.revokeObjectURL(c.url));
-clips=[];selectedClip=-1;sequencePlaying=false;
-video.removeAttribute("src");video.load();updateTimeline();
-$("videoStatus").textContent="Timeline cleared.";
+if(!confirm("Delete all clips?"))return;clips.forEach(c=>URL.revokeObjectURL(c.url));clips=[];selectedClip=-1;video.pause();video.removeAttribute("src");video.load();updateTimeline();
 };
 window.splitSelectedClip=()=>{
-const clip=clips[selectedClip];if(!clip)return alert("Select a clip first.");
-const cut=video.currentTime;
-if(cut<=clip.start+0.1||cut>=clip.end-0.1)return alert("Playhead ko clip ke beech mein rakho, phir Split karo.");
-const second={...clip,start:cut,end:clip.end,name:clip.name+" (Part 2)"};
-clip.end=cut;clips.splice(selectedClip+1,0,second);
-updateTimeline();$("videoStatus").textContent="Clip successfully split into two parts.";
+const c=clips[selectedClip];if(!c)return alert("Select a clip.");
+const t=video.currentTime;if(t<=c.start+.1||t>=c.end-.1)return alert("Playhead ko clip ke beech mein rakho.");
+const second={...c,start:t,name:c.name+" Part 2"};c.end=t;clips.splice(selectedClip+1,0,second);updateTimeline();
 };
-function waitForVideoMetadata(){
-if(video.readyState>=1)return Promise.resolve();
-return new Promise((resolve,reject)=>{
-video.addEventListener("loadedmetadata",resolve,{once:true});
-video.addEventListener("error",reject,{once:true});
-});
+async function playAt(i){
+if(i>=clips.length){sequencePlaying=false;return;}
+selectedClip=i;updateTimeline();video.pause();video.src=clips[i].url;video.load();
+await new Promise(r=>{video.onloadedmetadata=r;});
+video.currentTime=clips[i].start;video.playbackRate=+$("videoSpeed").value;video.style.filter=$("videoFilter").value;
+try{await video.play();}catch(e){sequencePlaying=false;}
 }
-async function playClipAt(index){
-if(index>=clips.length){
-sequencePlaying=false;$("videoStatus").textContent="Preview finished.";return;
-}
-const clip=clips[index];switchingClip=true;selectedClip=index;
-video.pause();video.src=clip.url;video.load();
-try{
-await waitForVideoMetadata();video.currentTime=clip.start;
-video.playbackRate=+$("videoSpeed").value||1;
-video.style.filter=$("videoFilter").value;updateTimeline();
-await video.play();switchingClip=false;
-}catch(err){
-switchingClip=false;sequencePlaying=false;
-$("videoStatus").textContent="Could not play this clip.";console.error(err);
-}
-}
-video.addEventListener("timeupdate",()=>{
-if(!sequencePlaying||switchingClip)return;
-const clip=clips[selectedClip];
-if(clip&&video.currentTime>=clip.end-0.04){
-video.pause();playClipAt(selectedClip+1);
-}
-});
-video.addEventListener("ended",()=>{
-if(sequencePlaying&&!switchingClip)playClipAt(selectedClip+1);
-});
-window.playSequence=()=>{
-if(!clips.length)return alert("Pehle videos upload karo.");
-sequencePlaying=true;playClipAt(0);
-};
-window.pauseSequence=()=>{
-sequencePlaying=false;video.pause();$("videoStatus").textContent="Preview paused.";
-};
-window.stopSequence=()=>{
-sequencePlaying=false;video.pause();
-if(clips.length)selectClip(0);
-$("videoStatus").textContent="Preview stopped.";
-};
-$("videoSpeed").onchange=()=>{video.playbackRate=+$("videoSpeed").value||1;};
-$("videoFilter").onchange=()=>{video.style.filter=$("videoFilter").value;};
+video.ontimeupdate=()=>{if(sequencePlaying&&clips[selectedClip]&&video.currentTime>=clips[selectedClip].end-.05)playAt(selectedClip+1);};
+window.playSequence=()=>{if(!clips.length)return alert("Upload videos first.");sequencePlaying=true;playAt(0);};
+window.pauseSequence=()=>{sequencePlaying=false;video.pause();};
+window.stopSequence=()=>{sequencePlaying=false;video.pause();if(clips.length)selectClip(0);};
+$("videoSpeed").onchange=()=>video.playbackRate=+$("videoSpeed").value;
+$("videoFilter").onchange=()=>video.style.filter=$("videoFilter").value;
 $("musicUpload").onchange=e=>{
-const file=e.target.files[0];if(!file)return;
-if(musicUrl)URL.revokeObjectURL(musicUrl);
-musicUrl=URL.createObjectURL(file);
-$("musicPreview").src=musicUrl;$("musicPreview").loop=true;
-$("videoStatus").textContent="Music loaded.";
+const f=e.target.files[0];if(!f)return;if(musicUrl)URL.revokeObjectURL(musicUrl);
+musicUrl=URL.createObjectURL(f);$("musicPreview").src=musicUrl;$("musicPreview").loop=true;
 };
-window.playMusic=()=>{
-if(!$("musicPreview").src)return alert("Pehle music upload karo.");
-$("musicPreview").play().catch(()=>{});
-};
+window.playMusic=()=>{if(musicUrl)$("musicPreview").play();else alert("Upload music first.");};
 window.pauseMusic=()=>$("musicPreview").pause();
 window.updateCaption=()=>{
-const o=$("captionOverlay");o.textContent=$("videoCaption").value;
-o.style.color=$("captionColor").value;o.style.fontSize=$("captionSize").value+"px";
+const o=$("captionOverlay");o.textContent=$("videoCaption").value;o.style.color=$("captionColor").value;o.style.fontSize=$("captionSize").value+"px";
 o.style.top=$("captionPosition").value==="top"?"8%":$("captionPosition").value==="center"?"45%":"auto";
 o.style.bottom=$("captionPosition").value==="bottom"?"12%":"auto";
 };
-window.updateSticker=()=>{$("stickerOverlay").textContent=$("videoSticker").value;};
-function getExportSize(){
-let w=video.videoWidth||1280,h=video.videoHeight||720;
-const ratio=$("aspectRatio").value,max=+$("exportResolution").value||720;
-if(ratio!=="original"){
-const [rw,rh]=ratio.split(":").map(Number),r=rw/rh;
-if(w/h>r)w=h*r;else h=w/r;
-}
-const scale=Math.min(max/Math.max(w,h),1);
-return [Math.max(2,Math.round(w*scale/2)*2),Math.max(2,Math.round(h*scale/2)*2)];
-}
-function drawVideoFrame(c,w,h,elapsed,total){
-const vw=video.videoWidth||w,vh=video.videoHeight||h;
-const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;
-let alpha=1;
-const fi=+$("fadeIn").value||0,fo=+$("fadeOut").value||0;
-if(fi>0&&elapsed<fi)alpha=Math.min(alpha,elapsed/fi);
-if(fo>0&&elapsed>total-fo)alpha=Math.min(alpha,Math.max(0,(total-elapsed)/fo));
-c.save();c.globalAlpha=Math.max(0,Math.min(1,alpha));
-c.fillStyle="#000";c.fillRect(0,0,w,h);
-c.filter=$("videoFilter").value;c.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);c.filter="none";
-const caption=$("videoCaption").value;
-if(caption){
-const size=+$("captionSize").value||30;
-c.font="bold "+size+"px Arial";c.textAlign="center";c.textBaseline="middle";
-c.fillStyle=$("captionColor").value;c.shadowColor="#000";c.shadowBlur=5;
-const y=$("captionPosition").value==="top"?h*.12:$("captionPosition").value==="center"?h*.5:h*.88;
-c.fillText(caption,w/2,y,w*.9);
-}
-const sticker=$("videoSticker").value;
-if(sticker){c.font="50px Arial";c.textAlign="right";c.fillText(sticker,w*.92,h*.15);}
-c.restore();
-}
-async function prepareAudio(stream){
-try{
-if(!audioContext)audioContext=new AudioContext();
-if(!videoSourceNode){
-videoSourceNode=audioContext.createMediaElementSource(video);
-videoGainNode=audioContext.createGain();
-videoSourceNode.connect(videoGainNode);videoGainNode.connect(audioContext.destination);
-}
-videoGainNode.gain.value=(+$("videoVolume").value)/100;
-if(musicUrl&&!musicSourceNode){
-musicSourceNode=audioContext.createMediaElementSource($("musicPreview"));
-musicGainNode=audioContext.createGain();
-musicSourceNode.connect(musicGainNode);musicGainNode.connect(audioContext.destination);
-}
-if(musicGainNode)musicGainNode.gain.value=(+$("musicVolume").value)/100;
-const destination=audioContext.createMediaStreamDestination();
-videoGainNode.connect(destination);
-if(musicGainNode)musicGainNode.connect(destination);
-destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-await audioContext.resume();
-}catch(err){console.warn("Audio export unavailable:",err);}
-}
+window.updateSticker=()=>$("stickerOverlay").textContent=$("videoSticker").value;
+
 window.exportVideo=async()=>{
-if(!clips.length)return alert("Pehle videos upload karo.");
-if(recording)return;
-if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert("Updated Chrome ya Edge mein try karo.");
-recording=true;$("videoStatus").textContent="Preparing video export...";
-const [w,h]=getExportSize(),c=document.createElement("canvas");
-c.width=w;c.height=h;const cx=c.getContext("2d");
+if(!clips.length)return alert("Upload videos first.");
+if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder)return alert("Use updated Chrome or Edge.");
+const c=document.createElement("canvas"),ctx=c.getContext("2d");let recorder,chunks=[];
+const first=clips[0];video.src=first.url;video.load();
+await new Promise(r=>video.onloadedmetadata=r);
+let w=video.videoWidth,h=video.videoHeight,max=+$("exportResolution").value;
+const ratio=$("aspectRatio").value;
+if(ratio!=="original"){const [rw,rh]=ratio.split(":").map(Number);if(w/h>rw/rh)w=h*rw/rh;else h=w/(rw/rh);}
+const scale=Math.min(max/Math.max(w,h),1);c.width=Math.max(2,Math.round(w*scale/2)*2);c.height=Math.max(2,Math.round(h*scale/2)*2);
 const stream=c.captureStream(30);
-await prepareAudio(stream);
-const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
-let recorder;
-try{recorder=new MediaRecorder(stream,{mimeType:mime});}
-catch(err){recording=false;return alert("Video export start nahi ho paya.");}
-const chunks=[];
-recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-recorder.onstop=()=>{
-recording=false;$("musicPreview").pause();video.pause();
-const blob=new Blob(chunks,{type:"video/webm"}),url=URL.createObjectURL(blob);
-const a=document.createElement("a");a.href=url;a.download="sangram-video-project.webm";a.click();
-$("videoStatus").textContent="Export complete! WebM video downloaded.";
-stream.getTracks().forEach(t=>t.stop());setTimeout(()=>URL.revokeObjectURL(url),60000);
-};
-recorder.onerror=e=>{
-console.error(e);recording=false;$("videoStatus").textContent="Export error. Try shorter clips.";
-};
-recorder.start(500);$("videoStatus").textContent="Exporting all clips... Please wait.";
 try{
-if(musicUrl){$("musicPreview").currentTime=0;$("musicPreview").play().catch(()=>{});}
-for(let i=0;i<clips.length;i++){
-const clip=clips[i];selectedClip=i;video.pause();video.src=clip.url;video.load();
-await waitForVideoMetadata();
-await new Promise(resolve=>{
-const onSeek=()=>{video.removeEventListener("seeked",onSeek);resolve();};
-video.addEventListener("seeked",onSeek,{once:true});video.currentTime=clip.start;
-});
-video.playbackRate=+$("videoSpeed").value||1;await video.play();
-await new Promise(resolve=>{
-let done=false;
-const stop=()=>{if(done)return;done=true;video.pause();resolve();};
-video.addEventListener("ended",stop,{once:true});
-const draw=()=>{
-if(done)return;
-if(video.currentTime>=clip.end||video.ended){stop();return;}
-const elapsed=video.currentTime-clip.start;
-drawVideoFrame(cx,w,h,elapsed,clipDuration(clip));
-requestAnimationFrame(draw);
+const ac=new AudioContext(),dest=ac.createMediaStreamDestination();
+const vs=ac.createMediaElementSource(video),vg=ac.createGain();vs.connect(vg);vg.connect(dest);vg.gain.value=$("videoVolume").value/100;
+const tracks=dest.stream.getAudioTracks();tracks.forEach(t=>stream.addTrack(t));await ac.resume();
+}catch(e){console.log("Audio export unavailable",e);}
+const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm";
+recorder=new MediaRecorder(stream,{mimeType:mime});
+recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+recorder.onstop=()=>{
+const blob=new Blob(chunks,{type:"video/webm"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="sangram-video.webm";a.click();$("videoStatus").textContent="Video exported.";
 };
-draw();
+recorder.start();
+try{
+for(const clip of clips){
+video.pause();video.src=clip.url;video.load();await new Promise(r=>video.onloadedmetadata=r);
+video.currentTime=clip.start;await new Promise(r=>video.onseeked=r);
+await video.play();
+await new Promise(resolve=>{
+const draw=()=>{
+if(video.currentTime>=clip.end||video.ended){video.pause();resolve();return;}
+ctx.fillStyle="black";ctx.fillRect(0,0,c.width,c.height);
+ctx.filter=$("videoFilter").value;ctx.drawImage(video,0,0,c.width,c.height);ctx.filter="none";
+const caption=$("videoCaption").value;
+if(caption){ctx.font="bold "+$("captionSize").value+"px Arial";ctx.textAlign="center";ctx.fillStyle=$("captionColor").value;ctx.fillText(caption,c.width/2,c.height*.88,c.width*.9);}
+if($("videoSticker").value){ctx.font="50px Arial";ctx.fillText($("videoSticker").value,c.width*.9,c.height*.15);}
+requestAnimationFrame(draw);
+};draw();
 });
 }
-if(recorder.state==="recording")recorder.stop();
-}catch(err){
-console.error(err);if(recorder.state==="recording")recorder.stop();
-$("videoStatus").textContent="Export mein problem aayi. Chhote clips try karo.";
-}
+recorder.stop();$("videoStatus").textContent="Finishing export...";
+}catch(e){console.error(e);if(recorder.state==="recording")recorder.stop();$("videoStatus").textContent="Export failed. Try shorter clips.";}
 };
 
 /* ONLINE TOOLS */
 window.makeQR=()=>{
-let v=$("qrText").value.trim();if(!v)return alert("Enter text or URL.");
-let u="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);
-$("qrResult").innerHTML=`<img src="${u}" width="220" alt="QR Code"><br><a href="${u}" target="_blank">Open / Download QR</a>`;
+const v=$("qrText").value.trim();if(!v)return alert("Enter text or URL.");
+const u="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);
+$("qrResult").innerHTML=`<img src="${u}" width="220" alt="QR Code"><br><a href="${u}" target="_blank">Download QR</a>`;
 };
 window.resizeImage=()=>{
-let f=$("resizeFile").files[0];if(!f)return alert("Choose image.");
-let im=new Image();
-im.onload=()=>{
-let c=document.createElement("canvas");
-c.width=+$("resizeWidth").value;c.height=+$("resizeHeight").value;
+const f=$("resizeFile").files[0];if(!f)return alert("Choose image.");
+const im=new Image();im.onload=()=>{
+const c=document.createElement("canvas");c.width=+$("resizeWidth").value;c.height=+$("resizeHeight").value;
 c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-let a=document.createElement("a");a.download="resized-image.png";
-a.href=c.toDataURL();a.click();
+const a=document.createElement("a");a.download="resized-image.png";a.href=c.toDataURL();a.click();
+};im.src=URL.createObjectURL(f);
 };
-im.src=URL.createObjectURL(f);
-};
-function esc(s){
-return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 window.makeResume=()=>{
-let n=$("resumeName").value;if(!n)return alert("Enter name.");
-let w=window.open("","_blank");if(!w)return alert("Allow pop-ups.");
-w.document.write(`<html><head><title>Resume</title><style>body{font-family:Arial;padding:35px}h1{color:#183d75}h2{border-bottom:1px solid #aaa}</style></head><body><h1>${esc(n)}</h1><p>${esc($("resumePhone").value)} | ${esc($("resumeEmail").value)}</p><h2>Education</h2><p>${esc($("resumeEducation").value)}</p><h2>Skills</h2><p>${esc($("resumeSkills").value)}</p><script>onload=()=>print()<\/script></body></html>`);
-w.document.close();
+const n=$("resumeName").value;if(!n)return alert("Enter name.");
+const w=window.open("","_blank");if(!w)return alert("Allow pop-ups.");
+w.document.write(`<html><head><title>Resume</title></head><body style="font-family:Arial;padding:35px"><h1>${esc(n)}</h1><p>${esc($("resumePhone").value)} | ${esc($("resumeEmail").value)}</p><h2>Education</h2><p>${esc($("resumeEducation").value)}</p><h2>Skills</h2><p>${esc($("resumeSkills").value)}</p><script>onload=()=>print()<\/script></body></html>`);w.document.close();
 };
 window.makeID=()=>{
-let n=$("idName").value;if(!n)return alert("Enter student name.");
+const n=$("idName").value;if(!n)return alert("Enter student name.");
 $("idResult").innerHTML=`<div style="background:white;color:#17294c;padding:14px;margin-top:10px;text-align:center;border-radius:8px"><h3>${esc($("idSchool").value||"Student ID Card")}</h3><hr><h2>${esc(n)}</h2><p>Roll: ${esc($("idRoll").value)}</p><p>Class: ${esc($("idClass").value)}</p><button onclick="print()">Print Card</button></div>`;
 };
 </script>
