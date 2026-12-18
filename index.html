@@ -4,15 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sangram AI Photo Studio Pro | Free Photo, PDF & Student Tools</title>
-<meta name="description" content="Free online photo editor, 16 photo backgrounds, PDF to PNG, PNG to PDF, image compressor, computer learning, government job links and student tools.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://khesarisangram-dot.github.io/Sangram-AI-Photo-Studio-Pro/">
+<title>Sangram AI Photo Studio Pro</title>
+<meta name="description" content="Free online photo editor, video editor, flower garden backgrounds, PDF tools and student tools.">
 <meta name="theme-color" content="#101d38">
 
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:85px}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#172033;line-height:1.55}
 header{background:#101d38;color:white;padding:12px 4%;position:sticky;top:0;z-index:50}
 nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -20,11 +18,11 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-
 .navlinks{display:flex;flex-wrap:wrap;gap:4px}
 nav a,footer a{color:white;text-decoration:none;padding:8px;border-radius:7px;font-size:14px}
 nav a:hover{background:#263b60}
-.menuBtn{display:none;background:#334766}
+.menuBtn{display:none;background:#334766;color:white;border:0;padding:10px}
 .hero{text-align:center;padding:40px 15px;background:linear-gradient(120deg,#1d4ed8,#6d28d9);color:white}
 .hero h1{font-size:clamp(25px,5vw,38px);margin:0 0 10px}
 main{max-width:1250px;margin:auto;padding:18px}
-section{background:white;padding:22px;margin:20px 0;border-radius:14px;box-shadow:0 4px 15px #0000000b;scroll-margin-top:85px}
+section{background:white;padding:22px;margin:20px 0;border-radius:14px;box-shadow:0 4px 15px #0000000b;scroll-margin-top:90px}
 h2{color:#1e3a8a;margin-top:0}
 h3{color:#1e40af}
 button,.button{border:0;background:#2563eb;color:white;padding:11px 14px;border-radius:8px;cursor:pointer;font-weight:bold;margin:4px;min-height:42px}
@@ -32,9 +30,9 @@ button:hover{filter:brightness(.92)}
 button.secondary{background:#475569}
 button.danger{background:#dc2626}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,textarea,select{padding:11px;border:1px solid #cbd5e1;border-radius:7px;max-width:100%;font:inherit}
-input[type=file]{width:100%;background:#f8fafc}
-input[type=range]{width:100%;padding:0}
+input,textarea,select{padding:11px;border:1px solid #cbd5e1;border-radius:7px;max-width:100%;width:100%;font:inherit}
+input[type=color]{width:65px;height:42px;padding:3px}
+input[type=range]{padding:0}
 .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
 .canvas-wrap{background:#e2e8f0;border:2px dashed #94a3b8;border-radius:12px;min-height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 canvas{display:block;max-width:100%;height:auto}
@@ -61,6 +59,9 @@ progress{width:100%;height:15px}
 article{padding:14px 0;border-bottom:1px solid #e2e8f0;line-height:1.7}
 .page{line-height:1.8}
 .notice{background:#fff7ed;border-left:4px solid #f59e0b;padding:12px;border-radius:7px}
+#videoStage{position:relative;background:#111;border-radius:10px;overflow:hidden;margin-top:12px}
+#videoPreview{width:100%;max-height:450px;display:block}
+#videoTextPreview{position:absolute;top:45%;left:0;width:100%;text-align:center;font-size:28px;font-weight:bold;text-shadow:2px 2px 4px black;pointer-events:none}
 footer{background:#101d38;color:white;text-align:center;padding:25px 12px;margin-top:30px}
 footer a{display:inline-block;color:#bfdbfe}
 @media(max-width:800px){
@@ -89,6 +90,7 @@ footer a{display:inline-block;color:#bfdbfe}
 <button class="menuBtn" id="menuBtn">☰ Menu</button>
 <div class="navlinks" id="navlinks">
 <a href="#editor">Photo Editor</a>
+<a href="#video-editor">Video Editor</a>
 <a href="#backgrounds">Backgrounds</a>
 <a href="#pdf-tools">PDF Tools</a>
 <a href="#computer">Computer</a>
@@ -104,8 +106,8 @@ footer a{display:inline-block;color:#bfdbfe}
 
 <div class="hero">
 <h1>Sangram AI Photo Studio Pro</h1>
-<p>Your Free Online Photo Editing, PDF Conversion and Student Tools Centre.</p>
-<p>Edit photos, convert files and learn computer skills.</p>
+<p>Your Free Online Photo Editing, Video Editing, PDF Conversion and Student Tools Centre.</p>
+<p>Edit photos, edit videos, convert files and learn computer skills.</p>
 </div>
 
 <main>
@@ -124,7 +126,7 @@ footer a{display:inline-block;color:#bfdbfe}
 <button id="resetBtn" class="danger">Reset Photo</button>
 </div>
 
-<div id="status" class="status" aria-live="polite">Upload a photo to begin editing.</div>
+<div id="status" class="status">Upload a photo to begin editing.</div>
 <div id="aiProgressBox" style="display:none">
 <progress id="aiProgress" value="0" max="100"></progress>
 <p id="aiProgressText">Preparing...</p>
@@ -169,7 +171,8 @@ footer a{display:inline-block;color:#bfdbfe}
 
 <div class="tool-panel">
 <strong>Add Text</strong>
-<p><input id="textInput" type="text" placeholder="Write your text"></p>
+<input id="textInput" type="text" placeholder="Write your text">
+<label>Text Colour</label>
 <input id="textColor" type="color" value="#ffffff">
 <button id="addTextBtn">Add Text</button>
 </div>
@@ -185,9 +188,71 @@ footer a{display:inline-block;color:#bfdbfe}
 </div>
 </section>
 
-<!-- 16 BACKGROUNDS -->
+<!-- VIDEO EDITOR -->
+<section id="video-editor">
+<h2>Professional Video Editor</h2>
+<p>Upload a video, trim it, add text, adjust speed and export as WebM.</p>
+
+<div class="tool-panel">
+<label>Upload Video</label>
+<input type="file" id="videoUpload" accept="video/*">
+
+<div id="videoStage">
+<video id="videoPreview" controls playsinline></video>
+<div id="videoTextPreview"></div>
+</div>
+
+<div class="two-col">
+<div>
+<label>Start Time (seconds)</label>
+<input type="number" id="videoStart" min="0" value="0" step="0.1">
+</div>
+<div>
+<label>End Time (seconds)</label>
+<input type="number" id="videoEnd" min="0" value="0" step="0.1">
+</div>
+</div>
+
+<label>Playback Speed</label>
+<select id="videoSpeed">
+<option value="0.5">0.5x Slow Motion</option>
+<option value="0.75">0.75x</option>
+<option value="1" selected>Normal 1x</option>
+<option value="1.5">1.5x Fast</option>
+<option value="2">2x Fast</option>
+</select>
+
+<label>Add Video Text</label>
+<input type="text" id="videoText" placeholder="Enter text for video">
+
+<label>Text Colour</label>
+<input type="color" id="videoTextColor" value="#ffffff">
+
+<label>Brightness</label>
+<input type="range" id="videoBrightness" min="50" max="150" value="100">
+
+<label>Contrast</label>
+<input type="range" id="videoContrast" min="50" max="150" value="100">
+
+<label>Saturation</label>
+<input type="range" id="videoSaturation" min="0" max="200" value="100">
+
+<div class="tools">
+<button id="videoSetStart" class="secondary">Set Start to Current Time</button>
+<button id="videoSetEnd" class="secondary">Set End to Current Time</button>
+<button id="videoMute" class="secondary">Mute / Unmute</button>
+<button id="videoExport">Export Edited Video</button>
+</div>
+
+<div id="videoStatus" class="status">Upload a video to start editing.</div>
+<progress id="videoProgress" value="0" max="100" style="display:none"></progress>
+<p class="notice">Video export is browser-based and downloads as WebM. Large videos may take longer. MP4 export and multi-track editing are not included in this version.</p>
+</div>
+</section>
+
+<!-- PHOTO BACKGROUNDS -->
 <section id="backgrounds">
-<h2>16 Photo Backgrounds</h2>
+<h2>21 Photo Backgrounds</h2>
 <p>Choose a background after removing your photo background.</p>
 <div class="gallery">
 
@@ -197,7 +262,6 @@ footer a{display:inline-block;color:#bfdbfe}
 <div class="bg-card" data-bg="building"><img loading="lazy" src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Building"><p>Building</p></div>
 <div class="bg-card" data-bg="sunset"><img loading="lazy" src="https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=500&auto=format&fit=crop&q=75" alt="Sunset"><p>Sunset</p></div>
 <div class="bg-card" data-bg="garden"><img loading="lazy" src="https://images.pexels.com/photos/1166209/pexels-photo-1166209.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Garden"><p>Flower Garden</p></div>
-
 <div class="bg-card" data-bg="butterfly"><img loading="lazy" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=500&auto=format&fit=crop&q=75" alt="Butterfly garden"><p>Butterfly Garden</p></div>
 <div class="bg-card" data-bg="rose"><img loading="lazy" src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500&auto=format&fit=crop&q=75" alt="Rose garden"><p>Rose Garden</p></div>
 <div class="bg-card" data-bg="mandap"><img loading="lazy" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=500&auto=format&fit=crop&q=75" alt="Wedding decor"><p>Wedding Mandap</p></div>
@@ -208,6 +272,12 @@ footer a{display:inline-block;color:#bfdbfe}
 <div class="bg-card" data-bg="taj"><img loading="lazy" src="https://images.unsplash.com/photo-1564507592333-c60657eea523?w=500&auto=format&fit=crop&q=75" alt="Taj Mahal"><p>Taj Mahal</p></div>
 <div class="bg-card" data-bg="village"><img loading="lazy" src="https://images.unsplash.com/photo-1519817650390-64a93db51149?w=500&auto=format&fit=crop&q=75" alt="Village"><p>Village Scene</p></div>
 <div class="bg-card" data-bg="room"><img loading="lazy" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500&auto=format&fit=crop&q=75" alt="Luxury room"><p>Luxury Room</p></div>
+
+<div class="bg-card" data-bg="pinkflower"><img loading="lazy" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&auto=format&fit=crop&q=75" alt="Pink flower garden"><p>Pink Flower Garden</p></div>
+<div class="bg-card" data-bg="tulip"><img loading="lazy" src="https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=500&auto=format&fit=crop&q=75" alt="Tulip garden"><p>Tulip Garden</p></div>
+<div class="bg-card" data-bg="lavender"><img loading="lazy" src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500&auto=format&fit=crop&q=75" alt="Lavender flowers"><p>Lavender Garden</p></div>
+<div class="bg-card" data-bg="yellowflower"><img loading="lazy" src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=500&auto=format&fit=crop&q=75" alt="Yellow flowers"><p>Yellow Flower Garden</p></div>
+<div class="bg-card" data-bg="springflower"><img loading="lazy" src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500&auto=format&fit=crop&q=75" alt="Spring flowers"><p>Spring Flower Garden</p></div>
 </div>
 <p><strong>Upload Your Own Background:</strong></p>
 <input type="file" id="backgroundUpload" accept="image/*">
@@ -216,40 +286,32 @@ footer a{display:inline-block;color:#bfdbfe}
 <!-- PDF TOOLS -->
 <section id="pdf-tools">
 <h2>PDF & Image Tools</h2>
-<p>These tools process files in your browser. Large files may take longer on mobile.</p>
-
+<p>These tools process files in your browser.</p>
 <div class="two-col">
 <div class="tool-panel">
 <h3>PDF to PNG</h3>
-<p>Convert a PDF page into a PNG image.</p>
 <input type="file" id="pdfInput" accept="application/pdf,.pdf">
 <label>Page number</label>
 <input type="number" id="pdfPage" min="1" value="1">
 <button id="pdfToPngBtn">Convert PDF to PNG</button>
 <div id="pdfToPngResult" class="result">Choose a PDF to begin.</div>
 </div>
-
 <div class="tool-panel">
 <h3>PNG / JPG to PDF</h3>
-<p>Choose one or more images to create a PDF.</p>
 <input type="file" id="imagesToPdf" accept="image/png,image/jpeg,image/webp" multiple>
 <button id="imagesToPdfBtn">Convert Images to PDF</button>
 <div id="imagesToPdfResult" class="result">Select images to create a PDF.</div>
 </div>
-
 <div class="tool-panel">
 <h3>Image Compressor</h3>
-<p>Reduce image file size.</p>
 <input type="file" id="compressInput" accept="image/*">
 <label>JPG quality</label>
 <input type="range" id="compressQuality" min="30" max="95" value="75">
 <button id="compressBtn">Compress Image</button>
 <div id="compressResult" class="result">Choose an image.</div>
 </div>
-
 <div class="tool-panel">
 <h3>Image Format Converter</h3>
-<p>Convert an image to PNG or JPG.</p>
 <input type="file" id="formatInput" accept="image/*">
 <label>Output format</label>
 <select id="formatType">
@@ -260,10 +322,10 @@ footer a{display:inline-block;color:#bfdbfe}
 <div id="formatResult" class="result">Choose an image.</div>
 </div>
 </div>
-<p class="notice">Privacy: selected files are processed in your browser by these tools. PDF conversion uses PDF.js and jsPDF libraries from public CDNs. Do not use shared devices for private documents.</p>
+<p class="notice">Files are processed in your browser where supported. Do not use shared devices for private documents.</p>
 </section>
 
-<!-- COMPUTER KNOWLEDGE -->
+<!-- COMPUTER LEARNING -->
 <section id="computer">
 <h2>Computer Knowledge & Learning</h2>
 <p>Free learning links for beginners, school students and job seekers.</p>
@@ -280,37 +342,75 @@ footer a{display:inline-block;color:#bfdbfe}
 <!-- GOVERNMENT LINKS -->
 <section id="government">
 <h2>Government Work & Official Websites</h2>
-<p>Quick links to official Indian government recruitment, services and education portals.</p>
+<p>Quick links to official Indian recruitment, services and education portals.</p>
 <div class="grid-cards">
 <div class="info-card"><h3>National Career Service</h3><p>Career guidance and job services.</p><a href="https://www.ncs.gov.in/" target="_blank" rel="noopener">Open NCS ↗</a></div>
 <div class="info-card"><h3>SSC</h3><p>Staff Selection Commission recruitment.</p><a href="https://ssc.gov.in/" target="_blank" rel="noopener">Open SSC ↗</a></div>
 <div class="info-card"><h3>UPSC</h3><p>UPSC examination notices and updates.</p><a href="https://upsc.gov.in/" target="_blank" rel="noopener">Open UPSC ↗</a></div>
 <div class="info-card"><h3>Odisha Public Service Commission</h3><p>Odisha state recruitment information.</p><a href="https://opsc.gov.in/" target="_blank" rel="noopener">Open OPSC ↗</a></div>
-<div class="info-card"><h3>Employment News</h3><p>Government job advertisements.</p><a href="https://www.employmentnews.gov.in/" target="_blank" rel="noopener">Open Employment News ↗</a></div>
+<div class="info-card"><h3>Employment News</h3><p>Government job advertisements.</p><a href="https://employmentnews.gov.in/" target="_blank" rel="noopener">Open Employment News ↗</a></div>
 <div class="info-card"><h3>DigiLocker</h3><p>Access eligible digital documents.</p><a href="https://www.digilocker.gov.in/" target="_blank" rel="noopener">Open DigiLocker ↗</a></div>
 <div class="info-card"><h3>National Scholarship Portal</h3><p>Scholarship information and applications.</p><a href="https://scholarships.gov.in/" target="_blank" rel="noopener">Open NSP ↗</a></div>
 <div class="info-card"><h3>National Testing Agency</h3><p>Exam notices and candidate services.</p><a href="https://nta.ac.in/" target="_blank" rel="noopener">Open NTA ↗</a></div>
 </div>
-<p class="notice">This is an independent educational website, not a government website. Verify dates, eligibility and fees on official portals. Never pay an agent based only on an unverified link.</p>
+<p class="notice">This is an independent website, not a government website. Verify dates, eligibility and fees on official portals.</p>
 </section>
 
-<!-- STUDENT CORNER -->
+<!-- STUDENT TOOLS -->
 <section id="students">
 <h2>College & Student Corner</h2>
-<p>Useful starter tools and learning links for college students and freshers.</p>
 <div class="grid-cards">
 <div class="info-card">
 <h3>Resume Maker</h3>
-<p>Enter your details and print or save your resume as PDF.</p>
-<label>Full name</label><input id="resumeName" placeholder="Your full name">
+<p>Enter your details, upload a photo and print your resume as PDF.</p>
+<label>Full Name</label><input id="resumeName" placeholder="Your full name">
 <label>Email / Phone</label><input id="resumeContact" placeholder="Email or phone">
 <label>Education</label><input id="resumeEducation" placeholder="Course, college, year">
-<label>Skills</label><textarea id="resumeSkills" rows="2" placeholder="Computer, communication, etc."></textarea>
+<label>Skills</label><textarea id="resumeSkills" rows="3" placeholder="Computer, communication, etc."></textarea>
+<label>Upload Resume Photo (optional)</label>
+<input type="file" id="resumePhoto" accept="image/*">
+<div id="resumePhotoPreview" style="margin:10px 0"></div>
 <button id="resumeBtn">Preview / Print Resume</button>
 </div>
-<div class="info-card"><h3>Online Courses</h3><p>Explore free learning and course resources.</p><a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM Courses ↗</a><br><a href="https://www.nptel.ac.in/" target="_blank" rel="noopener">NPTEL Courses ↗</a></div>
-<div class="info-card"><h3>Student Document Checklist</h3><p>Before applying, check whether you need a photo, signature, ID proof, marksheets, email and mobile number. Requirements vary by institution.</p></div>
-<div class="info-card"><h3>Project Ideas</h3><p>Try a personal portfolio, library record, attendance sheet, expense tracker or simple HTML website.</p><a href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">Learn Web Development ↗</a></div>
+
+<div class="info-card">
+<h3>Percentage Calculator</h3>
+<label>Marks Obtained</label><input type="number" id="marksObtained">
+<label>Total Marks</label><input type="number" id="totalMarks">
+<button id="percentageBtn">Calculate Percentage</button>
+<div id="percentageResult" class="result">Your result will appear here.</div>
+</div>
+
+<div class="info-card">
+<h3>CGPA to Percentage</h3>
+<label>Enter CGPA</label><input type="number" id="cgpaValue" step="0.01">
+<button id="cgpaBtn">Convert</button>
+<div id="cgpaResult" class="result">Approximate conversion: CGPA × 9.5. University rules vary.</div>
+</div>
+
+<div class="info-card">
+<h3>Word Counter</h3>
+<textarea id="wordText" rows="4" placeholder="Type or paste your text"></textarea>
+<div id="wordResult" class="result">Words: 0 | Characters: 0</div>
+</div>
+
+<div class="info-card">
+<h3>Online Courses</h3>
+<p>Explore free learning and course resources.</p>
+<a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM Courses ↗</a><br>
+<a href="https://www.nptel.ac.in/" target="_blank" rel="noopener">NPTEL Courses ↗</a>
+</div>
+
+<div class="info-card">
+<h3>Student Document Checklist</h3>
+<p>Before applying, check whether you need a photo, signature, ID proof, marksheets, email and mobile number.</p>
+</div>
+
+<div class="info-card">
+<h3>Project Ideas</h3>
+<p>Try a personal portfolio, library record, attendance sheet, expense tracker or simple HTML website.</p>
+<a href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">Learn Web Development ↗</a>
+</div>
 </div>
 </section>
 
@@ -328,14 +428,14 @@ footer a{display:inline-block;color:#bfdbfe}
 <h2>Photo Editing & Computer Guides</h2>
 <article><h3>How to Remove Photo Background Using AI</h3><p>Upload a clear photo, choose AI Remove Background, wait for processing, inspect the edges and use Restore or Eraser if needed. AI results may need manual correction.</p></article>
 <article><h3>How to Change Photo Background Online</h3><p>Remove the original background first, then select a background scene or upload your own image. Check lighting and position before downloading.</p></article>
-<article><h3>PNG vs JPG: Which Should You Choose?</h3><p>PNG supports transparency and is useful for graphics. JPG is widely used for photographs and usually creates smaller files.</p></article>
-<article><h3>How to Convert PDF Pages to PNG</h3><p>Open PDF Tools, choose a PDF, enter the page number and select Convert PDF to PNG. Download the generated page image.</p></article>
+<article><h3>PNG vs JPG</h3><p>PNG supports transparency and is useful for graphics. JPG is widely used for photographs and usually creates smaller files.</p></article>
+<article><h3>How to Convert PDF Pages to PNG</h3><p>Open PDF Tools, choose a PDF, enter the page number and select Convert PDF to PNG.</p></article>
 <article><h3>Computer Skills for College Students</h3><p>Start with file management, typing, Word documents, Excel formulas, PowerPoint presentations, email and safe internet use.</p></article>
 </section>
 
 <section id="about" class="page">
 <h2>About Us</h2>
-<p>Welcome to Sangram AI Photo Studio Pro, a free online photo editing and learning tools website. It offers photo editing, backgrounds, file conversion tools and links to learning resources.</p>
+<p>Welcome to Sangram AI Photo Studio Pro, a free online photo editing and learning tools website. It offers photo editing, backgrounds, video editing, file conversion tools and learning resources.</p>
 <p>Developed by Sangram Das.</p>
 </section>
 
@@ -347,20 +447,20 @@ footer a{display:inline-block;color:#bfdbfe}
 
 <section id="privacy" class="page">
 <h2>Privacy Policy</h2>
-<p><strong>Last updated: December 2026</strong></p>
 <p>Files selected for photo editing, image conversion and PDF conversion are processed in your browser where supported. AI background removal downloads a third-party processing library and model resources. Do not upload confidential documents or sensitive photos.</p>
-<p>External image providers, software libraries and linked websites have their own privacy policies. This website may display advertising if approved by the relevant advertising provider. Third-party advertising services may use cookies under their policies.</p>
+<p>External image providers, software libraries and linked websites have their own privacy policies.</p>
 <p>Contact: sangramdascomputeracademy@gmail.com</p>
 </section>
 
 <section id="disclaimer" class="page">
 <h2>Disclaimer</h2>
-<p>This is an independent website. We are not affiliated with any government department, university, examination body or linked service. Government links are provided for convenience; verify information on the official portal. Tools are provided as-is and may not always be available or error-free. Users are responsible for having permission to use uploaded files and content.</p>
+<p>This is an independent website. We are not affiliated with any government department, university or examination body. Verify information on official portals. Tools are provided as-is and may not always be available or error-free.</p>
 </section>
 
 <section id="terms" class="page">
 <h2>Terms and Conditions</h2>
-<p>Use this website lawfully. You are responsible for the files and content you upload and must have the rights or permission to use them. Do not rely on this website as an official government application portal. Features may change and availability is not guaranteed. Contact sangramdascomputeracademy@gmail.com for questions.</p>
+<p>Use this website lawfully. You are responsible for the files and content you upload and must have the rights or permission to use them. Features may change and availability is not guaranteed.</p>
+<p>Contact sangramdascomputeracademy@gmail.com for questions.</p>
 </section>
 
 <div class="ad-slot">Advertisement space</div>
@@ -370,10 +470,11 @@ footer a{display:inline-block;color:#bfdbfe}
 <p>© 2026 Sangram AI Photo Studio Pro. All Rights Reserved.</p>
 <div>
 <a href="#editor">Photo Editor</a>
+<a href="#video-editor">Video Editor</a>
 <a href="#backgrounds">Backgrounds</a>
 <a href="#pdf-tools">PDF Tools</a>
 <a href="#computer">Computer</a>
-<a href="#government">Government Links</a>
+<a href="#government">Government</a>
 <a href="#students">Students</a>
 <a href="#about">About</a>
 <a href="#contact">Contact</a>
@@ -387,18 +488,18 @@ footer a{display:inline-block;color:#bfdbfe}
 const $=id=>document.getElementById(id);
 
 /* Mobile navigation */
-$("menuBtn").addEventListener("click",()=>{
+$("menuBtn").onclick=()=>{
  const n=$("navlinks");
  n.classList.toggle("open");
  $("menuBtn").setAttribute("aria-expanded",n.classList.contains("open"));
-});
-document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>{
+};
+document.querySelectorAll("#navlinks a").forEach(a=>a.onclick=()=>{
  $("navlinks").classList.remove("open");
  $("menuBtn").setAttribute("aria-expanded","false");
-}));
+});
 
-/* Photo editor */
-const canvas=$("photoCanvas"),ctx=canvas.getContext("2d"),statusBox=$("status");
+/* PHOTO EDITOR */
+const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
 let originalImage=null,subjectImage=null,backgroundImage=null;
 let currentTool="move",zoom=1,brightness=100,contrast=100,saturation=100;
 let rotation=0,flipX=1,offsetX=0,offsetY=0;
@@ -426,10 +527,15 @@ snow:"https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1200&auto=f
 city:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200&auto=format&fit=crop&q=75",
 taj:"https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1200&auto=format&fit=crop&q=75",
 village:"https://images.unsplash.com/photo-1519817650390-64a93db51149?w=1200&auto=format&fit=crop&q=75",
-room:"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&auto=format&fit=crop&q=75"
+room:"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&auto=format&fit=crop&q=75",
+pinkflower:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200&auto=format&fit=crop&q=75",
+tulip:"https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=1200&auto=format&fit=crop&q=75",
+lavender:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200&auto=format&fit=crop&q=75",
+yellowflower:"https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=1200&auto=format&fit=crop&q=75",
+springflower:"https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1200&auto=format&fit=crop&q=75"
 };
 
-function message(t){statusBox.textContent=t}
+function message(t){$("status").textContent=t}
 function loadImage(src){
  return new Promise((resolve,reject)=>{
   const img=new Image();
@@ -604,7 +710,7 @@ $("backgroundUpload").onchange=async e=>{
  catch(e){message("Could not load that background.")}
 };
 
-/* AI background removal */
+/* AI BACKGROUND REMOVAL */
 async function prepareAIImage(file){
  const u=URL.createObjectURL(file);
  try{
@@ -664,6 +770,7 @@ function downloadPhoto(type){
 $("downloadPng").onclick=()=>downloadPhoto("png");
 $("downloadJpg").onclick=()=>downloadPhoto("jpg");
 
+/* MUSIC PLAYER */
 $("musicUpload").onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  const p=$("musicPlayer");
@@ -671,7 +778,7 @@ $("musicUpload").onchange=e=>{
  const u=URL.createObjectURL(f);p.dataset.url=u;p.src=u;p.load();
 };
 
-/* PDF tools: load libraries only when needed */
+/* PDF TOOLS */
 function loadScript(src){
  return new Promise((resolve,reject)=>{
   const s=document.createElement("script");s.src=src;
@@ -700,6 +807,7 @@ $("pdfToPngBtn").onclick=async()=>{
   c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
   await page.render({canvasContext:c.getContext("2d"),viewport}).promise;
   c.toBlob(blob=>{
+   if(!blob){out.textContent="Could not create PNG.";return}
    const u=URL.createObjectURL(blob),a=document.createElement("a");
    a.href=u;a.download="pdf-page-"+n+".png";a.textContent="Download PNG page "+n;
    out.replaceChildren(a);
@@ -732,7 +840,6 @@ $("imagesToPdfBtn").onclick=async()=>{
  }catch(e){out.textContent="PDF creation failed: "+e.message}
 };
 
-/* Image compressor and format converter */
 function imageFromFile(file){
  return new Promise((resolve,reject)=>{
   const u=URL.createObjectURL(file),im=new Image();
@@ -750,6 +857,7 @@ $("compressBtn").onclick=async()=>{
   c.width=im.naturalWidth;c.height=im.naturalHeight;
   c.getContext("2d").drawImage(im,0,0);
   c.toBlob(blob=>{
+   if(!blob){out.textContent="Compression failed.";return}
    const u=URL.createObjectURL(blob),a=document.createElement("a");
    a.href=u;a.download="compressed-image.jpg";
    a.textContent="Download compressed JPG ("+(blob.size/1024).toFixed(1)+" KB)";
@@ -767,6 +875,7 @@ $("formatBtn").onclick=async()=>{
   c.getContext("2d").drawImage(im,0,0);
   const type=$("formatType").value;
   c.toBlob(blob=>{
+   if(!blob){out.textContent="Conversion failed.";return}
    const u=URL.createObjectURL(blob),a=document.createElement("a");
    a.href=u;a.download=type==="image/png"?"converted-image.png":"converted-image.jpg";
    a.textContent="Download converted "+(type==="image/png"?"PNG":"JPG");
@@ -775,7 +884,20 @@ $("formatBtn").onclick=async()=>{
  }catch(e){out.textContent="Conversion failed: "+e.message}
 };
 
-/* Simple resume preview */
+/* RESUME MAKER WITH PHOTO */
+let resumePhotoData="";
+$("resumePhoto").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file){resumePhotoData="";$("resumePhotoPreview").innerHTML="";return}
+ if(!file.type.startsWith("image/")){alert("Please select an image.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  resumePhotoData=reader.result;
+  $("resumePhotoPreview").innerHTML=
+   '<img src="'+resumePhotoData+'" alt="Resume photo" style="width:100px;height:120px;object-fit:cover;border:1px solid #bbb;border-radius:5px">';
+ };
+ reader.readAsDataURL(file);
+};
 function escapeHtml(s){
  return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -785,17 +907,205 @@ $("resumeBtn").onclick=()=>{
  if(!name){alert("Please enter your name.");return}
  const w=window.open("","_blank");
  if(!w){alert("Allow pop-ups to preview and print your resume.");return}
- w.document.write(`<!doctype html><html><head><title>Resume</title>
+ const photo=resumePhotoData
+ ?'<img src="'+resumePhotoData+'" class="profile">'
+ :'';
+ w.document.write(`<!doctype html><html><head><title>Resume - ${escapeHtml(name)}</title>
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <style>body{font:16px Arial;max-width:800px;margin:35px auto;padding:20px;color:#222}
- h1{border-bottom:2px solid #333;padding-bottom:10px}h2{margin-top:28px}
- @media print{button{display:none}}</style></head><body>
- <button onclick="print()">Print / Save as PDF</button>
- <h1>${escapeHtml(name)}</h1><p>${escapeHtml(contact)}</p>
- <h2>Education</h2><p>${escapeHtml(edu)}</p>
+ <style>
+ body{font:16px Arial;max-width:800px;margin:35px auto;padding:25px;color:#222}
+ .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #1e40af;padding-bottom:15px}
+ h1{margin:0;color:#1e3a8a}
+ .profile{width:115px;height:135px;object-fit:cover;border:1px solid #bbb;border-radius:5px}
+ h2{margin-top:28px;color:#1e3a8a;border-bottom:1px solid #ddd;padding-bottom:5px}
+ p{line-height:1.6;overflow-wrap:anywhere}
+ button{padding:12px 18px;background:#2563eb;color:white;border:0;border-radius:6px;margin-bottom:20px;cursor:pointer}
+ @media(max-width:500px){body{margin:10px;padding:12px}.profile{width:85px;height:105px}}
+ @media print{button{display:none}body{margin:0;padding:15px}}
+ </style></head><body>
+ <button onclick="window.print()">Print / Save as PDF</button>
+ <div class="top"><div><h1>${escapeHtml(name)}</h1><p>${escapeHtml(contact)}</p></div>${photo}</div>
+ <h2>Career Objective</h2><p>To work sincerely, learn new skills and contribute positively to the organisation.</p>
+ <h2>Education</h2><p>${escapeHtml(edu).replace(/\n/g,"<br>")}</p>
  <h2>Skills</h2><p>${escapeHtml(skills).replace(/\n/g,"<br>")}</p>
  </body></html>`);
  w.document.close();
+};
+
+/* STUDENT CALCULATORS */
+$("percentageBtn").onclick=()=>{
+ const m=+$("marksObtained").value,t=+$("totalMarks").value;
+ if(!t||m<0||m>t){$("percentageResult").textContent="Enter valid marks and total marks.";return}
+ $("percentageResult").textContent="Percentage: "+(m/t*100).toFixed(2)+"%";
+};
+$("cgpaBtn").onclick=()=>{
+ const v=+$("cgpaValue").value;
+ if(!Number.isFinite(v)||v<0){$("cgpaResult").textContent="Enter a valid CGPA.";return}
+ $("cgpaResult").textContent="Approximate percentage: "+(v*9.5).toFixed(2)+"%. Your university may use a different formula.";
+};
+$("wordText").oninput=()=>{
+ const t=$("wordText").value.trim();
+ const words=t?t.split(/\s+/).length:0;
+ $("wordResult").textContent="Words: "+words+" | Characters: "+$("wordText").value.length;
+};
+
+/* VIDEO EDITOR */
+const video=$("videoPreview");
+let videoURL=null,videoRecording=false;
+
+function videoMessage(text){$("videoStatus").textContent=text}
+$("videoUpload").onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("video/")){videoMessage("Please select a video file.");return}
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ video.src=videoURL;
+ video.load();
+ video.onloadedmetadata=()=>{
+  $("videoStart").value=0;
+  $("videoEnd").value=video.duration.toFixed(2);
+  videoMessage("Video ready. Duration: "+video.duration.toFixed(2)+" seconds.");
+ };
+};
+$("videoText").oninput=()=>{
+ $("videoTextPreview").textContent=$("videoText").value;
+ $("videoTextPreview").style.color=$("videoTextColor").value;
+};
+$("videoTextColor").oninput=()=>{
+ $("videoTextPreview").style.color=$("videoTextColor").value;
+};
+$("videoSetStart").onclick=()=>{
+ if(!video.src)return;
+ $("videoStart").value=video.currentTime.toFixed(2);
+ videoMessage("Start time set.");
+};
+$("videoSetEnd").onclick=()=>{
+ if(!video.src)return;
+ $("videoEnd").value=video.currentTime.toFixed(2);
+ videoMessage("End time set.");
+};
+$("videoMute").onclick=()=>{
+ video.muted=!video.muted;
+ videoMessage(video.muted?"Audio muted.":"Audio unmuted.");
+};
+$("videoSpeed").onchange=()=>{
+ video.playbackRate=+$("videoSpeed").value;
+};
+["videoBrightness","videoContrast","videoSaturation"].forEach(id=>{
+ $(id).oninput=()=>{
+  video.style.filter=
+  `brightness(${$("videoBrightness").value}%) `+
+  `contrast(${$("videoContrast").value}%) `+
+  `saturate(${$("videoSaturation").value}%)`;
+ };
+});
+
+$("videoExport").onclick=async()=>{
+ if(!video.src||!video.duration){videoMessage("Please upload a video first.");return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+  videoMessage("Video export is not supported in this browser.");return;
+ }
+ const start=Math.max(0,+$("videoStart").value||0);
+ const end=Math.min(video.duration,+$("videoEnd").value||video.duration);
+ if(end<=start){videoMessage("End time must be greater than start time.");return}
+
+ const btn=$("videoExport"),progress=$("videoProgress");
+ btn.disabled=true;progress.style.display="block";progress.value=0;
+ let recorder=null,animation=0,videoStream=null,canvasStream=null;
+ try{
+  const c=document.createElement("canvas");
+  c.width=1280;c.height=720;
+  const cx=c.getContext("2d");
+  canvasStream=c.captureStream(30);
+  videoStream=video.captureStream?video.captureStream():null;
+  if(videoStream){
+   videoStream.getAudioTracks().forEach(track=>{
+    if(!video.muted)canvasStream.addTrack(track);
+   });
+  }
+  const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime)throw Error("WebM recording is not supported.");
+
+  const chunks=[];
+  recorder=new MediaRecorder(canvasStream,{mimeType:mime});
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+
+  const text=$("videoText").value;
+  const textColor=$("videoTextColor").value;
+
+  function drawFrame(){
+   if(video.readyState>=2){
+    cx.filter=
+     `brightness(${$("videoBrightness").value}%) `+
+     `contrast(${$("videoContrast").value}%) `+
+     `saturate(${$("videoSaturation").value}%)`;
+    const scale=Math.max(c.width/video.videoWidth,c.height/video.videoHeight);
+    const w=video.videoWidth*scale,h=video.videoHeight*scale;
+    cx.fillStyle="#000";cx.fillRect(0,0,c.width,c.height);
+    cx.drawImage(video,(c.width-w)/2,(c.height-h)/2,w,h);
+    cx.filter="none";
+    if(text){
+     cx.font="bold 48px Arial";cx.textAlign="center";
+     cx.lineWidth=4;cx.strokeStyle="#000";cx.fillStyle=textColor;
+     cx.strokeText(text,c.width/2,c.height-65);
+     cx.fillText(text,c.width/2,c.height-65);
+    }
+   }
+   if(videoRecording)animation=requestAnimationFrame(drawFrame);
+  }
+
+  video.pause();
+  video.currentTime=start;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error("Video seek timed out.")),10000);
+   video.onseeked=()=>{clearTimeout(timer);resolve()};
+   video.onerror=()=>{clearTimeout(timer);reject(Error("Could not seek video."))};
+  });
+
+  video.playbackRate=+$("videoSpeed").value;
+  videoRecording=true;
+  recorder.start(250);
+  drawFrame();
+  await video.play();
+  videoMessage("Exporting video. Please wait...");
+
+  await new Promise((resolve,reject)=>{
+   const check=()=>{
+    if(video.currentTime>=end||video.ended){
+     videoRecording=false;cancelAnimationFrame(animation);
+     video.pause();recorder.stop();return;
+    }
+    progress.value=Math.min(99,((video.currentTime-start)/(end-start))*100);
+    setTimeout(check,100);
+   };
+   recorder.onstop=resolve;
+   recorder.onerror=()=>reject(Error("Video recording failed."));
+   check();
+  });
+
+  const blob=new Blob(chunks,{type:"video/webm"});
+  if(!blob.size)throw Error("Exported video is empty.");
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="sangram-edited-video.webm";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  progress.value=100;
+  videoMessage("Video export completed. Download started.");
+ }catch(err){
+  console.error(err);
+  videoRecording=false;
+  if(animation)cancelAnimationFrame(animation);
+  if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(e){}}
+  videoMessage("Export failed: "+err.message);
+ }finally{
+  videoRecording=false;
+  btn.disabled=false;
+  video.playbackRate=1;
+  if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());
+  if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
+ }
 };
 
 render();
