@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sangram AI Photo Studio Pro</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
@@ -20,7 +19,7 @@ section{margin-bottom:20px}
 .panel,.workspace{background:#151f35;padding:14px;border-radius:12px;margin-bottom:12px}
 h2,h3{color:#55dfff}
 label{display:block;margin:10px 0 5px;color:#ccd8eb;font-size:13px}
-input,select{width:100%;padding:9px;background:#0b1427;color:white;border:1px solid #40516e;border-radius:6px}
+input,select,textarea{width:100%;padding:9px;background:#0b1427;color:white;border:1px solid #40516e;border-radius:6px}
 input[type=range]{padding:0}
 .layout{display:grid;grid-template-columns:290px 1fr;gap:14px}
 .tools,.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
@@ -39,15 +38,14 @@ canvas{max-width:100%;max-height:100%;touch-action:none}
 .video-stage{background:#05080e;position:relative;min-height:260px;display:flex;align-items:center;justify-content:center}
 .video-stage video{width:100%;max-height:430px}
 .video-title{position:absolute;top:15%;left:5%;right:5%;text-align:center;font-size:30px;font-weight:bold;text-shadow:2px 2px 5px black;pointer-events:none}
-.track{margin-top:12px;padding:12px;background:#101a30;border-radius:8px}
 footer{background:#111a30;text-align:center;padding:30px 15px;border-top:2px solid #55dfff;margin-top:30px}
 .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:20px}
 .footer-links a{color:white;text-decoration:none}
 small{color:#aab8cc}
+.resume-paper{background:white;color:#222;padding:20px;border-radius:8px;min-height:300px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.canvasWrap{height:400px}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -61,12 +59,13 @@ small{color:#aab8cc}
 <button onclick="showTab('ai')">AI Photo Tools</button>
 <button onclick="showTab('passport')">Passport Maker</button>
 <button onclick="showTab('idcard')">ID Card Maker</button>
+<button onclick="showTab('resume')">📄 Resume Maker</button>
 <button onclick="showTab('collage')">Collage Maker</button>
 <button onclick="showTab('compress')">Compressor</button>
 <button onclick="showTab('convert')">PDF / PNG Converter</button>
 <button onclick="showTab('resize')">Resizer</button>
 <button onclick="showTab('qr')">QR Maker</button>
-<button onclick="showTab('odisha')">🏛️ Odisha Government Services</button>
+<button onclick="showTab('odisha')">🏛️ Odisha Services</button>
 <button onclick="showTab('about')">About</button>
 </nav>
 
@@ -85,11 +84,9 @@ small{color:#aab8cc}
 
 <div class="layout">
 <aside>
-
 <div class="panel">
 <h3>Photo Movement</h3>
-<label>Zoom</label>
-<input id="zoom" type="range" min="20" max="250" value="100">
+<label>Zoom</label><input id="zoom" type="range" min="20" max="250" value="100">
 <div class="tools">
 <button onclick="move(-20,0)">← Left</button>
 <button onclick="move(20,0)">Right →</button>
@@ -174,14 +171,11 @@ small{color:#aab8cc}
 <input id="bgUpload" type="file" accept="image/*">
 <button onclick="clearBackground()">Remove Background Image</button>
 </div>
-
 </aside>
 
 <div class="workspace">
 <div id="status" class="status">Upload a photo to start editing.</div>
-<div class="canvasWrap">
-<canvas id="canvas" width="1000" height="700"></canvas>
-</div>
+<div class="canvasWrap"><canvas id="canvas" width="1000" height="700"></canvas></div>
 <p><small>Mouse ya finger se photo drag karo.</small></p>
 </div>
 </div>
@@ -204,15 +198,12 @@ small{color:#aab8cc}
 <button onclick="clearTimeline()">Clear Project</button>
 </div>
 </div>
-
 <div class="panel">
 <h3>Video Timeline</h3>
 <div id="videoTimeline" class="timeline">Upload videos to start.</div>
 <h3>Selected Clip Trim</h3>
-<label>Trim Start (seconds)</label>
-<input id="videoStart" type="number" value="0" min="0" step="0.1">
-<label>Trim End (seconds)</label>
-<input id="videoEnd" type="number" value="0" min="0" step="0.1">
+<label>Trim Start (seconds)</label><input id="videoStart" type="number" value="0" min="0" step="0.1">
+<label>Trim End (seconds)</label><input id="videoEnd" type="number" value="0" min="0" step="0.1">
 <div class="toolbar">
 <button onclick="applyTrim()">Apply Trim</button>
 <button onclick="splitClip()">Split Clip</button>
@@ -221,7 +212,6 @@ small{color:#aab8cc}
 <button onclick="removeClip()">Remove Clip</button>
 </div>
 </div>
-
 <div class="grid">
 <div class="panel">
 <h3>🎵 Background Music</h3>
@@ -232,8 +222,7 @@ small{color:#aab8cc}
 <div class="panel">
 <h3>Video Title</h3>
 <input id="videoText" placeholder="Enter video title">
-<label>Title Colour</label>
-<input id="videoTextColor" type="color" value="#ffffff">
+<label>Title Colour</label><input id="videoTextColor" type="color" value="#ffffff">
 <button onclick="addVideoTitle()">Add Title</button>
 <button onclick="clearVideoTitle()">Remove Title</button>
 <label>Playback Speed</label>
@@ -245,10 +234,9 @@ small{color:#aab8cc}
 </select>
 </div>
 </div>
-
 <div class="panel">
 <div id="videoStatus" class="status">WebM export supported in compatible browsers.</div>
-<small>MP4 export ke liye additional rendering backend chahiye. WebM export real-time recording hai.</small>
+<small>MP4 export ke liye additional rendering backend chahiye.</small>
 </div>
 </section>
 
@@ -278,8 +266,7 @@ small{color:#aab8cc}
 <option value="2,2">2 × 2 inch proportion</option>
 <option value="25,35">25 × 35 mm proportion</option>
 </select>
-<label>Background Colour</label>
-<input id="passBg" type="color" value="#ffffff">
+<label>Background Colour</label><input id="passBg" type="color" value="#ffffff">
 <button onclick="makePassport()">Create Passport Sheet</button>
 <canvas id="passCanvas" width="700" height="900" class="preview"></canvas>
 <button onclick="saveCanvas('passCanvas','passport-photo.png')">Download</button>
@@ -297,14 +284,81 @@ small{color:#aab8cc}
 <input id="idRole" placeholder="Class / Designation">
 <input id="idOrg" placeholder="School / Organisation">
 <input id="idNumber" placeholder="ID Number">
-<label>Card Colour</label>
-<input id="idColour" type="color" value="#173d70">
+<label>Card Colour</label><input id="idColour" type="color" value="#173d70">
 <button onclick="makeID()">Create ID Card</button>
 <button onclick="saveCanvas('idCanvas','id-card.png')">Download</button>
 </div>
 <canvas id="idCanvas" width="900" height="560" class="preview"></canvas>
 </div>
 <small>Demo ID card design. Official identity document nahi hai.</small>
+</div>
+</section>
+
+<!-- RESUME MAKER -->
+<section id="resume" class="hidden">
+<div class="panel">
+<h2>📄 Professional Resume Maker</h2>
+<p>Fill your details and create a professional resume. Download it as PDF.</p>
+
+<div class="grid">
+<div>
+<label>Full Name *</label>
+<input id="resName" placeholder="Your Full Name">
+
+<label>Professional Title</label>
+<input id="resTitle" placeholder="Computer Teacher / Computer Operator">
+
+<label>Mobile Number</label>
+<input id="resPhone" placeholder="Mobile Number">
+
+<label>Email Address</label>
+<input id="resEmail" type="email" placeholder="Email Address">
+
+<label>Address</label>
+<textarea id="resAddress" rows="2" placeholder="Your Address"></textarea>
+
+<label>Upload Photo (Optional)</label>
+<input id="resPhoto" type="file" accept="image/*">
+
+<label>Career Objective</label>
+<textarea id="resObjective" rows="4" placeholder="Write your career objective"></textarea>
+
+<label>Education Details</label>
+<textarea id="resEducation" rows="5" placeholder="10th Pass - Board - Year&#10;12th Pass - Board - Year&#10;Graduation - University - Year"></textarea>
+
+<label>Skills</label>
+<textarea id="resSkills" rows="4" placeholder="MS Word, Excel, PowerPoint, Computer Knowledge"></textarea>
+
+<label>Work Experience</label>
+<textarea id="resExperience" rows="4" placeholder="Company / School Name&#10;Job Role&#10;Work Duration"></textarea>
+
+<label>Languages</label>
+<input id="resLanguages" placeholder="English, Hindi, Odia">
+
+<label>Hobbies</label>
+<input id="resHobbies" placeholder="Reading, Learning, Computer">
+
+<label>Resume Design</label>
+<select id="resTheme">
+<option value="blue">Professional Blue</option>
+<option value="black">Classic Black</option>
+<option value="green">Modern Green</option>
+</select>
+
+<div class="tools">
+<button onclick="makeResume()">Create Resume Preview</button>
+<button onclick="downloadResume()">⬇ Download Resume PDF</button>
+</div>
+<div id="resumeStatus" class="status">Fill your details to create your resume.</div>
+</div>
+
+<div>
+<h3>Resume Preview</h3>
+<div style="background:#ddd;padding:8px;border-radius:8px">
+<canvas id="resumeCanvas" width="900" height="1200" style="width:100%;height:auto;background:white;border-radius:5px"></canvas>
+</div>
+</div>
+</div>
 </div>
 </section>
 
@@ -359,9 +413,7 @@ small{color:#aab8cc}
 <button onclick="pdfToPNG()">Convert PDF to PNG</button>
 <div id="pdfStatus" class="status"></div>
 <div id="pdfPreview" class="grid"></div>
-
 <hr style="border-color:#40516e;margin:25px 0">
-
 <h2>🖼️ PNG to PDF Converter</h2>
 <p>Ek ya multiple PNG images select karke ek PDF file banao.</p>
 <input id="pngFiles" type="file" accept="image/png,.png" multiple>
@@ -403,69 +455,23 @@ small{color:#aab8cc}
 </div>
 </section>
 
-<!-- ODISHA GOVERNMENT SERVICES -->
+<!-- ODISHA SERVICES -->
 <section id="odisha" class="hidden">
 <div class="panel">
 <h2>🏛️ Odisha Government Services</h2>
 <p>Important Odisha Government Online Services</p>
 <div class="grid">
-
-<div class="panel">
-<h3>Odisha One</h3>
-<p>Citizen online services and applications.</p>
-<a href="https://odishaone.gov.in/" target="_blank" rel="noopener"><button>Open Odisha One</button></a>
+<div class="panel"><h3>Odisha One</h3><p>Citizen online services.</p><a href="https://odishaone.gov.in/" target="_blank">Open Odisha One</a></div>
+<div class="panel"><h3>e-District Odisha</h3><p>Certificates and citizen services.</p><a href="https://edistrict.odisha.gov.in/" target="_blank">Open e-District</a></div>
+<div class="panel"><h3>Bhulekh Odisha</h3><p>Land records.</p><a href="https://bhulekh.ori.nic.in/" target="_blank">Open Bhulekh</a></div>
+<div class="panel"><h3>Food Odisha</h3><p>Ration card information.</p><a href="https://food.odisha.gov.in/" target="_blank">Open Food Odisha</a></div>
+<div class="panel"><h3>Odisha Transport</h3><p>Driving licence and vehicle services.</p><a href="https://parivahan.gov.in/" target="_blank">Open Transport</a></div>
+<div class="panel"><h3>Odisha Government</h3><p>Government departments and notices.</p><a href="https://odisha.gov.in/" target="_blank">Open Government Portal</a></div>
+<div class="panel"><h3>Odisha Employment</h3><p>Employment information.</p><a href="https://employment.odisha.gov.in/" target="_blank">Open Employment</a></div>
+<div class="panel"><h3>Sub-Registrar Services</h3><p>Registration services.</p><a href="https://igrodisha.gov.in/" target="_blank">Open IGR Odisha</a></div>
+<div class="panel"><h3>Odisha Police</h3><p>Police department services.</p><a href="https://odishapolice.gov.in/" target="_blank">Open Odisha Police</a></div>
 </div>
-
-<div class="panel">
-<h3>e-District Odisha</h3>
-<p>Apply for certificates and other citizen services.</p>
-<a href="https://edistrict.odisha.gov.in/" target="_blank" rel="noopener"><button>Open e-District</button></a>
-</div>
-
-<div class="panel">
-<h3>Bhulekh Odisha</h3>
-<p>Check land records and Record of Rights information.</p>
-<a href="https://bhulekh.ori.nic.in/" target="_blank" rel="noopener"><button>Open Bhulekh</button></a>
-</div>
-
-<div class="panel">
-<h3>Food Odisha</h3>
-<p>Ration card and food supply information.</p>
-<a href="https://food.odisha.gov.in/" target="_blank" rel="noopener"><button>Open Food Odisha</button></a>
-</div>
-
-<div class="panel">
-<h3>Odisha Transport</h3>
-<p>Driving licence and vehicle-related services.</p>
-<a href="https://parivahan.gov.in/" target="_blank" rel="noopener"><button>Open Transport</button></a>
-</div>
-
-<div class="panel">
-<h3>Odisha Government Portal</h3>
-<p>Government departments, notices and information.</p>
-<a href="https://odisha.gov.in/" target="_blank" rel="noopener"><button>Open Government Portal</button></a>
-</div>
-
-<div class="panel">
-<h3>Odisha Employment</h3>
-<p>Employment and job seeker information.</p>
-<a href="https://employment.odisha.gov.in/" target="_blank" rel="noopener"><button>Open Employment</button></a>
-</div>
-
-<div class="panel">
-<h3>Odisha Sub-Registrar Services</h3>
-<p>Registration and related information.</p>
-<a href="https://igrodisha.gov.in/" target="_blank" rel="noopener"><button>Open IGR Odisha</button></a>
-</div>
-
-<div class="panel">
-<h3>Odisha Police</h3>
-<p>Police department information and services.</p>
-<a href="https://odishapolice.gov.in/" target="_blank" rel="noopener"><button>Open Odisha Police</button></a>
-</div>
-
-</div>
-<p><small>These are external portals. Applications, payments and certificate approvals are handled by the respective government departments. Always check the official portal before submitting personal information or payment.</small></p>
+<p><small>These are external portals. Applications and approvals are handled by the respective departments.</small></p>
 </div>
 </section>
 
@@ -477,15 +483,15 @@ small{color:#aab8cc}
 <p>Contact: sangramdascomputeracademy@gmail.com</p>
 </div>
 </section>
-
 </main>
 
 <footer>
 <h2>Sangram AI Photo Studio Pro</h2>
-<p>Free Online Photo Editing, Video Editing & Odisha Government Service Links</p>
+<p>Free Online Photo Editing, Video Editing & Useful Online Services</p>
 <div class="footer-links">
 <a href="#" onclick="showTab('photo');return false">Photo Editor</a>
 <a href="#" onclick="showTab('video');return false">Video Editor</a>
+<a href="#" onclick="showTab('resume');return false">Resume Maker</a>
 <a href="#" onclick="showTab('ai');return false">AI Tools</a>
 <a href="#" onclick="showTab('odisha');return false">Odisha Services</a>
 <a href="#" onclick="showTab('about');return false">About Us</a>
@@ -494,7 +500,6 @@ small{color:#aab8cc}
 <p style="color:#9eabc0">© 2026 Sangram AI Photo Studio Pro. All Rights Reserved.</p>
 </footer>
 
-<!-- PDF LIBRARIES -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -502,15 +507,8 @@ small{color:#aab8cc}
 const E=id=>document.getElementById(id);
 
 if(window.pdfjsLib){
-pdfjsLib.GlobalWorkerOptions.workerSrc=
-'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
-
-const canvas=E('canvas'),ctx=canvas.getContext('2d');
-let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
-let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
-let cropMode=false,cropStart=null,cropRect=null,frame=false;
-let history=[],future=[],last={x:0,y:0};
 
 function showTab(id){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
@@ -518,14 +516,21 @@ E(id).classList.remove('hidden');
 window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function status(t){E('status').textContent=t}
-
 function loadImage(src,cb){
 let im=new Image();
 im.onload=()=>cb(im);
-im.onerror=()=>status('Image load failed.');
+im.onerror=()=>alert('Image load failed.');
 im.src=src;
 }
+
+/* PHOTO EDITOR */
+const canvas=E('canvas'),ctx=canvas.getContext('2d');
+let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
+let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
+let cropMode=false,cropStart=null,cropRect=null,frame=false;
+let history=[],future=[],last={x:0,y:0};
+
+function status(t){E('status').textContent=t}
 
 function snapshot(){
 try{
@@ -537,12 +542,8 @@ future=[];
 
 function draw(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
-
 if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
-else{
-ctx.fillStyle='#dce4ed';
-ctx.fillRect(0,0,canvas.width,canvas.height);
-}
+else{ctx.fillStyle='#dce4ed';ctx.fillRect(0,0,canvas.width,canvas.height)}
 
 if(photo){
 let w=photo.width,h=photo.height,fit=Math.min(850/w,600/h);
@@ -554,7 +555,6 @@ ctx.filter=`brightness(${E('brightness').value}%) contrast(${E('contrast').value
 ctx.drawImage(photo,-w*fit/2,-h*fit/2,w*fit,h*fit);
 ctx.restore();
 }
-
 ctx.filter='none';
 
 objects.forEach(o=>{
@@ -564,35 +564,19 @@ ctx.fillText(o.text,o.x,o.y);
 });
 
 ink.forEach(p=>{
-ctx.strokeStyle=p.color;
-ctx.lineWidth=p.size;
-ctx.lineCap='round';
-ctx.beginPath();
-ctx.moveTo(p.x1,p.y1);
-ctx.lineTo(p.x2,p.y2);
-ctx.stroke();
+ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.lineCap='round';
+ctx.beginPath();ctx.moveTo(p.x1,p.y1);ctx.lineTo(p.x2,p.y2);ctx.stroke();
 });
 
-if(frame){
-ctx.strokeStyle='#e8c56b';
-ctx.lineWidth=20;
-ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
-}
-
-if(cropRect){
-ctx.strokeStyle='#00e5ff';
-ctx.lineWidth=3;
-ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
-}
+if(frame){ctx.strokeStyle='#e8c56b';ctx.lineWidth=20;ctx.strokeRect(10,10,canvas.width-20,canvas.height-20)}
+if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h)}
 }
 
 E('upload').onchange=e=>{
-let f=e.target.files[0];
-if(!f)return;
+let f=e.target.files[0];if(!f)return;
 loadImage(URL.createObjectURL(f),im=>{
 photo=im;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
-objects=[];ink=[];E('zoom').value=100;
-draw();snapshot();status('Photo uploaded.');
+objects=[];ink=[];E('zoom').value=100;draw();snapshot();status('Photo uploaded.');
 });
 };
 
@@ -600,15 +584,11 @@ function move(dx,dy){x+=dx;y+=dy;draw()}
 function rotate(a){angle=(angle+a)%360;draw()}
 function flipX(){fx*=-1;draw()}
 function flipY(){fy*=-1;draw()}
-
 E('zoom').oninput=e=>{scale=Number(e.target.value)/100;draw()};
-
 ['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).oninput=draw);
 
 function preset(p){
-['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>{
-E(id).value=['brightness','contrast','saturation'].includes(id)?100:0;
-});
+['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).value=['brightness','contrast','saturation'].includes(id)?100:0);
 if(p==='vivid'){E('saturation').value=160;E('contrast').value=120}
 if(p==='vintage'){E('sepia').value=55;E('contrast').value=90}
 if(p==='bw')E('gray').value=100;
@@ -616,151 +596,71 @@ draw();
 }
 
 function resetPhoto(){
-photo=null;bg=null;objects=[];ink=[];
-scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
-E('zoom').value=100;
-draw();status('Editor reset.');
+photo=null;bg=null;objects=[];ink=[];scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
+E('zoom').value=100;draw();status('Editor reset.');
 }
 
 function restore(url){
 let im=new Image();
-im.onload=()=>{
-ctx.clearRect(0,0,canvas.width,canvas.height);
-ctx.drawImage(im,0,0,canvas.width,canvas.height);
-};
+im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)};
 im.src=url;
 }
-
-function undo(){
-if(!history.length)return;
-future.push(canvas.toDataURL());
-restore(history.pop());
-}
-
-function redo(){
-if(!future.length)return;
-history.push(canvas.toDataURL());
-restore(future.pop());
-}
+function undo(){if(!history.length)return;future.push(canvas.toDataURL());restore(history.pop())}
+function redo(){if(!future.length)return;history.push(canvas.toDataURL());restore(future.pop())}
 
 function downloadPhoto(){
-draw();
-let a=document.createElement('a');
-a.download='sangram-photo.png';
-a.href=canvas.toDataURL('image/png');
-a.click();
+draw();let a=document.createElement('a');a.download='sangram-photo.png';a.href=canvas.toDataURL('image/png');a.click();
 }
 
 function addText(){
-let t=E('textInput').value;
-if(!t)return;
-objects.push({
-text:t,color:E('textColor').value,
-size:Number(E('textSize').value)||40,
-x:canvas.width/2,y:canvas.height/2
-});
+let t=E('textInput').value;if(!t)return;
+objects.push({text:t,color:E('textColor').value,size:Number(E('textSize').value)||40,x:canvas.width/2,y:canvas.height/2});
 draw();snapshot();
 }
-
-function addSticker(t){
-objects.push({
-text:t,color:'#fff',size:60,
-x:canvas.width/2,y:canvas.height/2
-});
-draw();snapshot();
-}
-
-function toggleDraw(){
-drawingOn=!drawingOn;eraseOn=false;
-status(drawingOn?'Drawing enabled':'Drawing disabled');
-}
-
-function toggleErase(){
-eraseOn=!eraseOn;drawingOn=false;
-status(eraseOn?'Eraser enabled':'Eraser disabled');
-}
-
+function addSticker(t){objects.push({text:t,color:'#fff',size:60,x:canvas.width/2,y:canvas.height/2});draw();snapshot()}
+function toggleDraw(){drawingOn=!drawingOn;eraseOn=false;status(drawingOn?'Drawing enabled':'Drawing disabled')}
+function toggleErase(){eraseOn=!eraseOn;drawingOn=false;status(eraseOn?'Eraser enabled':'Eraser disabled')}
 function clearDrawing(){ink=[];draw();snapshot()}
 function addFrame(){frame=true;draw();snapshot()}
 function clearFrame(){frame=false;draw();snapshot()}
 
-function startCrop(){
-cropMode=true;cropRect=null;
-status('Drag over canvas to select crop area.');
-}
-
+function startCrop(){cropMode=true;cropRect=null;status('Drag over canvas to select crop area.')}
 function applyCrop(){
-if(!cropRect||cropRect.w<5||cropRect.h<5)
-return status('Select crop area first.');
-
+if(!cropRect||cropRect.w<5||cropRect.h<5)return status('Select crop area first.');
 let r=cropRect,temp=document.createElement('canvas');
-temp.width=Math.round(r.w);
-temp.height=Math.round(r.h);
-temp.getContext('2d').drawImage(
-canvas,r.x,r.y,r.w,r.h,0,0,temp.width,temp.height
-);
-
-canvas.width=temp.width;
-canvas.height=temp.height;
-ctx.drawImage(temp,0,0);
-photo=null;bg=null;objects=[];ink=[];
-cropRect=null;cropMode=false;
-snapshot();status('Crop applied.');
+temp.width=Math.round(r.w);temp.height=Math.round(r.h);
+temp.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,temp.width,temp.height);
+canvas.width=temp.width;canvas.height=temp.height;ctx.drawImage(temp,0,0);
+photo=null;bg=null;objects=[];ink=[];cropRect=null;cropMode=false;snapshot();status('Crop applied.');
 }
-
 function resizePhoto(){
 let w=Number(E('newW').value),h=Number(E('newH').value);
-if(w<50||h<50||w>5000||h>5000)
-return status('Enter dimensions between 50 and 5000.');
-canvas.width=w;canvas.height=h;
-draw();snapshot();status('Canvas resized.');
+if(w<50||h<50||w>5000||h>5000)return status('Enter dimensions between 50 and 5000.');
+canvas.width=w;canvas.height=h;draw();snapshot();status('Canvas resized.');
 }
-
 function pointerPos(e){
 let r=canvas.getBoundingClientRect();
-return{
-x:(e.clientX-r.left)*canvas.width/r.width,
-y:(e.clientY-r.top)*canvas.height/r.height
-};
+return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
 }
-
 canvas.addEventListener('pointerdown',e=>{
 let p=pointerPos(e);last=p;
-if(cropMode){
-cropStart=p;
-cropRect={x:p.x,y:p.y,w:0,h:0};
-}else painting=true;
+if(cropMode){cropStart=p;cropRect={x:p.x,y:p.y,w:0,h:0}}
+else painting=true;
 canvas.setPointerCapture(e.pointerId);
 });
-
 canvas.addEventListener('pointermove',e=>{
 let p=pointerPos(e);
-
 if(cropStart){
-cropRect={
-x:Math.min(cropStart.x,p.x),
-y:Math.min(cropStart.y,p.y),
-w:Math.abs(p.x-cropStart.x),
-h:Math.abs(p.y-cropStart.y)
-};
+cropRect={x:Math.min(cropStart.x,p.x),y:Math.min(cropStart.y,p.y),w:Math.abs(p.x-cropStart.x),h:Math.abs(p.y-cropStart.y)};
 draw();return;
 }
-
 if(!painting)return;
-
 if(drawingOn||eraseOn){
-ink.push({
-x1:last.x,y1:last.y,x2:p.x,y2:p.y,
-color:eraseOn?'#dce4ed':E('drawColor').value,
-size:Number(E('brushSize').value)
-});
+ink.push({x1:last.x,y1:last.y,x2:p.x,y2:p.y,color:eraseOn?'#dce4ed':E('drawColor').value,size:Number(E('brushSize').value)});
 draw();
-}else{
-x+=p.x-last.x;y+=p.y-last.y;draw();
-}
+}else{x+=p.x-last.x;y+=p.y-last.y;draw()}
 last=p;
 });
-
 canvas.addEventListener('pointerup',()=>{
 painting=false;cropStart=null;
 if(cropMode)status('Crop selected. Press Apply Crop.');
@@ -774,14 +674,9 @@ try{
 const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
 let blob=await fetch(photo.src).then(r=>r.blob());
 let result=await removeBackground(blob);
-loadImage(URL.createObjectURL(result),im=>{
-photo=im;draw();snapshot();status('AI background removed.');
-});
-}catch(e){
-status('AI removal failed. Check internet and browser memory.');
+loadImage(URL.createObjectURL(result),im=>{photo=im;draw();snapshot();status('AI background removed.')});
+}catch(e){status('AI removal failed. Check internet and browser memory.')}
 }
-}
-
 function clearBackground(){bg=null;draw();snapshot()}
 
 /* BACKGROUND GALLERY */
@@ -807,33 +702,24 @@ const bgData=[
 ['Tulip Garden','photo-1520763185298-1b434c919102'],
 ['Lavender Garden','photo-1497250681960-ef046c08a56e'],
 ['Butterfly Garden','photo-1501004318641-b39e6451bec6'],
-['Yellow Flower Garden','photo-1501004318641-b39e6451bec6'],
 ['Sunset Beach','photo-1472120435266-53107fd0c44a'],
 ['Orange Sunset','photo-1500530855697-b586d89ba3ee'],
 ['Golden Sunrise','photo-1470252649378-9c29740c9fa8'],
-['Pink Sky','photo-1497250681960-ef046c08a56e'],
 ['Desert Sunset','photo-1509316785289-025f5b846b35'],
 ['Waterfall','photo-1432405972618-c60b0225b8f9'],
 ['River View','photo-1437482078695-73f5ca6c96e2'],
-['Lake Mountain','photo-1501785888041-af3ef2855b470'],
+['Lake Mountain','photo-1501785888041-af3ef285b470'],
 ['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
 ['Green Hills','photo-1470770841072-f978cf4d019e'],
-['Stone Beach','photo-1519046904884-53103b34b206'],
-['Cliff Ocean','photo-1507525428034-b723cf961d3e'],
 ['Wedding Mandap','photo-1519741497674-611481863552'],
 ['Royal Wedding','photo-1511285560929-80b456fea0bc'],
 ['Outdoor Wedding','photo-1464366400600-7168b8af9bc3'],
 ['Garden Wedding','photo-1519225421980-888cb4f2f5c9'],
-['Golden Mandap','photo-1519741497674-611481863552'],
-['Flower Mandap','photo-1511285560929-80b456fea0bc'],
 ['Palace Wedding','photo-1519167758481-83f550bb49b3'],
-['Luxury Hall','photo-1519167758481-83f550bb49b3'],
 ['Modern Building','photo-1487958449943-2429e8be8625'],
-['White Architecture','photo-1600607687939-ce8a6c25118c'],
 ['Luxury Hotel','photo-1566073771259-6a8506099945'],
 ['Swimming Pool','photo-1571896349842-33c89424de2d'],
 ['Dubai Skyline','photo-1512453979798-5ea266f8880c'],
-['London City','photo-1513635269975-59663e0ac1ad'],
 ['Paris View','photo-1499856871958-5b9627545d1a'],
 ['Taj Mahal','photo-1564507592333-c60657eea523'],
 ['Royal Palace','photo-1518709268805-4e9042af9f23'],
@@ -845,601 +731,369 @@ const bgData=[
 ['Green Farm','photo-1500382017468-9049fed747ef'],
 ['Countryside','photo-1500530855697-b586d89ba3ee'],
 ['Wooden Cabin','photo-1449158743715-0a90ebb6d2d8'],
-['Rustic Wall','photo-1511818966892-d7d671e672a2'],
-['Pink Architecture','photo-1511818966892-d7d671e672a2'],
 ['Autumn Leaves','photo-1507371341162-763b5e419408'],
 ['Bamboo Forest','photo-1511497584788-876760111969'],
-['Garden Path','photo-1470252649378-9c29740c9fa8'],
-['Snow Forest','photo-1511497584788-876760111969'],
 ['Misty Lake','photo-1470770841072-f978cf4d019e'],
-['Rocky Mountain','photo-1464822759023-fed622ff2c3b'],
 ['Tropical Island','photo-1501785888041-af3ef285b470'],
-['Blue Lagoon Beach','photo-1507525428034-b723cf961d3e'],
 ['Red Rose Garden','photo-1518895949257-7621c3c786d7'],
-['White Rose Garden','photo-1490750967868-88aa4486c946'],
 ['Flower Arch','photo-1464366400600-7168b8af9bc3'],
-['Golden Sunset','photo-1472120435266-53107fd0c44a'],
-['Green Landscape','photo-1470770841072-f978cf4d019e']
+['Golden Sunset','photo-1472120435266-53107fd0c44a']
 ];
 
 bgData.forEach(([name,id])=>{
 let url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
-let b=document.createElement('button');
-b.className='bg';
+let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
 b.textContent=name;
-b.onclick=()=>loadImage(url,im=>{
-bg=im;draw();snapshot();status(name+' selected.');
-});
+b.onclick=()=>loadImage(url,im=>{bg=im;draw();snapshot();status(name+' selected.')});
 E('backgrounds').appendChild(b);
 });
-
 E('backgroundCount').textContent=bgData.length+' Background Options';
 
 E('bgUpload').onchange=e=>{
-let f=e.target.files[0];
-if(!f)return;
-loadImage(URL.createObjectURL(f),im=>{
-bg=im;draw();snapshot();status('Custom background added.');
-});
+let f=e.target.files[0];if(!f)return;
+loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom background added.')});
 };
 
-/* VIDEO TIMELINE */
+/* VIDEO EDITOR */
 const vp=E('videoPlayer');
 let clips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=null,recordParts=[];
 
 E('videoUpload').onchange=e=>{
-[...e.target.files].forEach(file=>{
-clips.push({
-file,url:URL.createObjectURL(file),name:file.name,
-start:0,end:null,duration:0
-});
-});
+[...e.target.files].forEach(file=>clips.push({file,url:URL.createObjectURL(file),name:file.name,start:0,end:null,duration:0}));
 renderTimeline();
 if(selected<0&&clips.length)selectClip(0);
 };
-
 function renderTimeline(){
-let box=E('videoTimeline');
-box.innerHTML='';
-if(!clips.length){
-box.textContent='Upload videos to start.';
-return;
-}
+let box=E('videoTimeline');box.innerHTML='';
+if(!clips.length){box.textContent='Upload videos to start.';return}
 clips.forEach((c,i)=>{
-let d=document.createElement('div');
-d.className='clip'+(i===selected?' selected':'');
-d.textContent=(i+1)+'. '+c.name+' ('+(c.start||0).toFixed(1)+'s)';
-d.onclick=()=>selectClip(i);
-box.appendChild(d);
+let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');
+d.textContent=(i+1)+'. '+c.name;d.onclick=()=>selectClip(i);box.appendChild(d);
 });
 }
-
 function selectClip(i){
 if(i<0||i>=clips.length)return;
-selected=i;
-let c=clips[i];
-vp.pause();vp.src=c.url;vp.load();
+selected=i;let c=clips[i];vp.pause();vp.src=c.url;vp.load();
 vp.onloadedmetadata=()=>{
-c.duration=vp.duration;
-if(c.end===null)c.end=vp.duration;
-E('videoStart').value=c.start;
-E('videoEnd').value=c.end;
-renderTimeline();
+c.duration=vp.duration;if(c.end===null)c.end=vp.duration;
+E('videoStart').value=c.start;E('videoEnd').value=c.end;renderTimeline();
 };
 renderTimeline();
 }
-
 function applyTrim(){
 if(selected<0)return alert('Select a clip first.');
-let c=clips[selected];
-let s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
+let c=clips[selected],s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
 if(s<0||e<=s||e>c.duration)return alert('Trim times check karein.');
 c.start=s;c.end=e;vp.currentTime=s;renderTimeline();
 }
-
 function splitClip(){
 if(selected<0)return;
 let c=clips[selected],t=vp.currentTime;
-if(t<=c.start+.1||t>=c.end-.1)
-return alert('Playhead ko clip ke beech mein rakhein.');
-let second={...c,start:t};
-c.end=t;
-clips.splice(selected+1,0,second);
-renderTimeline();
+if(t<=c.start+.1||t>=c.end-.1)return alert('Playhead ko clip ke beech mein rakhein.');
+let second={...c,start:t};c.end=t;clips.splice(selected+1,0,second);renderTimeline();
 }
-
 function moveClip(dir){
-if(selected<0)return;
-let n=selected+dir;
-if(n<0||n>=clips.length)return;
-[clips[selected],clips[n]]=[clips[n],clips[selected]];
-selected=n;renderTimeline();selectClip(n);
+if(selected<0)return;let n=selected+dir;if(n<0||n>=clips.length)return;
+[clips[selected],clips[n]]=[clips[n],clips[selected]];selected=n;renderTimeline();selectClip(n);
 }
-
 function removeClip(){
-if(selected<0)return;
-URL.revokeObjectURL(clips[selected].url);
-clips.splice(selected,1);
+if(selected<0)return;URL.revokeObjectURL(clips[selected].url);clips.splice(selected,1);
 selected=Math.min(selected,clips.length-1);
 if(selected>=0)selectClip(selected);
-else{
-vp.pause();vp.removeAttribute('src');vp.load();
-}
+else{vp.pause();vp.removeAttribute('src');vp.load()}
 renderTimeline();
 }
-
 function clearTimeline(){
-pauseTimeline();
-clips.forEach(c=>URL.revokeObjectURL(c.url));
-clips=[];selected=-1;
-vp.removeAttribute('src');vp.load();
-renderTimeline();
+pauseTimeline();clips.forEach(c=>URL.revokeObjectURL(c.url));clips=[];selected=-1;
+vp.removeAttribute('src');vp.load();renderTimeline();
 }
-
-function pauseTimeline(){
-playing=false;playToken++;
-vp.pause();E('musicPlayer').pause();
-}
-
+function pauseTimeline(){playing=false;playToken++;vp.pause();E('musicPlayer').pause()}
 async function playTimeline(){
 if(!clips.length)return alert('Upload videos first.');
-playing=true;
-let token=++playToken;
-
+playing=true;let token=++playToken;
 for(let i=Math.max(0,selected);i<clips.length&&playing&&token===playToken;i++){
-selected=i;renderTimeline();
-let c=clips[i];
-
+selected=i;renderTimeline();let c=clips[i];
 await new Promise(resolve=>{
 vp.pause();vp.src=c.url;
 vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;
-vp.playbackRate=Number(E('videoSpeed').value);
-
-if(musicEnabled&&E('musicPlayer').src){
-E('musicPlayer').currentTime=0;
-E('musicPlayer').play().catch(()=>{});
-}
-
+vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
+if(musicEnabled&&E('musicPlayer').src){E('musicPlayer').currentTime=0;E('musicPlayer').play().catch(()=>{})}
 await vp.play().catch(()=>{});
-vp.ontimeupdate=()=>{
-if(vp.currentTime>=c.end){
-vp.pause();resolve();
-}
-};
+vp.ontimeupdate=()=>{if(vp.currentTime>=c.end){vp.pause();resolve()}};
 vp.onended=resolve;
 };
 });
 }
-playing=false;
-E('musicPlayer').pause();
+playing=false;E('musicPlayer').pause();
 }
-
-E('videoSpeed').onchange=()=>{
-vp.playbackRate=Number(E('videoSpeed').value);
-};
-
-E('musicUpload').onchange=e=>{
-let f=e.target.files[0];
-if(!f)return;
-E('musicPlayer').src=URL.createObjectURL(f);
-};
-
-function toggleMusic(){
-musicEnabled=!musicEnabled;
-if(!musicEnabled)E('musicPlayer').pause();
-}
-
-function addVideoTitle(){
-E('videoTitle').textContent=E('videoText').value;
-E('videoTitle').style.color=E('videoTextColor').value;
-}
-
+E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
+E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f)E('musicPlayer').src=URL.createObjectURL(f)};
+function toggleMusic(){musicEnabled=!musicEnabled;if(!musicEnabled)E('musicPlayer').pause()}
+function addVideoTitle(){E('videoTitle').textContent=E('videoText').value;E('videoTitle').style.color=E('videoTextColor').value}
 function clearVideoTitle(){E('videoTitle').textContent=''}
 
 async function exportVideo(){
 if(!clips.length)return alert('Upload video first.');
-if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)
-return alert('Use updated Chrome or Edge for WebM recording.');
-
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert('Use updated Chrome or Edge.');
 pauseTimeline();
-
-let out=document.createElement('canvas');
-out.width=1280;out.height=720;
+let out=document.createElement('canvas');out.width=1280;out.height=720;
 let ox=out.getContext('2d'),stream=out.captureStream(30);
-let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-?'video/webm;codecs=vp9':'video/webm';
-
-try{
-recorder=new MediaRecorder(stream,{mimeType:mime});
-}catch(e){
-return alert('Recorder error: '+e.message);
-}
-
+let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){return alert('Recorder error: '+e.message)}
 recordParts=[];
-recorder.ondataavailable=e=>{
-if(e.data.size)recordParts.push(e.data);
-};
-
+recorder.ondataavailable=e=>{if(e.data.size)recordParts.push(e.data)};
 recorder.onstop=()=>{
-let blob=new Blob(recordParts,{type:'video/webm'});
-let url=URL.createObjectURL(blob);
-let a=document.createElement('a');
-a.href=url;a.download='sangram-edited-video.webm';a.click();
+let blob=new Blob(recordParts,{type:'video/webm'}),url=URL.createObjectURL(blob);
+let a=document.createElement('a');a.href=url;a.download='sangram-edited-video.webm';a.click();
 setTimeout(()=>URL.revokeObjectURL(url),30000);
 E('videoStatus').textContent='WebM export completed.';
 };
-
-recorder.start();
-let title=E('videoTitle').textContent;
-
+recorder.start();let title=E('videoTitle').textContent;
 for(let c of clips){
 await new Promise(resolve=>{
 vp.pause();vp.src=c.url;
 vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;
-vp.playbackRate=Number(E('videoSpeed').value);
-await vp.play().catch(()=>{});
-
+vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);await vp.play().catch(()=>{});
 function render(){
-ox.fillStyle='#000';
-ox.fillRect(0,0,out.width,out.height);
-let vw=vp.videoWidth||16,vh=vp.videoHeight||9;
-let s=Math.min(out.width/vw,out.height/vh);
-let w=vw*s,h=vh*s;
+ox.fillStyle='#000';ox.fillRect(0,0,out.width,out.height);
+let vw=vp.videoWidth||16,vh=vp.videoHeight||9,s=Math.min(out.width/vw,out.height/vh),w=vw*s,h=vh*s;
 ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);
-
-if(title){
-ox.font='bold 46px Arial';
-ox.textAlign='center';
-ox.lineWidth=4;
-ox.strokeStyle='#000';
-ox.strokeText(title,out.width/2,90);
-ox.fillStyle=E('videoTextColor').value;
-ox.fillText(title,out.width/2,90);
-}
-
-if(vp.currentTime>=c.end||vp.ended){
-vp.pause();resolve();return;
-}
+if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
+if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
 requestAnimationFrame(render);
 }
 render();
 };
 });
 }
-recorder.stop();
-vp.pause();
+recorder.stop();vp.pause();
 }
 
 /* PASSPORT */
 function makePassport(){
-let f=E('passFile').files[0];
-if(!f)return alert('Photo select karein.');
+let f=E('passFile').files[0];if(!f)return alert('Photo select karein.');
 let parts=E('passSize').value.split(',').map(Number);
-
 loadImage(URL.createObjectURL(f),im=>{
 let out=E('passCanvas'),cx=out.getContext('2d');
-cx.fillStyle=E('passBg').value;
-cx.fillRect(0,0,out.width,out.height);
+cx.fillStyle=E('passBg').value;cx.fillRect(0,0,out.width,out.height);
 let w=130,h=w/(parts[0]/parts[1]);
-
-for(let i=0;i<8;i++){
-let xx=25+(i%4)*165;
-let yy=25+Math.floor(i/4)*420;
-cx.drawImage(im,xx,yy,w,h);
-}
+for(let i=0;i<8;i++){let xx=25+(i%4)*165,yy=25+Math.floor(i/4)*420;cx.drawImage(im,xx,yy,w,h)}
 });
 }
 
 /* ID CARD */
 function makeID(){
-let f=E('idPhoto').files[0];
-if(!f)return alert('Photo select karein.');
-
+let f=E('idPhoto').files[0];if(!f)return alert('Photo select karein.');
 loadImage(URL.createObjectURL(f),im=>{
-let out=E('idCanvas'),cx=out.getContext('2d');
-let colour=E('idColour').value;
-
-cx.fillStyle='#fff';
-cx.fillRect(0,0,out.width,out.height);
-cx.fillStyle=colour;
-cx.fillRect(0,0,out.width,120);
-cx.fillStyle='#fff';
-cx.font='bold 38px Arial';
-cx.fillText(E('idOrg').value||'ORGANISATION',35,75);
+let out=E('idCanvas'),cx=out.getContext('2d'),colour=E('idColour').value;
+cx.fillStyle='#fff';cx.fillRect(0,0,out.width,out.height);
+cx.fillStyle=colour;cx.fillRect(0,0,out.width,120);
+cx.fillStyle='#fff';cx.font='bold 38px Arial';cx.fillText(E('idOrg').value||'ORGANISATION',35,75);
 cx.drawImage(im,45,160,230,300);
-cx.fillStyle='#111';
-cx.font='bold 34px Arial';
-cx.fillText(E('idName').value||'NAME',320,220);
-cx.font='26px Arial';
-cx.fillText(E('idRole').value||'CLASS / DESIGNATION',320,280);
+cx.fillStyle='#111';cx.font='bold 34px Arial';cx.fillText(E('idName').value||'NAME',320,220);
+cx.font='26px Arial';cx.fillText(E('idRole').value||'CLASS / DESIGNATION',320,280);
 cx.fillText('ID: '+E('idNumber').value,320,340);
 });
 }
 
+/* RESUME MAKER */
+let resumeReady=false;
+
+function makeResume(){
+const cv=E('resumeCanvas'),c=cv.getContext('2d');
+const name=E('resName').value.trim();
+if(!name){E('resumeStatus').textContent='Please enter your full name.';return}
+const themes={blue:'#173d70',black:'#202020',green:'#176b50'};
+const mainColour=themes[E('resTheme').value];
+
+c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+c.fillStyle=mainColour;c.fillRect(0,0,cv.width,220);
+
+function finish(){
+c.fillStyle='#fff';c.font='bold 42px Arial';c.fillText(name,45,75);
+c.font='24px Arial';c.fillText(E('resTitle').value||'Professional Resume',45,120);
+c.font='19px Arial';c.fillText(E('resPhone').value,45,165);
+c.fillText(E('resEmail').value,45,195);
+
+let y=265;
+function heading(title){
+c.fillStyle=mainColour;c.font='bold 25px Arial';c.fillText(title,45,y);y+=15;
+c.fillStyle='#ddd';c.fillRect(45,y,810,2);y+=25;
+}
+function paragraph(value){
+if(!value.trim())return;
+c.fillStyle='#252525';c.font='20px Arial';
+value.split('\n').forEach(line=>{
+let words=line.split(' '),current='';
+words.forEach(word=>{
+let test=current?current+' '+word:word;
+if(c.measureText(test).width>800){c.fillText(current,50,y);y+=29;current=word}
+else current=test;
+});
+if(current){c.fillText(current,50,y);y+=29}
+});
+y+=15;
+}
+heading('CAREER OBJECTIVE');paragraph(E('resObjective').value);
+heading('EDUCATION');paragraph(E('resEducation').value);
+heading('TECHNICAL SKILLS');paragraph(E('resSkills').value);
+heading('WORK EXPERIENCE');paragraph(E('resExperience').value);
+heading('LANGUAGES');paragraph(E('resLanguages').value);
+heading('HOBBIES');paragraph(E('resHobbies').value);
+heading('PERSONAL DETAILS');paragraph('Address: '+E('resAddress').value);
+c.fillStyle='#777';c.font='16px Arial';
+c.fillText('Created with Sangram AI Photo Studio Pro',45,1160);
+resumeReady=true;
+E('resumeStatus').textContent='Resume preview created successfully.';
+}
+
+let file=E('resPhoto').files[0];
+if(file){
+let reader=new FileReader();
+reader.onload=()=>{
+let img=new Image();
+img.onload=()=>{
+c.drawImage(img,740,25,125,150);
+finish();
+};
+img.onerror=finish;
+img.src=reader.result;
+};
+reader.readAsDataURL(file);
+}else finish();
+}
+
+function downloadResume(){
+if(!resumeReady){makeResume();if(!resumeReady)return}
+if(!window.jspdf||!window.jspdf.jsPDF){
+E('resumeStatus').textContent='PDF library loading failed. Refresh and try again.';return;
+}
+const {jsPDF}=window.jspdf;
+const pdf=new jsPDF('p','mm','a4');
+const image=E('resumeCanvas').toDataURL('image/jpeg',0.95);
+pdf.addImage(image,'JPEG',0,0,210,280);
+pdf.save('Sangram-Professional-Resume.pdf');
+E('resumeStatus').textContent='Resume PDF downloaded successfully.';
+}
+
 /* COLLAGE */
 async function makeCollage(){
-let files=[...E('collageFiles').files];
-let n=Number(E('collageCount').value);
+let files=[...E('collageFiles').files],n=Number(E('collageCount').value);
 if(files.length<n)return alert('Select at least '+n+' photos.');
-
 let out=E('collageCanvas'),cx=out.getContext('2d');
-let cols=n===2?2:n===3?3:2;
-let rows=Math.ceil(n/cols);
-let w=out.width/cols,h=out.height/rows;
-
-cx.fillStyle='#fff';
-cx.fillRect(0,0,out.width,out.height);
-
+let cols=n===2?2:n===3?3:2,rows=Math.ceil(n/cols),w=out.width/cols,h=out.height/rows;
+cx.fillStyle='#fff';cx.fillRect(0,0,out.width,out.height);
 for(let i=0;i<n;i++){
-let im=await new Promise(resolve=>
-loadImage(URL.createObjectURL(files[i]),resolve)
-);
+let im=await new Promise(resolve=>loadImage(URL.createObjectURL(files[i]),resolve));
 cx.drawImage(im,(i%cols)*w,Math.floor(i/cols)*h,w,h);
 }
 }
 
 /* IMAGE TOOLS */
 function saveCanvas(id,name){
-let a=document.createElement('a');
-a.href=E(id).toDataURL('image/png');
-a.download=name;
-a.click();
+let a=document.createElement('a');a.href=E(id).toDataURL('image/png');a.download=name;a.click();
 }
-
 function imageOperation(file,format,w,h,quality,name,callback){
 if(!file)return alert('Image select karein.');
-
 loadImage(URL.createObjectURL(file),im=>{
-let cv=document.createElement('canvas');
-cv.width=w||im.width;
-cv.height=h||im.height;
+let cv=document.createElement('canvas');cv.width=w||im.width;cv.height=h||im.height;
 let c=cv.getContext('2d');
-
-if(format==='image/jpeg'){
-c.fillStyle='#fff';
-c.fillRect(0,0,cv.width,cv.height);
-}
-
+if(format==='image/jpeg'){c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height)}
 c.drawImage(im,0,0,cv.width,cv.height);
-
 cv.toBlob(blob=>{
 if(!blob)return alert('Image processing failed.');
-
-let url=URL.createObjectURL(blob);
-let a=document.createElement('a');
+let url=URL.createObjectURL(blob),a=document.createElement('a');
 a.href=url;a.download=name;a.click();
-
 if(callback)callback(blob);
 setTimeout(()=>URL.revokeObjectURL(url),10000);
 },format,quality);
 });
 }
-
 function compressImage(){
-let f=E('compressFile').files[0];
-let fmt=E('compressFormat').value;
+let f=E('compressFile').files[0],fmt=E('compressFormat').value;
 if(!f)return alert('Image select karein.');
-
-imageOperation(
-f,fmt,0,0,Number(E('compressQuality').value)/100,
-'compressed.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]),
-blob=>{
-E('compressInfo').textContent=
-'Original: '+(f.size/1024).toFixed(1)+
-' KB | Output: '+(blob.size/1024).toFixed(1)+' KB';
+imageOperation(f,fmt,0,0,Number(E('compressQuality').value)/100,'compressed.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]),blob=>{
+E('compressInfo').textContent='Original: '+(f.size/1024).toFixed(1)+' KB | Output: '+(blob.size/1024).toFixed(1)+' KB';
+});
 }
-);
-}
-
-/* RESIZER */
 function resizeImageFile(){
-let w=Number(E('resizeWidth').value);
-let h=Number(E('resizeHeight').value);
-if(w<1||h<1||w>8000||h>8000)
-return alert('Width/height 1 se 8000 ke beech rakhein.');
-
-imageOperation(
-E('resizeFile').files[0],
-'image/png',w,h,1,'resized.png'
-);
+let w=Number(E('resizeWidth').value),h=Number(E('resizeHeight').value);
+if(w<1||h<1||w>8000||h>8000)return alert('Width/height 1 se 8000 ke beech rakhein.');
+imageOperation(E('resizeFile').files[0],'image/png',w,h,1,'resized.png');
 }
 
 /* PDF TO PNG */
 async function pdfToPNG(){
 const file=E('pdfFile').files[0];
-
-if(!file){
-E('pdfStatus').textContent='Please select a PDF file.';
-return;
-}
-
-if(!window.pdfjsLib){
-E('pdfStatus').textContent='PDF library loading failed. Refresh the page and try again.';
-return;
-}
-
+if(!file){E('pdfStatus').textContent='Please select a PDF file.';return}
+if(!window.pdfjsLib){E('pdfStatus').textContent='PDF library loading failed. Refresh page.';return}
 try{
-E('pdfStatus').textContent='Reading PDF...';
-E('pdfPreview').innerHTML='';
-
-const data=await file.arrayBuffer();
-const pdf=await pdfjsLib.getDocument({data}).promise;
+E('pdfStatus').textContent='Reading PDF...';E('pdfPreview').innerHTML='';
+const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
 const scale=Number(E('pdfScale').value);
-
 E('pdfStatus').textContent='Total pages: '+pdf.numPages+'. Converting...';
-
 for(let i=1;i<=pdf.numPages;i++){
-const page=await pdf.getPage(i);
-const viewport=page.getViewport({scale});
-const cv=document.createElement('canvas');
-const context=cv.getContext('2d');
-
-cv.width=Math.ceil(viewport.width);
-cv.height=Math.ceil(viewport.height);
-
-await page.render({
-canvasContext:context,
-viewport:viewport
-}).promise;
-
-const blob=await new Promise(resolve=>{
-cv.toBlob(resolve,'image/png');
-});
-
+const page=await pdf.getPage(i),viewport=page.getViewport({scale});
+const cv=document.createElement('canvas'),context=cv.getContext('2d');
+cv.width=Math.ceil(viewport.width);cv.height=Math.ceil(viewport.height);
+await page.render({canvasContext:context,viewport}).promise;
+const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
 if(!blob)throw new Error('PNG creation failed.');
-
 const url=URL.createObjectURL(blob);
-
-const link=document.createElement('a');
-link.href=url;
-link.download='PDF-page-'+i+'.png';
-link.click();
-
-const card=document.createElement('div');
-card.className='panel';
-
-const heading=document.createElement('h3');
-heading.textContent='Page '+i;
-
-const img=document.createElement('img');
-img.src=url;
-img.style.width='100%';
-img.style.maxHeight='300px';
-img.style.objectFit='contain';
-
-const download=document.createElement('a');
-download.href=url;
-download.download='PDF-page-'+i+'.png';
-download.textContent='Download PNG Page '+i;
-download.style.display='block';
-download.style.marginTop='10px';
-
-card.appendChild(heading);
-card.appendChild(img);
-card.appendChild(download);
-E('pdfPreview').appendChild(card);
-
-await new Promise(resolve=>setTimeout(resolve,150));
+const card=document.createElement('div');card.className='panel';
+const heading=document.createElement('h3');heading.textContent='Page '+i;
+const img=document.createElement('img');img.src=url;img.style.width='100%';img.style.maxHeight='300px';img.style.objectFit='contain';
+const download=document.createElement('a');download.href=url;download.download='PDF-page-'+i+'.png';download.textContent='Download PNG Page '+i;
+download.style.display='block';download.style.marginTop='10px';
+card.append(heading,img,download);E('pdfPreview').appendChild(card);
 }
-
-E('pdfStatus').textContent=
-'Completed! '+pdf.numPages+' PNG pages created.';
-
-}catch(error){
-console.error(error);
-E('pdfStatus').textContent='PDF conversion failed: '+error.message;
-}
+E('pdfStatus').textContent='Completed! '+pdf.numPages+' PNG pages created.';
+}catch(error){console.error(error);E('pdfStatus').textContent='PDF conversion failed: '+error.message}
 }
 
 /* PNG TO PDF */
 async function pngToPDF(){
 const files=[...E('pngFiles').files];
-
-if(!files.length){
-E('pngStatus').textContent='Please select PNG images.';
-return;
-}
-
-if(!window.jspdf||!window.jspdf.jsPDF){
-E('pngStatus').textContent='PDF library loading failed. Refresh the page and try again.';
-return;
-}
-
+if(!files.length){E('pngStatus').textContent='Please select PNG images.';return}
+if(!window.jspdf||!window.jspdf.jsPDF){E('pngStatus').textContent='PDF library loading failed.';return}
 try{
 E('pngStatus').textContent='Creating PDF...';
-
-const {jsPDF}=window.jspdf;
-const size=E('pngPageSize').value;
-const orientation=E('pngOrientation').value;
-
+const {jsPDF}=window.jspdf,size=E('pngPageSize').value,orientation=E('pngOrientation').value;
 let pdf;
-
 if(size==='fit'){
-const firstImage=await loadImageFromFile(files[0]);
-const width=firstImage.naturalWidth;
-const height=firstImage.naturalHeight;
-
-pdf=new jsPDF({
-orientation:width>height?'landscape':'portrait',
-unit:'px',
-format:[width,height]
-});
-}else{
-pdf=new jsPDF({
-orientation:orientation,
-unit:'mm',
-format:size
-});
-}
+const first=await loadImageFromFile(files[0]);
+pdf=new jsPDF({orientation:first.naturalWidth>first.naturalHeight?'landscape':'portrait',unit:'px',format:[first.naturalWidth,first.naturalHeight]});
+}else pdf=new jsPDF({orientation,unit:'mm',format:size});
 
 for(let i=0;i<files.length;i++){
-if(files[i].type!=='image/png'){
-throw new Error('Please select PNG images only.');
-}
-
+if(files[i].type!=='image/png')throw new Error('Please select PNG images only.');
 const image=await loadImageFromFile(files[i]);
-
 if(size==='fit'){
-const w=image.naturalWidth;
-const h=image.naturalHeight;
-
-if(i>0){
-pdf.addPage([w,h],w>h?'landscape':'portrait');
-}
-
+let w=image.naturalWidth,h=image.naturalHeight;
+if(i>0)pdf.addPage([w,h],w>h?'landscape':'portrait');
 pdf.addImage(image.src,'PNG',0,0,w,h);
-
 }else{
 if(i>0)pdf.addPage();
-
-const pageWidth=pdf.internal.pageSize.getWidth();
-const pageHeight=pdf.internal.pageSize.getHeight();
-const margin=8;
-
-const availableWidth=pageWidth-margin*2;
-const availableHeight=pageHeight-margin*2;
-
-const ratio=Math.min(
-availableWidth/image.naturalWidth,
-availableHeight/image.naturalHeight
-);
-
-const w=image.naturalWidth*ratio;
-const h=image.naturalHeight*ratio;
-
-pdf.addImage(
-image.src,'PNG',
-(pageWidth-w)/2,
-(pageHeight-h)/2,
-w,h
-);
+const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),margin=8;
+const ratio=Math.min((pw-margin*2)/image.naturalWidth,(ph-margin*2)/image.naturalHeight);
+const w=image.naturalWidth*ratio,h=image.naturalHeight*ratio;
+pdf.addImage(image.src,'PNG',(pw-w)/2,(ph-h)/2,w,h);
 }
 }
-
-E('pngStatus').textContent='PDF ready! Downloading...';
 pdf.save('Sangram-PNG-to-PDF.pdf');
 E('pngStatus').textContent='Success! PDF downloaded.';
-
-}catch(error){
-console.error(error);
-E('pngStatus').textContent='Conversion failed: '+error.message;
+}catch(error){console.error(error);E('pngStatus').textContent='Conversion failed: '+error.message}
 }
-}
-
 function loadImageFromFile(file){
 return new Promise((resolve,reject)=>{
 const reader=new FileReader();
-
 reader.onload=()=>{
 const img=new Image();
 img.onload=()=>resolve(img);
 img.onerror=()=>reject(new Error('Image could not be loaded.'));
 img.src=reader.result;
 };
-
 reader.onerror=()=>reject(new Error('File reading failed.'));
 reader.readAsDataURL(file);
 });
@@ -1447,28 +1101,17 @@ reader.readAsDataURL(file);
 
 /* QR MAKER */
 function makeQR(){
-let t=E('qrText').value.trim();
-if(!t)return alert('Text ya URL likhein.');
-E('qrImage').src=
-'https://api.qrserver.com/v1/create-qr-code/?size=350x350&data='+
-encodeURIComponent(t);
+let t=E('qrText').value.trim();if(!t)return alert('Text ya URL likhein.');
+E('qrImage').src='https://api.qrserver.com/v1/create-qr-code/?size=350x350&data='+encodeURIComponent(t);
 }
-
 async function downloadQR(){
 let img=E('qrImage');
-if(!img.src||!img.naturalWidth)
-return alert('Pehle QR generate karein.');
-
+if(!img.src||!img.naturalWidth)return alert('Pehle QR generate karein.');
 try{
-let response=await fetch(img.src);
-let blob=await response.blob();
-let url=URL.createObjectURL(blob);
-let a=document.createElement('a');
-a.href=url;a.download='sangram-qr.png';a.click();
+let response=await fetch(img.src),blob=await response.blob(),url=URL.createObjectURL(blob);
+let a=document.createElement('a');a.href=url;a.download='sangram-qr.png';a.click();
 setTimeout(()=>URL.revokeObjectURL(url),10000);
-}catch(e){
-window.open(img.src,'_blank');
-}
+}catch(e){window.open(img.src,'_blank')}
 }
 
 draw();
