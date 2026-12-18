@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +6,6 @@
 <title>Sangram AI Photo Studio Pro</title>
 <meta name="description" content="Free online photo editor, video editor, flower garden backgrounds, PDF tools and student tools.">
 <meta name="theme-color" content="#101d38">
-
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
@@ -65,41 +63,34 @@ article{padding:14px 0;border-bottom:1px solid #e2e8f0;line-height:1.7}
 footer{background:#101d38;color:white;text-align:center;padding:25px 12px;margin-top:30px}
 footer a{display:inline-block;color:#bfdbfe}
 @media(max-width:800px){
- header{padding:10px 12px}
- .logo{font-size:16px;flex:1}
- .menuBtn{display:block}
- .navlinks{display:none;width:100%;flex-direction:column}
- .navlinks.open{display:flex}
- nav a{display:block;padding:11px}
- main{padding:8px}
- section{padding:15px;margin:12px 0}
- .editor-layout{grid-template-columns:1fr}
- .hero{padding:30px 12px}
- .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .bg-card img{height:100px}
- .two-col{grid-template-columns:1fr}
- button{min-height:44px}
+header{padding:10px 12px}
+.logo{font-size:16px;flex:1}
+.menuBtn{display:block}
+.navlinks{display:none;width:100%;flex-direction:column}
+.navlinks.open{display:flex}
+nav a{display:block;padding:11px}
+main{padding:8px}
+section{padding:15px;margin:12px 0}
+.editor-layout{grid-template-columns:1fr}
+.hero{padding:30px 12px}
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bg-card img{height:100px}
+.two-col{grid-template-columns:1fr}
+button{min-height:44px}
 }
 </style>
 </head>
-
 <body>
 <header>
 <nav>
 <div class="logo">Sangram AI Photo Studio Pro</div>
 <button class="menuBtn" id="menuBtn">☰ Menu</button>
 <div class="navlinks" id="navlinks">
-<a href="#editor">Photo Editor</a>
-<a href="#video-editor">Video Editor</a>
-<a href="#backgrounds">Backgrounds</a>
-<a href="#pdf-tools">PDF Tools</a>
-<a href="#computer">Computer</a>
-<a href="#government">Government</a>
-<a href="#students">Students</a>
-<a href="#music">Music</a>
-<a href="#articles">Articles</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
+<a href="#editor">Photo Editor</a><a href="#video-editor">Video Editor</a>
+<a href="#backgrounds">Backgrounds</a><a href="#pdf-tools">PDF Tools</a>
+<a href="#computer">Computer</a><a href="#government">Government</a>
+<a href="#students">Students</a><a href="#music">Music</a>
+<a href="#articles">Articles</a><a href="#about">About</a><a href="#contact">Contact</a>
 </div>
 </nav>
 </header>
@@ -113,157 +104,101 @@ footer a{display:inline-block;color:#bfdbfe}
 <main>
 <div class="ad-slot">Advertisement space</div>
 
-<!-- PHOTO EDITOR -->
 <section id="editor">
 <h2>Free Online Photo Editor</h2>
 <p>Upload a photo, remove its background, edit it and download.</p>
 <input type="file" id="photoUpload" accept="image/*">
-
 <div class="tools">
 <button id="removeBtn">AI Remove Background</button>
 <button id="downloadPng">Download PNG</button>
 <button id="downloadJpg" class="secondary">Download JPG</button>
 <button id="resetBtn" class="danger">Reset Photo</button>
 </div>
-
 <div id="status" class="status">Upload a photo to begin editing.</div>
 <div id="aiProgressBox" style="display:none">
 <progress id="aiProgress" value="0" max="100"></progress>
 <p id="aiProgressText">Preparing...</p>
 </div>
-
 <div class="editor-layout">
 <div>
-<div class="canvas-wrap">
-<canvas id="photoCanvas" width="1000" height="700"></canvas>
-</div>
+<div class="canvas-wrap"><canvas id="photoCanvas" width="1000" height="700"></canvas></div>
 <div class="tools">
-<button data-tool="move">Move</button>
-<button data-tool="erase">Eraser</button>
-<button data-tool="restore">Restore</button>
-<button id="undoBtn" class="secondary">Undo</button>
-<button id="redoBtn" class="secondary">Redo</button>
-<button id="rotateBtn" class="secondary">Rotate</button>
+<button data-tool="move">Move</button><button data-tool="erase">Eraser</button>
+<button data-tool="restore">Restore</button><button id="undoBtn" class="secondary">Undo</button>
+<button id="redoBtn" class="secondary">Redo</button><button id="rotateBtn" class="secondary">Rotate</button>
 <button id="flipBtn" class="secondary">Flip</button>
 </div>
 </div>
-
 <div>
 <div class="tool-panel">
 <strong>Photo Adjustments</strong>
-<label>Brush Size</label>
-<input type="range" id="brushSize" min="5" max="100" value="30">
+<label>Brush Size</label><input type="range" id="brushSize" min="5" max="100" value="30">
 <label>Zoom</label>
-<div class="zoom-controls">
-<button id="zoomOut">−</button>
-<button id="zoomReset" class="secondary">Reset</button>
-<button id="zoomIn">+</button>
-</div>
+<div class="zoom-controls"><button id="zoomOut">−</button><button id="zoomReset" class="secondary">Reset</button><button id="zoomIn">+</button></div>
 <input type="range" id="zoom" min="30" max="200" value="100">
 <p id="zoomValue">100%</p>
-<label>Brightness</label>
-<input type="range" id="brightness" min="0" max="200" value="100">
-<label>Contrast</label>
-<input type="range" id="contrast" min="0" max="200" value="100">
-<label>Saturation</label>
-<input type="range" id="saturation" min="0" max="200" value="100">
+<label>Brightness</label><input type="range" id="brightness" min="0" max="200" value="100">
+<label>Contrast</label><input type="range" id="contrast" min="0" max="200" value="100">
+<label>Saturation</label><input type="range" id="saturation" min="0" max="200" value="100">
 </div>
-
 <div class="tool-panel">
-<strong>Add Text</strong>
-<input id="textInput" type="text" placeholder="Write your text">
-<label>Text Colour</label>
-<input id="textColor" type="color" value="#ffffff">
+<strong>Add Text</strong><input id="textInput" type="text" placeholder="Write your text">
+<label>Text Colour</label><input id="textColor" type="color" value="#ffffff">
 <button id="addTextBtn">Add Text</button>
 </div>
-
 <div class="tool-panel">
 <strong>Add Stickers</strong><br>
-<button class="sticker" data-sticker="❤️">❤️</button>
-<button class="sticker" data-sticker="⭐">⭐</button>
-<button class="sticker" data-sticker="🌸">🌸</button>
-<button class="sticker" data-sticker="✨">✨</button>
+<button class="sticker" data-sticker="❤️">❤️</button><button class="sticker" data-sticker="⭐">⭐</button>
+<button class="sticker" data-sticker="🌸">🌸</button><button class="sticker" data-sticker="✨">✨</button>
 </div>
 </div>
 </div>
 </section>
 
-<!-- VIDEO EDITOR -->
 <section id="video-editor">
 <h2>Professional Video Editor</h2>
 <p>Upload a video, trim it, add text, adjust speed and export as WebM.</p>
-
 <div class="tool-panel">
-<label>Upload Video</label>
-<input type="file" id="videoUpload" accept="video/*">
-
-<div id="videoStage">
-<video id="videoPreview" controls playsinline></video>
-<div id="videoTextPreview"></div>
-</div>
-
+<label>Upload Video</label><input type="file" id="videoUpload" accept="video/*">
+<div id="videoStage"><video id="videoPreview" controls playsinline></video><div id="videoTextPreview"></div></div>
 <div class="two-col">
-<div>
-<label>Start Time (seconds)</label>
-<input type="number" id="videoStart" min="0" value="0" step="0.1">
+<div><label>Start Time (seconds)</label><input type="number" id="videoStart" min="0" value="0" step="0.1"></div>
+<div><label>End Time (seconds)</label><input type="number" id="videoEnd" min="0" value="0" step="0.1"></div>
 </div>
-<div>
-<label>End Time (seconds)</label>
-<input type="number" id="videoEnd" min="0" value="0" step="0.1">
-</div>
-</div>
-
 <label>Playback Speed</label>
 <select id="videoSpeed">
-<option value="0.5">0.5x Slow Motion</option>
-<option value="0.75">0.75x</option>
-<option value="1" selected>Normal 1x</option>
-<option value="1.5">1.5x Fast</option>
-<option value="2">2x Fast</option>
+<option value="0.5">0.5x Slow Motion</option><option value="0.75">0.75x</option>
+<option value="1" selected>Normal 1x</option><option value="1.5">1.5x Fast</option><option value="2">2x Fast</option>
 </select>
-
-<label>Add Video Text</label>
-<input type="text" id="videoText" placeholder="Enter text for video">
-
-<label>Text Colour</label>
-<input type="color" id="videoTextColor" value="#ffffff">
-
-<label>Brightness</label>
-<input type="range" id="videoBrightness" min="50" max="150" value="100">
-
-<label>Contrast</label>
-<input type="range" id="videoContrast" min="50" max="150" value="100">
-
-<label>Saturation</label>
-<input type="range" id="videoSaturation" min="0" max="200" value="100">
-
+<label>Add Video Text</label><input type="text" id="videoText" placeholder="Enter text for video">
+<label>Text Colour</label><input type="color" id="videoTextColor" value="#ffffff">
+<label>Brightness</label><input type="range" id="videoBrightness" min="50" max="150" value="100">
+<label>Contrast</label><input type="range" id="videoContrast" min="50" max="150" value="100">
+<label>Saturation</label><input type="range" id="videoSaturation" min="0" max="200" value="100">
 <div class="tools">
 <button id="videoSetStart" class="secondary">Set Start to Current Time</button>
 <button id="videoSetEnd" class="secondary">Set End to Current Time</button>
 <button id="videoMute" class="secondary">Mute / Unmute</button>
 <button id="videoExport">Export Edited Video</button>
 </div>
-
 <div id="videoStatus" class="status">Upload a video to start editing.</div>
 <progress id="videoProgress" value="0" max="100" style="display:none"></progress>
 <p class="notice">Video export is browser-based and downloads as WebM. Large videos may take longer. MP4 export and multi-track editing are not included in this version.</p>
 </div>
 </section>
 
-<!-- PHOTO BACKGROUNDS -->
 <section id="backgrounds">
 <h2>21 Photo Backgrounds</h2>
 <p>Choose a background after removing your photo background.</p>
 <div class="gallery">
-
 <div class="bg-card" data-bg="sea"><img loading="lazy" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&auto=format&fit=crop&q=75" alt="Sea"><p>Sea Beach</p></div>
 <div class="bg-card" data-bg="mountain"><img loading="lazy" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&auto=format&fit=crop&q=75" alt="Mountain"><p>Mountain</p></div>
 <div class="bg-card" data-bg="forest"><img loading="lazy" src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=500&auto=format&fit=crop&q=75" alt="Forest"><p>Forest</p></div>
 <div class="bg-card" data-bg="building"><img loading="lazy" src="https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Building"><p>Building</p></div>
 <div class="bg-card" data-bg="sunset"><img loading="lazy" src="https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=500&auto=format&fit=crop&q=75" alt="Sunset"><p>Sunset</p></div>
 <div class="bg-card" data-bg="garden"><img loading="lazy" src="https://images.pexels.com/photos/1166209/pexels-photo-1166209.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Garden"><p>Flower Garden</p></div>
-<div class="bg-card" data-bg="butterfly"><img loading="lazy" src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=500&auto=format&fit=crop&q=75" alt="Butterfly garden"><p>Butterfly Garden</p></div>
-<div class="bg-card" data-bg="rose"><img loading="lazy" src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500&auto=format&fit=crop&q=75" alt="Rose garden"><p>Rose Garden</p></div>
+<div class="bg-card" data-bg="butterfly"><img loading="lazy" src="https://images.unsplash.com/photo-1774460520518-227a83debd1f?w=500&auto=format&fit=crop&q=85" alt="Butterfly garden"><p>Butterfly Garden</p></div>
+<div class="bg-card" data-bg="rose"><img loading="lazy" src="https://images.unsplash.com/photo-1793511668440-47b693e42246?w=500&auto=format&fit=crop&q=85" alt="Rose garden"><p>Rose Garden</p></div>
 <div class="bg-card" data-bg="mandap"><img loading="lazy" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=500&auto=format&fit=crop&q=75" alt="Wedding decor"><p>Wedding Mandap</p></div>
 <div class="bg-card" data-bg="waterfall"><img loading="lazy" src="https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=500&auto=format&fit=crop&q=75" alt="Waterfall"><p>Waterfall</p></div>
 <div class="bg-card" data-bg="beach"><img loading="lazy" src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=500&auto=format&fit=crop&q=75" alt="Tropical beach"><p>Tropical Beach</p></div>
@@ -272,60 +207,26 @@ footer a{display:inline-block;color:#bfdbfe}
 <div class="bg-card" data-bg="taj"><img loading="lazy" src="https://images.unsplash.com/photo-1564507592333-c60657eea523?w=500&auto=format&fit=crop&q=75" alt="Taj Mahal"><p>Taj Mahal</p></div>
 <div class="bg-card" data-bg="village"><img loading="lazy" src="https://images.unsplash.com/photo-1519817650390-64a93db51149?w=500&auto=format&fit=crop&q=75" alt="Village"><p>Village Scene</p></div>
 <div class="bg-card" data-bg="room"><img loading="lazy" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500&auto=format&fit=crop&q=75" alt="Luxury room"><p>Luxury Room</p></div>
-
-<div class="bg-card" data-bg="pinkflower"><img loading="lazy" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&auto=format&fit=crop&q=75" alt="Pink flower garden"><p>Pink Flower Garden</p></div>
-<div class="bg-card" data-bg="tulip"><img loading="lazy" src="https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=500&auto=format&fit=crop&q=75" alt="Tulip garden"><p>Tulip Garden</p></div>
+<div class="bg-card" data-bg="pinkflower"><img loading="lazy" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900&auto=format&fit=crop&q=85" alt="Pink flower garden"><p>Pink Flower Garden</p></div>
+<div class="bg-card" data-bg="tulip"><img loading="lazy" src="https://images.unsplash.com/photo-1598368457390-95a84ecb87c4?w=900&auto=format&fit=crop&q=85" alt="Tulip garden"><p>Tulip Garden</p></div>
 <div class="bg-card" data-bg="lavender"><img loading="lazy" src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500&auto=format&fit=crop&q=75" alt="Lavender flowers"><p>Lavender Garden</p></div>
-<div class="bg-card" data-bg="yellowflower"><img loading="lazy" src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=500&auto=format&fit=crop&q=75" alt="Yellow flowers"><p>Yellow Flower Garden</p></div>
-<div class="bg-card" data-bg="springflower"><img loading="lazy" src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500&auto=format&fit=crop&q=75" alt="Spring flowers"><p>Spring Flower Garden</p></div>
+<div class="bg-card" data-bg="yellowflower"><img loading="lazy" src="https://images.unsplash.com/photo-1600633522402-2fe20ffca475?w=900&auto=format&fit=crop&q=85" alt="Yellow flowers"><p>Yellow Flower Garden</p></div>
+<div class="bg-card" data-bg="springflower"><img loading="lazy" src="https://images.unsplash.com/photo-1745683188345-4a9c01f7698f?w=900&auto=format&fit=crop&q=85" alt="Spring flowers"><p>Spring Flower Garden</p></div>
 </div>
-<p><strong>Upload Your Own Background:</strong></p>
-<input type="file" id="backgroundUpload" accept="image/*">
+<p><strong>Upload Your Own Background:</strong></p><input type="file" id="backgroundUpload" accept="image/*">
 </section>
 
-<!-- PDF TOOLS -->
 <section id="pdf-tools">
-<h2>PDF & Image Tools</h2>
-<p>These tools process files in your browser.</p>
+<h2>PDF & Image Tools</h2><p>These tools process files in your browser.</p>
 <div class="two-col">
-<div class="tool-panel">
-<h3>PDF to PNG</h3>
-<input type="file" id="pdfInput" accept="application/pdf,.pdf">
-<label>Page number</label>
-<input type="number" id="pdfPage" min="1" value="1">
-<button id="pdfToPngBtn">Convert PDF to PNG</button>
-<div id="pdfToPngResult" class="result">Choose a PDF to begin.</div>
-</div>
-<div class="tool-panel">
-<h3>PNG / JPG to PDF</h3>
-<input type="file" id="imagesToPdf" accept="image/png,image/jpeg,image/webp" multiple>
-<button id="imagesToPdfBtn">Convert Images to PDF</button>
-<div id="imagesToPdfResult" class="result">Select images to create a PDF.</div>
-</div>
-<div class="tool-panel">
-<h3>Image Compressor</h3>
-<input type="file" id="compressInput" accept="image/*">
-<label>JPG quality</label>
-<input type="range" id="compressQuality" min="30" max="95" value="75">
-<button id="compressBtn">Compress Image</button>
-<div id="compressResult" class="result">Choose an image.</div>
-</div>
-<div class="tool-panel">
-<h3>Image Format Converter</h3>
-<input type="file" id="formatInput" accept="image/*">
-<label>Output format</label>
-<select id="formatType">
-<option value="image/png">PNG</option>
-<option value="image/jpeg">JPG</option>
-</select>
-<button id="formatBtn">Convert Image</button>
-<div id="formatResult" class="result">Choose an image.</div>
-</div>
+<div class="tool-panel"><h3>PDF to PNG</h3><input type="file" id="pdfInput" accept="application/pdf,.pdf"><label>Page number</label><input type="number" id="pdfPage" min="1" value="1"><button id="pdfToPngBtn">Convert PDF to PNG</button><div id="pdfToPngResult" class="result">Choose a PDF to begin.</div></div>
+<div class="tool-panel"><h3>PNG / JPG to PDF</h3><input type="file" id="imagesToPdf" accept="image/png,image/jpeg,image/webp" multiple><button id="imagesToPdfBtn">Convert Images to PDF</button><div id="imagesToPdfResult" class="result">Select images to create a PDF.</div></div>
+<div class="tool-panel"><h3>Image Compressor</h3><input type="file" id="compressInput" accept="image/*"><label>JPG quality</label><input type="range" id="compressQuality" min="30" max="95" value="75"><button id="compressBtn">Compress Image</button><div id="compressResult" class="result">Choose an image.</div></div>
+<div class="tool-panel"><h3>Image Format Converter</h3><input type="file" id="formatInput" accept="image/*"><label>Output format</label><select id="formatType"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select><button id="formatBtn">Convert Image</button><div id="formatResult" class="result">Choose an image.</div></div>
 </div>
 <p class="notice">Files are processed in your browser where supported. Do not use shared devices for private documents.</p>
 </section>
 
-<!-- COMPUTER LEARNING -->
 <section id="computer">
 <h2>Computer Knowledge & Learning</h2>
 <p>Free learning links for beginners, school students and job seekers.</p>
@@ -339,7 +240,6 @@ footer a{display:inline-block;color:#bfdbfe}
 </div>
 </section>
 
-<!-- GOVERNMENT LINKS -->
 <section id="government">
 <h2>Government Work & Official Websites</h2>
 <p>Quick links to official Indian recruitment, services and education portals.</p>
@@ -356,74 +256,32 @@ footer a{display:inline-block;color:#bfdbfe}
 <p class="notice">This is an independent website, not a government website. Verify dates, eligibility and fees on official portals.</p>
 </section>
 
-<!-- STUDENT TOOLS -->
 <section id="students">
 <h2>College & Student Corner</h2>
 <div class="grid-cards">
-<div class="info-card">
-<h3>Resume Maker</h3>
-<p>Enter your details, upload a photo and print your resume as PDF.</p>
+<div class="info-card"><h3>Resume Maker</h3><p>Enter your details, upload a photo and print your resume as PDF.</p>
 <label>Full Name</label><input id="resumeName" placeholder="Your full name">
 <label>Email / Phone</label><input id="resumeContact" placeholder="Email or phone">
 <label>Education</label><input id="resumeEducation" placeholder="Course, college, year">
 <label>Skills</label><textarea id="resumeSkills" rows="3" placeholder="Computer, communication, etc."></textarea>
-<label>Upload Resume Photo (optional)</label>
-<input type="file" id="resumePhoto" accept="image/*">
-<div id="resumePhotoPreview" style="margin:10px 0"></div>
-<button id="resumeBtn">Preview / Print Resume</button>
+<label>Upload Resume Photo (optional)</label><input type="file" id="resumePhoto" accept="image/*">
+<div id="resumePhotoPreview" style="margin:10px 0"></div><button id="resumeBtn">Preview / Print Resume</button>
 </div>
-
-<div class="info-card">
-<h3>Percentage Calculator</h3>
-<label>Marks Obtained</label><input type="number" id="marksObtained">
-<label>Total Marks</label><input type="number" id="totalMarks">
-<button id="percentageBtn">Calculate Percentage</button>
-<div id="percentageResult" class="result">Your result will appear here.</div>
-</div>
-
-<div class="info-card">
-<h3>CGPA to Percentage</h3>
-<label>Enter CGPA</label><input type="number" id="cgpaValue" step="0.01">
-<button id="cgpaBtn">Convert</button>
-<div id="cgpaResult" class="result">Approximate conversion: CGPA × 9.5. University rules vary.</div>
-</div>
-
-<div class="info-card">
-<h3>Word Counter</h3>
-<textarea id="wordText" rows="4" placeholder="Type or paste your text"></textarea>
-<div id="wordResult" class="result">Words: 0 | Characters: 0</div>
-</div>
-
-<div class="info-card">
-<h3>Online Courses</h3>
-<p>Explore free learning and course resources.</p>
-<a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM Courses ↗</a><br>
-<a href="https://www.nptel.ac.in/" target="_blank" rel="noopener">NPTEL Courses ↗</a>
-</div>
-
-<div class="info-card">
-<h3>Student Document Checklist</h3>
-<p>Before applying, check whether you need a photo, signature, ID proof, marksheets, email and mobile number.</p>
-</div>
-
-<div class="info-card">
-<h3>Project Ideas</h3>
-<p>Try a personal portfolio, library record, attendance sheet, expense tracker or simple HTML website.</p>
-<a href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">Learn Web Development ↗</a>
-</div>
+<div class="info-card"><h3>Percentage Calculator</h3><label>Marks Obtained</label><input type="number" id="marksObtained"><label>Total Marks</label><input type="number" id="totalMarks"><button id="percentageBtn">Calculate Percentage</button><div id="percentageResult" class="result">Your result will appear here.</div></div>
+<div class="info-card"><h3>CGPA to Percentage</h3><label>Enter CGPA</label><input type="number" id="cgpaValue" step="0.01"><button id="cgpaBtn">Convert</button><div id="cgpaResult" class="result">Approximate conversion: CGPA × 9.5. University rules vary.</div></div>
+<div class="info-card"><h3>Word Counter</h3><textarea id="wordText" rows="4" placeholder="Type or paste your text"></textarea><div id="wordResult" class="result">Words: 0 | Characters: 0</div></div>
+<div class="info-card"><h3>Online Courses</h3><p>Explore free learning and course resources.</p><a href="https://swayam.gov.in/" target="_blank" rel="noopener">SWAYAM Courses ↗</a><br><a href="https://www.nptel.ac.in/" target="_blank" rel="noopener">NPTEL Courses ↗</a></div>
+<div class="info-card"><h3>Student Document Checklist</h3><p>Before applying, check whether you need a photo, signature, ID proof, marksheets, email and mobile number.</p></div>
+<div class="info-card"><h3>Project Ideas</h3><p>Try a personal portfolio, library record, attendance sheet, expense tracker or simple HTML website.</p><a href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">Learn Web Development ↗</a></div>
 </div>
 </section>
 
-<!-- MUSIC -->
 <section id="music">
-<h2>Music Player</h2>
-<p>Select an audio file from your device.</p>
-<input type="file" id="musicUpload" accept="audio/*">
-<br><br>
+<h2>Music Player</h2><p>Select an audio file from your device.</p>
+<input type="file" id="musicUpload" accept="audio/*"><br><br>
 <audio id="musicPlayer" controls style="width:100%"></audio>
 </section>
 
-<!-- ARTICLES -->
 <section id="articles">
 <h2>Photo Editing & Computer Guides</h2>
 <article><h3>How to Remove Photo Background Using AI</h3><p>Upload a clear photo, choose AI Remove Background, wait for processing, inspect the edges and use Restore or Eraser if needed. AI results may need manual correction.</p></article>
@@ -433,35 +291,11 @@ footer a{display:inline-block;color:#bfdbfe}
 <article><h3>Computer Skills for College Students</h3><p>Start with file management, typing, Word documents, Excel formulas, PowerPoint presentations, email and safe internet use.</p></article>
 </section>
 
-<section id="about" class="page">
-<h2>About Us</h2>
-<p>Welcome to Sangram AI Photo Studio Pro, a free online photo editing and learning tools website. It offers photo editing, backgrounds, video editing, file conversion tools and learning resources.</p>
-<p>Developed by Sangram Das.</p>
-</section>
-
-<section id="contact" class="page">
-<h2>Contact Us</h2>
-<p>For questions, feedback or suggestions:</p>
-<p><a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p>
-</section>
-
-<section id="privacy" class="page">
-<h2>Privacy Policy</h2>
-<p>Files selected for photo editing, image conversion and PDF conversion are processed in your browser where supported. AI background removal downloads a third-party processing library and model resources. Do not upload confidential documents or sensitive photos.</p>
-<p>External image providers, software libraries and linked websites have their own privacy policies.</p>
-<p>Contact: sangramdascomputeracademy@gmail.com</p>
-</section>
-
-<section id="disclaimer" class="page">
-<h2>Disclaimer</h2>
-<p>This is an independent website. We are not affiliated with any government department, university or examination body. Verify information on official portals. Tools are provided as-is and may not always be available or error-free.</p>
-</section>
-
-<section id="terms" class="page">
-<h2>Terms and Conditions</h2>
-<p>Use this website lawfully. You are responsible for the files and content you upload and must have the rights or permission to use them. Features may change and availability is not guaranteed.</p>
-<p>Contact sangramdascomputeracademy@gmail.com for questions.</p>
-</section>
+<section id="about" class="page"><h2>About Us</h2><p>Welcome to Sangram AI Photo Studio Pro, a free online photo editing and learning tools website. It offers photo editing, backgrounds, video editing, file conversion tools and learning resources.</p><p>Developed by Sangram Das.</p></section>
+<section id="contact" class="page"><h2>Contact Us</h2><p>For questions, feedback or suggestions:</p><p><a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p></section>
+<section id="privacy" class="page"><h2>Privacy Policy</h2><p>Files selected for photo editing, image conversion and PDF conversion are processed in your browser where supported. AI background removal downloads a third-party processing library and model resources. Do not upload confidential documents or sensitive photos.</p><p>External image providers, software libraries and linked websites have their own privacy policies.</p><p>Contact: sangramdascomputeracademy@gmail.com</p></section>
+<section id="disclaimer" class="page"><h2>Disclaimer</h2><p>This is an independent website. We are not affiliated with any government department, university or examination body. Verify information on official portals. Tools are provided as-is and may not always be available or error-free.</p></section>
+<section id="terms" class="page"><h2>Terms and Conditions</h2><p>Use this website lawfully. You are responsible for the files and content you upload and must have the rights or permission to use them. Features may change and availability is not guaranteed.</p><p>Contact sangramdascomputeracademy@gmail.com for questions.</p></section>
 
 <div class="ad-slot">Advertisement space</div>
 </main>
@@ -469,17 +303,7 @@ footer a{display:inline-block;color:#bfdbfe}
 <footer>
 <p>© 2026 Sangram AI Photo Studio Pro. All Rights Reserved.</p>
 <div>
-<a href="#editor">Photo Editor</a>
-<a href="#video-editor">Video Editor</a>
-<a href="#backgrounds">Backgrounds</a>
-<a href="#pdf-tools">PDF Tools</a>
-<a href="#computer">Computer</a>
-<a href="#government">Government</a>
-<a href="#students">Students</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
-<a href="#privacy">Privacy</a>
-<a href="#terms">Terms</a>
+<a href="#editor">Photo Editor</a><a href="#video-editor">Video Editor</a><a href="#backgrounds">Backgrounds</a><a href="#pdf-tools">PDF Tools</a><a href="#computer">Computer</a><a href="#government">Government</a><a href="#students">Students</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a>
 </div>
 <p>Developed by Sangram Das</p>
 </footer>
@@ -487,15 +311,12 @@ footer a{display:inline-block;color:#bfdbfe}
 <script>
 const $=id=>document.getElementById(id);
 
-/* Mobile navigation */
 $("menuBtn").onclick=()=>{
- const n=$("navlinks");
- n.classList.toggle("open");
- $("menuBtn").setAttribute("aria-expanded",n.classList.contains("open"));
+const n=$("navlinks");n.classList.toggle("open");
+$("menuBtn").setAttribute("aria-expanded",n.classList.contains("open"));
 };
 document.querySelectorAll("#navlinks a").forEach(a=>a.onclick=()=>{
- $("navlinks").classList.remove("open");
- $("menuBtn").setAttribute("aria-expanded","false");
+$("navlinks").classList.remove("open");$("menuBtn").setAttribute("aria-expanded","false");
 });
 
 /* PHOTO EDITOR */
@@ -505,11 +326,8 @@ let currentTool="move",zoom=1,brightness=100,contrast=100,saturation=100;
 let rotation=0,flipX=1,offsetX=0,offsetY=0;
 let dragging=false,lastX=0,lastY=0,brushSize=30;
 let history=[],historyIndex=-1,addedTexts=[],removeBackgroundFunction=null,currentObjectURL=null;
-
-const eraseMask=document.createElement("canvas");
-const restoreMask=document.createElement("canvas");
-eraseMask.width=restoreMask.width=canvas.width;
-eraseMask.height=restoreMask.height=canvas.height;
+const eraseMask=document.createElement("canvas"),restoreMask=document.createElement("canvas");
+eraseMask.width=restoreMask.width=canvas.width;eraseMask.height=restoreMask.height=canvas.height;
 
 const backgrounds={
 sea:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&auto=format&fit=crop&q=75",
@@ -518,8 +336,8 @@ forest:"https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&auto
 building:"https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1200",
 sunset:"https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=1200&auto=format&fit=crop&q=75",
 garden:"https://images.pexels.com/photos/1166209/pexels-photo-1166209.jpeg?auto=compress&cs=tinysrgb&w=1200",
-butterfly:"https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=1200&auto=format&fit=crop&q=75",
-rose:"https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1200&auto=format&fit=crop&q=75",
+butterfly:"https://images.unsplash.com/photo-1774460520518-227a83debd1f?w=1600&auto=format&fit=crop&q=85",
+rose:"https://images.unsplash.com/photo-1793511668440-47b693e42246?w=1600&auto=format&fit=crop&q=85",
 mandap:"https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&auto=format&fit=crop&q=75",
 waterfall:"https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1200&auto=format&fit=crop&q=75",
 beach:"https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1200&auto=format&fit=crop&q=75",
@@ -528,90 +346,64 @@ city:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200&auto=f
 taj:"https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1200&auto=format&fit=crop&q=75",
 village:"https://images.unsplash.com/photo-1519817650390-64a93db51149?w=1200&auto=format&fit=crop&q=75",
 room:"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&auto=format&fit=crop&q=75",
-pinkflower:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200&auto=format&fit=crop&q=75",
-tulip:"https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=1200&auto=format&fit=crop&q=75",
+pinkflower:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1600&auto=format&fit=crop&q=85",
+tulip:"https://images.unsplash.com/photo-1598368457390-95a84ecb87c4?w=1600&auto=format&fit=crop&q=85",
 lavender:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200&auto=format&fit=crop&q=75",
-yellowflower:"https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=1200&auto=format&fit=crop&q=75",
-springflower:"https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1200&auto=format&fit=crop&q=75"
+yellowflower:"https://images.unsplash.com/photo-1600633522402-2fe20ffca475?w=1600&auto=format&fit=crop&q=85",
+springflower:"https://images.unsplash.com/photo-1745683188345-4a9c01f7698f?w=1600&auto=format&fit=crop&q=85"
 };
 
 function message(t){$("status").textContent=t}
 function loadImage(src){
- return new Promise((resolve,reject)=>{
-  const img=new Image();
-  img.crossOrigin="anonymous";
-  img.onload=()=>resolve(img);
-  img.onerror=()=>reject(Error("Image could not be loaded"));
-  img.src=src;
- });
+return new Promise((resolve,reject)=>{
+const img=new Image();img.crossOrigin="anonymous";
+img.onload=()=>resolve(img);img.onerror=()=>reject(Error("Image could not be loaded"));
+img.src=src;
+});
 }
 function clearMask(){
- eraseMask.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
- restoreMask.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+eraseMask.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+restoreMask.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
 }
 function drawCover(c,img){
- const s=Math.max(canvas.width/img.width,canvas.height/img.height);
- const w=img.width*s,h=img.height*s;
- c.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+const s=Math.max(canvas.width/img.width,canvas.height/img.height);
+const w=img.width*s,h=img.height*s;c.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
 }
 function drawSubjectTo(c,img){
- const s=Math.min(canvas.width*.78/img.width,canvas.height*.78/img.height);
- const w=img.width*s*zoom,h=img.height*s*zoom;
- c.save();
- c.translate(canvas.width/2+offsetX,canvas.height/2+offsetY);
- c.rotate(rotation*Math.PI/180);
- c.scale(flipX,1);
- c.filter=`brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
- c.drawImage(img,-w/2,-h/2,w,h);
- c.restore();
- c.filter="none";
+const s=Math.min(canvas.width*.78/img.width,canvas.height*.78/img.height);
+const w=img.width*s*zoom,h=img.height*s*zoom;
+c.save();c.translate(canvas.width/2+offsetX,canvas.height/2+offsetY);
+c.rotate(rotation*Math.PI/180);c.scale(flipX,1);
+c.filter=`brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+c.drawImage(img,-w/2,-h/2,w,h);c.restore();c.filter="none";
 }
 function render(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- if(backgroundImage)drawCover(ctx,backgroundImage);
- else{ctx.fillStyle="#e2e8f0";ctx.fillRect(0,0,canvas.width,canvas.height)}
- if(subjectImage){
-  const layer=document.createElement("canvas");
-  layer.width=canvas.width;layer.height=canvas.height;
-  const lc=layer.getContext("2d");
-  drawSubjectTo(lc,subjectImage);
-  lc.globalCompositeOperation="destination-out";
-  lc.drawImage(eraseMask,0,0);
-  lc.globalCompositeOperation="source-over";
-  if(originalImage&&subjectImage!==originalImage){
-   const rl=document.createElement("canvas");
-   rl.width=canvas.width;rl.height=canvas.height;
-   const rc=rl.getContext("2d");
-   drawSubjectTo(rc,originalImage);
-   rc.globalCompositeOperation="destination-in";
-   rc.drawImage(restoreMask,0,0);
-   lc.drawImage(rl,0,0);
-  }
-  ctx.drawImage(layer,0,0);
- }
- addedTexts.forEach(t=>{
-  ctx.save();ctx.font="bold 48px Arial";ctx.textAlign="center";
-  ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.fillStyle=t.color;
-  ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore();
- });
+ctx.clearRect(0,0,canvas.width,canvas.height);
+if(backgroundImage)drawCover(ctx,backgroundImage);
+else{ctx.fillStyle="#e2e8f0";ctx.fillRect(0,0,canvas.width,canvas.height)}
+if(subjectImage){
+const layer=document.createElement("canvas");layer.width=canvas.width;layer.height=canvas.height;
+const lc=layer.getContext("2d");drawSubjectTo(lc,subjectImage);
+lc.globalCompositeOperation="destination-out";lc.drawImage(eraseMask,0,0);lc.globalCompositeOperation="source-over";
+if(originalImage&&subjectImage!==originalImage){
+const rl=document.createElement("canvas");rl.width=canvas.width;rl.height=canvas.height;
+const rc=rl.getContext("2d");drawSubjectTo(rc,originalImage);
+rc.globalCompositeOperation="destination-in";rc.drawImage(restoreMask,0,0);lc.drawImage(rl,0,0);
+}
+ctx.drawImage(layer,0,0);
+}
+addedTexts.forEach(t=>{
+ctx.save();ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.lineWidth=3;
+ctx.strokeStyle="#000";ctx.fillStyle=t.color;ctx.strokeText(t.text,t.x,t.y);ctx.fillText(t.text,t.x,t.y);ctx.restore();
+});
 }
 function saveHistory(){
- try{
-  history=history.slice(0,historyIndex+1);
-  history.push(ctx.getImageData(0,0,canvas.width,canvas.height));
-  if(history.length>15)history.shift();
-  historyIndex=history.length-1;
- }catch(e){}
+try{history=history.slice(0,historyIndex+1);history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>15)history.shift();historyIndex=history.length-1}catch(e){}
 }
-function restoreHistory(i){
- if(i<0||i>=history.length)return;
- historyIndex=i;ctx.putImageData(history[i],0,0);
-}
+function restoreHistory(i){if(i<0||i>=history.length)return;historyIndex=i;ctx.putImageData(history[i],0,0)}
 function updateZoom(v){
- zoom=Math.max(.3,Math.min(2,v));
- $("zoom").value=Math.round(zoom*100);
- $("zoomValue").textContent=Math.round(zoom*100)+"%";
- render();
+zoom=Math.max(.3,Math.min(2,v));$("zoom").value=Math.round(zoom*100);
+$("zoomValue").textContent=Math.round(zoom*100)+"%";render();
 }
 $("zoom").oninput=e=>updateZoom(+e.target.value/100);
 $("zoomIn").onclick=()=>updateZoom(zoom+.1);
@@ -619,495 +411,329 @@ $("zoomOut").onclick=()=>updateZoom(zoom-.1);
 $("zoomReset").onclick=()=>updateZoom(1);
 
 $("photoUpload").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- if(!f.type.startsWith("image/")){message("Please select an image file.");return}
- try{
-  const im=await loadImage(URL.createObjectURL(f));
-  originalImage=subjectImage=im;
-  zoom=1;rotation=0;flipX=1;offsetX=offsetY=0;
-  brightness=contrast=saturation=100;addedTexts=[];
-  ["zoom","brightness","contrast","saturation"].forEach(id=>$(id).value=100);
-  $("zoomValue").textContent="100%";
-  clearMask();history=[];historyIndex=-1;
-  render();saveHistory();message("Photo uploaded successfully.");
- }catch(e){message("Could not open this photo.")}
+const f=e.target.files[0];if(!f)return;
+if(!f.type.startsWith("image/")){message("Please select an image file.");return}
+try{
+const im=await loadImage(URL.createObjectURL(f));originalImage=subjectImage=im;
+zoom=1;rotation=0;flipX=1;offsetX=offsetY=0;brightness=contrast=saturation=100;addedTexts=[];
+["zoom","brightness","contrast","saturation"].forEach(id=>$(id).value=100);
+$("zoomValue").textContent="100%";clearMask();history=[];historyIndex=-1;
+render();saveHistory();message("Photo uploaded successfully.");
+}catch(e){message("Could not open this photo.")}
 };
-
-document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{
- currentTool=b.dataset.tool;message("Selected tool: "+currentTool);
-});
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{currentTool=b.dataset.tool;message("Selected tool: "+currentTool)});
 $("brushSize").oninput=e=>brushSize=+e.target.value;
 ["brightness","contrast","saturation"].forEach(id=>$(id).oninput=()=>{
- brightness=+$("brightness").value;
- contrast=+$("contrast").value;
- saturation=+$("saturation").value;
- render();
+brightness=+$("brightness").value;contrast=+$("contrast").value;saturation=+$("saturation").value;render();
 });
-
 function canvasPoint(e){
- const r=canvas.getBoundingClientRect();
- return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
 }
 function paintMask(x,y){
- const c=(currentTool==="erase"?eraseMask:restoreMask).getContext("2d");
- c.beginPath();c.arc(x,y,brushSize/2,0,Math.PI*2);c.fillStyle="white";c.fill();render();
+const c=(currentTool==="erase"?eraseMask:restoreMask).getContext("2d");
+c.beginPath();c.arc(x,y,brushSize/2,0,Math.PI*2);c.fillStyle="white";c.fill();render();
 }
 canvas.addEventListener("pointerdown",e=>{
- if(!subjectImage)return;
- const p=canvasPoint(e);lastX=p.x;lastY=p.y;dragging=true;
- canvas.setPointerCapture(e.pointerId);
- if(currentTool==="erase"||currentTool==="restore")paintMask(p.x,p.y);
+if(!subjectImage)return;const p=canvasPoint(e);lastX=p.x;lastY=p.y;dragging=true;canvas.setPointerCapture(e.pointerId);
+if(currentTool==="erase"||currentTool==="restore")paintMask(p.x,p.y);
 });
 canvas.addEventListener("pointermove",e=>{
- if(!dragging)return;
- const p=canvasPoint(e);
- if(currentTool==="move"){
-  offsetX+=p.x-lastX;offsetY+=p.y-lastY;render();
- }else if(currentTool==="erase"||currentTool==="restore"){
-  const n=Math.max(1,Math.ceil(Math.hypot(p.x-lastX,p.y-lastY)/5));
-  for(let i=1;i<=n;i++)paintMask(lastX+(p.x-lastX)*i/n,lastY+(p.y-lastY)*i/n);
- }
- lastX=p.x;lastY=p.y;
+if(!dragging)return;const p=canvasPoint(e);
+if(currentTool==="move"){offsetX+=p.x-lastX;offsetY+=p.y-lastY;render()}
+else if(currentTool==="erase"||currentTool==="restore"){
+const n=Math.max(1,Math.ceil(Math.hypot(p.x-lastX,p.y-lastY)/5));
+for(let i=1;i<=n;i++)paintMask(lastX+(p.x-lastX)*i/n,lastY+(p.y-lastY)*i/n);
+}
+lastX=p.x;lastY=p.y;
 });
 canvas.addEventListener("pointerup",()=>{if(dragging){dragging=false;saveHistory()}});
 canvas.addEventListener("pointercancel",()=>dragging=false);
-
 $("undoBtn").onclick=()=>restoreHistory(historyIndex-1);
 $("redoBtn").onclick=()=>restoreHistory(historyIndex+1);
 $("rotateBtn").onclick=()=>{rotation=(rotation+90)%360;render();saveHistory()};
 $("flipBtn").onclick=()=>{flipX*=-1;render();saveHistory()};
-
 $("resetBtn").onclick=()=>{
- if(!originalImage){message("Upload a photo first.");return}
- subjectImage=originalImage;zoom=1;rotation=0;flipX=1;
- offsetX=offsetY=0;brightness=contrast=saturation=100;addedTexts=[];
- clearMask();
- ["zoom","brightness","contrast","saturation"].forEach(id=>$(id).value=100);
- $("zoomValue").textContent="100%";
- render();saveHistory();message("Photo reset.");
+if(!originalImage){message("Upload a photo first.");return}
+subjectImage=originalImage;zoom=1;rotation=0;flipX=1;offsetX=offsetY=0;
+brightness=contrast=saturation=100;addedTexts=[];clearMask();
+["zoom","brightness","contrast","saturation"].forEach(id=>$(id).value=100);
+$("zoomValue").textContent="100%";render();saveHistory();message("Photo reset.");
 };
 $("addTextBtn").onclick=()=>{
- const t=$("textInput").value.trim();
- if(!t){message("Enter text first.");return}
- addedTexts.push({text:t,color:$("textColor").value,x:canvas.width/2,y:canvas.height/2});
- render();saveHistory();message("Text added.");
+const t=$("textInput").value.trim();if(!t){message("Enter text first.");return}
+addedTexts.push({text:t,color:$("textColor").value,x:canvas.width/2,y:canvas.height/2});render();saveHistory();message("Text added.");
 };
 document.querySelectorAll(".sticker").forEach(b=>b.onclick=()=>{
- addedTexts.push({text:b.dataset.sticker,color:"#fff",x:canvas.width/2,y:canvas.height/2});
- render();saveHistory();
+addedTexts.push({text:b.dataset.sticker,color:"#fff",x:canvas.width/2,y:canvas.height/2});render();saveHistory();
 });
-
 document.querySelectorAll(".bg-card").forEach(card=>card.onclick=async()=>{
- try{
-  message("Loading background...");
-  backgroundImage=await loadImage(backgrounds[card.dataset.bg]);
-  render();saveHistory();message(card.dataset.bg+" background selected.");
- }catch(e){message("Background could not load. Check internet or choose another.")}
+try{
+message("Loading background...");
+const img=await loadImage(backgrounds[card.dataset.bg]);
+backgroundImage=img;render();saveHistory();message(card.dataset.bg+" background selected.");
+}catch(e){message("Background could not load. Check internet or choose another.")}
 });
 $("backgroundUpload").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{backgroundImage=await loadImage(URL.createObjectURL(f));render();saveHistory();message("Your background has been added.")}
- catch(e){message("Could not load that background.")}
+const f=e.target.files[0];if(!f)return;
+try{backgroundImage=await loadImage(URL.createObjectURL(f));render();saveHistory();message("Your background has been added.")}
+catch(e){message("Could not load that background.")}
 };
 
 /* AI BACKGROUND REMOVAL */
 async function prepareAIImage(file){
- const u=URL.createObjectURL(file);
- try{
-  const im=await loadImage(u),max=innerWidth<=800?1400:1800;
-  const s=Math.min(1,max/Math.max(im.width,im.height));
-  const w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));
-  const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;
-  tmp.getContext("2d").drawImage(im,0,0,w,h);
-  return await new Promise((res,rej)=>tmp.toBlob(b=>b?res(b):rej(Error("Image preparation failed")),"image/jpeg",.92));
- }finally{URL.revokeObjectURL(u)}
+const u=URL.createObjectURL(file);
+try{
+const im=await loadImage(u),max=innerWidth<=800?1400:1800;
+const s=Math.min(1,max/Math.max(im.width,im.height));
+const w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));
+const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;tmp.getContext("2d").drawImage(im,0,0,w,h);
+return await new Promise((res,rej)=>tmp.toBlob(b=>b?res(b):rej(Error("Image preparation failed")),"image/jpeg",.92));
+}finally{URL.revokeObjectURL(u)}
 }
 $("removeBtn").onclick=async()=>{
- const f=$("photoUpload").files[0];
- if(!f||!originalImage){message("Please upload a photo first.");return}
- const btn=$("removeBtn"),pb=$("aiProgressBox"),pr=$("aiProgress"),pt=$("aiProgressText");
- btn.disabled=true;pb.style.display="block";pr.value=0;
- try{
-  if(!removeBackgroundFunction){
-   message("Loading AI tool. First use may take longer...");
-   const m=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
-   removeBackgroundFunction=m.removeBackground;
-  }
-  pt.textContent="Preparing image...";
-  const blob=await prepareAIImage(f);
-  message("AI is removing the background. Please wait...");
-  const result=await removeBackgroundFunction(blob,{
-   model:"small",
-   progress:(key,c,t)=>{
-    if(t>0){pr.value=Math.round(c/t*100);pt.textContent="AI processing: "+pr.value+"%"}
-    else pt.textContent="AI processing...";
-   }
-  });
-  const u=URL.createObjectURL(result),im=await loadImage(u);
-  if(currentObjectURL)URL.revokeObjectURL(currentObjectURL);
-  currentObjectURL=u;subjectImage=im;clearMask();render();saveHistory();
-  pr.value=100;pt.textContent="Completed!";
-  message("Background removed. Choose a new background.");
- }catch(e){
-  console.error(e);message("AI removal failed. Check internet and try again.");pt.textContent="Processing failed.";
- }finally{btn.disabled=false}
+const f=$("photoUpload").files[0];if(!f||!originalImage){message("Please upload a photo first.");return}
+const btn=$("removeBtn"),pb=$("aiProgressBox"),pr=$("aiProgress"),pt=$("aiProgressText");
+btn.disabled=true;pb.style.display="block";pr.value=0;
+try{
+if(!removeBackgroundFunction){
+message("Loading AI tool. First use may take longer...");
+const m=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+removeBackgroundFunction=m.removeBackground;
+}
+pt.textContent="Preparing image...";const blob=await prepareAIImage(f);
+message("AI is removing the background. Please wait...");
+const result=await removeBackgroundFunction(blob,{
+model:"small",
+progress:(key,c,t)=>{if(t>0){pr.value=Math.round(c/t*100);pt.textContent="AI processing: "+pr.value+"%"}else pt.textContent="AI processing..."}
+});
+const u=URL.createObjectURL(result),im=await loadImage(u);
+if(currentObjectURL)URL.revokeObjectURL(currentObjectURL);
+currentObjectURL=u;subjectImage=im;clearMask();render();saveHistory();
+pr.value=100;pt.textContent="Completed!";message("Background removed. Choose a new background.");
+}catch(e){console.error(e);message("AI removal failed. Check internet and try again.");pt.textContent="Processing failed."}
+finally{btn.disabled=false}
 };
-
 function downloadCanvas(type,name){
- const mime=type==="jpg"?"image/jpeg":"image/png";
- canvas.toBlob(blob=>{
-  if(!blob){message("Could not create download.");return}
-  const u=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=u;a.download=name+"."+(type==="jpg"?"jpg":"png");a.click();
-  setTimeout(()=>URL.revokeObjectURL(u),1500);
-  message("Download started.");
- },mime,.94);
+const mime=type==="jpg"?"image/jpeg":"image/png";
+canvas.toBlob(blob=>{
+if(!blob){message("Could not create download.");return}
+const u=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=u;a.download=name+"."+(type==="jpg"?"jpg":"png");a.click();
+setTimeout(()=>URL.revokeObjectURL(u),1500);message("Download started.");
+},mime,.94);
 }
-function downloadPhoto(type){
- if(!subjectImage){message("Upload a photo first.");return}
- render();downloadCanvas(type,"sangram-ai-photo");
-}
+function downloadPhoto(type){if(!subjectImage){message("Upload a photo first.");return}render();downloadCanvas(type,"sangram-ai-photo")}
 $("downloadPng").onclick=()=>downloadPhoto("png");
 $("downloadJpg").onclick=()=>downloadPhoto("jpg");
 
 /* MUSIC PLAYER */
 $("musicUpload").onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- const p=$("musicPlayer");
- if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);
- const u=URL.createObjectURL(f);p.dataset.url=u;p.src=u;p.load();
+const f=e.target.files[0];if(!f)return;const p=$("musicPlayer");
+if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);
+const u=URL.createObjectURL(f);p.dataset.url=u;p.src=u;p.load();
 };
 
 /* PDF TOOLS */
 function loadScript(src){
- return new Promise((resolve,reject)=>{
-  const s=document.createElement("script");s.src=src;
-  s.onload=resolve;s.onerror=()=>reject(Error("Could not load tool library. Check internet."));
-  document.head.appendChild(s);
- });
+return new Promise((resolve,reject)=>{
+const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(Error("Could not load tool library. Check internet."));
+document.head.appendChild(s);
+});
 }
 async function ensurePdfJs(){
- if(!window.pdfjsLib){
-  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
-  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
- }
- return pdfjsLib;
+if(!window.pdfjsLib){
+await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+return pdfjsLib;
 }
 $("pdfToPngBtn").onclick=async()=>{
- const f=$("pdfInput").files[0],out=$("pdfToPngResult");
- if(!f){out.textContent="Please choose a PDF.";return}
- out.textContent="Loading PDF tools...";
- try{
-  const lib=await ensurePdfJs(),data=await f.arrayBuffer();
-  const pdf=await lib.getDocument({data}).promise;
-  const n=Math.max(1,parseInt($("pdfPage").value,10)||1);
-  if(n>pdf.numPages)throw Error("This PDF has only "+pdf.numPages+" pages.");
-  const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.7});
-  const c=document.createElement("canvas");
-  c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
-  await page.render({canvasContext:c.getContext("2d"),viewport}).promise;
-  c.toBlob(blob=>{
-   if(!blob){out.textContent="Could not create PNG.";return}
-   const u=URL.createObjectURL(blob),a=document.createElement("a");
-   a.href=u;a.download="pdf-page-"+n+".png";a.textContent="Download PNG page "+n;
-   out.replaceChildren(a);
-  },"image/png");
- }catch(e){out.textContent="Conversion failed: "+e.message}
+const f=$("pdfInput").files[0],out=$("pdfToPngResult");if(!f){out.textContent="Please choose a PDF.";return}
+out.textContent="Loading PDF tools...";
+try{
+const lib=await ensurePdfJs(),data=await f.arrayBuffer(),pdf=await lib.getDocument({data}).promise;
+const n=Math.max(1,parseInt($("pdfPage").value,10)||1);
+if(n>pdf.numPages)throw Error("This PDF has only "+pdf.numPages+" pages.");
+const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.7});
+const c=document.createElement("canvas");c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
+await page.render({canvasContext:c.getContext("2d"),viewport}).promise;
+c.toBlob(blob=>{
+if(!blob){out.textContent="Could not create PNG.";return}
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="pdf-page-"+n+".png";a.textContent="Download PNG page "+n;out.replaceChildren(a);
+},"image/png");
+}catch(e){out.textContent="Conversion failed: "+e.message}
 };
-
 async function ensureJsPdf(){
- if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
- return window.jspdf.jsPDF;
+if(!window.jspdf)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+return window.jspdf.jsPDF;
 }
 $("imagesToPdfBtn").onclick=async()=>{
- const files=[...$("imagesToPdf").files],out=$("imagesToPdfResult");
- if(!files.length){out.textContent="Select one or more PNG/JPG images.";return}
- out.textContent="Creating PDF...";
- try{
-  const JsPDF=await ensureJsPdf();
-  const doc=new JsPDF({orientation:"portrait",unit:"pt",format:"a4"});
-  for(let i=0;i<files.length;i++){
-   const data=await new Promise((res,rej)=>{
-    const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(files[i]);
-   });
-   const im=await loadImage(data),pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
-   const s=Math.min((pw-40)/im.width,(ph-40)/im.height),w=im.width*s,h=im.height*s;
-   if(i)doc.addPage();
-   const format=files[i].type==="image/png"?"PNG":"JPEG";
-   doc.addImage(data,format,(pw-w)/2,(ph-h)/2,w,h);
-  }
-  doc.save("sangram-images.pdf");out.textContent="PDF created and download started.";
- }catch(e){out.textContent="PDF creation failed: "+e.message}
+const files=[...$("imagesToPdf").files],out=$("imagesToPdfResult");
+if(!files.length){out.textContent="Select one or more PNG/JPG images.";return}
+out.textContent="Creating PDF...";
+try{
+const JsPDF=await ensureJsPdf(),doc=new JsPDF({orientation:"portrait",unit:"pt",format:"a4"});
+for(let i=0;i<files.length;i++){
+const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(files[i])});
+const im=await loadImage(data),pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+const s=Math.min((pw-40)/im.width,(ph-40)/im.height),w=im.width*s,h=im.height*s;
+if(i)doc.addPage();doc.addImage(data,files[i].type==="image/png"?"PNG":"JPEG",(pw-w)/2,(ph-h)/2,w,h);
+}
+doc.save("sangram-images.pdf");out.textContent="PDF created and download started.";
+}catch(e){out.textContent="PDF creation failed: "+e.message}
 };
-
 function imageFromFile(file){
- return new Promise((resolve,reject)=>{
-  const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};
-  im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("Image could not be opened"))};
-  im.src=u;
- });
+return new Promise((resolve,reject)=>{
+const u=URL.createObjectURL(file),im=new Image();
+im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};
+im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("Image could not be opened"))};im.src=u;
+});
 }
 $("compressBtn").onclick=async()=>{
- const f=$("compressInput").files[0],out=$("compressResult");
- if(!f){out.textContent="Choose an image first.";return}
- out.textContent="Compressing...";
- try{
-  const im=await imageFromFile(f),c=document.createElement("canvas");
-  c.width=im.naturalWidth;c.height=im.naturalHeight;
-  c.getContext("2d").drawImage(im,0,0);
-  c.toBlob(blob=>{
-   if(!blob){out.textContent="Compression failed.";return}
-   const u=URL.createObjectURL(blob),a=document.createElement("a");
-   a.href=u;a.download="compressed-image.jpg";
-   a.textContent="Download compressed JPG ("+(blob.size/1024).toFixed(1)+" KB)";
-   out.replaceChildren(a);
-   out.insertAdjacentText("afterbegin","Original: "+(f.size/1024).toFixed(1)+" KB · ");
-  },"image/jpeg",+$("compressQuality").value/100);
- }catch(e){out.textContent="Compression failed: "+e.message}
+const f=$("compressInput").files[0],out=$("compressResult");if(!f){out.textContent="Choose an image first.";return}
+out.textContent="Compressing...";
+try{
+const im=await imageFromFile(f),c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+c.toBlob(blob=>{
+if(!blob){out.textContent="Compression failed.";return}
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="compressed-image.jpg";a.textContent="Download compressed JPG ("+(blob.size/1024).toFixed(1)+" KB)";
+out.replaceChildren(a);out.insertAdjacentText("afterbegin","Original: "+(f.size/1024).toFixed(1)+" KB · ");
+},"image/jpeg",+$("compressQuality").value/100);
+}catch(e){out.textContent="Compression failed: "+e.message}
 };
 $("formatBtn").onclick=async()=>{
- const f=$("formatInput").files[0],out=$("formatResult");
- if(!f){out.textContent="Choose an image first.";return}
- try{
-  const im=await imageFromFile(f),c=document.createElement("canvas");
-  c.width=im.naturalWidth;c.height=im.naturalHeight;
-  c.getContext("2d").drawImage(im,0,0);
-  const type=$("formatType").value;
-  c.toBlob(blob=>{
-   if(!blob){out.textContent="Conversion failed.";return}
-   const u=URL.createObjectURL(blob),a=document.createElement("a");
-   a.href=u;a.download=type==="image/png"?"converted-image.png":"converted-image.jpg";
-   a.textContent="Download converted "+(type==="image/png"?"PNG":"JPG");
-   out.replaceChildren(a);
-  },type,.94);
- }catch(e){out.textContent="Conversion failed: "+e.message}
+const f=$("formatInput").files[0],out=$("formatResult");if(!f){out.textContent="Choose an image first.";return}
+try{
+const im=await imageFromFile(f),c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);
+const type=$("formatType").value;
+c.toBlob(blob=>{
+if(!blob){out.textContent="Conversion failed.";return}
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=type==="image/png"?"converted-image.png":"converted-image.jpg";
+a.textContent="Download converted "+(type==="image/png"?"PNG":"JPG");out.replaceChildren(a);
+},type,.94);
+}catch(e){out.textContent="Conversion failed: "+e.message}
 };
 
-/* RESUME MAKER WITH PHOTO */
+/* RESUME MAKER */
 let resumePhotoData="";
 $("resumePhoto").onchange=e=>{
- const file=e.target.files[0];
- if(!file){resumePhotoData="";$("resumePhotoPreview").innerHTML="";return}
- if(!file.type.startsWith("image/")){alert("Please select an image.");return}
- const reader=new FileReader();
- reader.onload=()=>{
-  resumePhotoData=reader.result;
-  $("resumePhotoPreview").innerHTML=
-   '<img src="'+resumePhotoData+'" alt="Resume photo" style="width:100px;height:120px;object-fit:cover;border:1px solid #bbb;border-radius:5px">';
- };
- reader.readAsDataURL(file);
+const file=e.target.files[0];if(!file){resumePhotoData="";$("resumePhotoPreview").innerHTML="";return}
+if(!file.type.startsWith("image/")){alert("Please select an image.");return}
+const reader=new FileReader();reader.onload=()=>{
+resumePhotoData=reader.result;
+$("resumePhotoPreview").innerHTML='<img src="'+resumePhotoData+'" alt="Resume photo" style="width:100px;height:120px;object-fit:cover;border:1px solid #bbb;border-radius:5px">';
+};reader.readAsDataURL(file);
 };
-function escapeHtml(s){
- return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("resumeBtn").onclick=()=>{
- const name=$("resumeName").value.trim(),contact=$("resumeContact").value.trim();
- const edu=$("resumeEducation").value.trim(),skills=$("resumeSkills").value.trim();
- if(!name){alert("Please enter your name.");return}
- const w=window.open("","_blank");
- if(!w){alert("Allow pop-ups to preview and print your resume.");return}
- const photo=resumePhotoData
- ?'<img src="'+resumePhotoData+'" class="profile">'
- :'';
- w.document.write(`<!doctype html><html><head><title>Resume - ${escapeHtml(name)}</title>
- <meta name="viewport" content="width=device-width,initial-scale=1">
- <style>
- body{font:16px Arial;max-width:800px;margin:35px auto;padding:25px;color:#222}
- .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #1e40af;padding-bottom:15px}
- h1{margin:0;color:#1e3a8a}
- .profile{width:115px;height:135px;object-fit:cover;border:1px solid #bbb;border-radius:5px}
- h2{margin-top:28px;color:#1e3a8a;border-bottom:1px solid #ddd;padding-bottom:5px}
- p{line-height:1.6;overflow-wrap:anywhere}
- button{padding:12px 18px;background:#2563eb;color:white;border:0;border-radius:6px;margin-bottom:20px;cursor:pointer}
- @media(max-width:500px){body{margin:10px;padding:12px}.profile{width:85px;height:105px}}
- @media print{button{display:none}body{margin:0;padding:15px}}
- </style></head><body>
- <button onclick="window.print()">Print / Save as PDF</button>
- <div class="top"><div><h1>${escapeHtml(name)}</h1><p>${escapeHtml(contact)}</p></div>${photo}</div>
- <h2>Career Objective</h2><p>To work sincerely, learn new skills and contribute positively to the organisation.</p>
- <h2>Education</h2><p>${escapeHtml(edu).replace(/\n/g,"<br>")}</p>
- <h2>Skills</h2><p>${escapeHtml(skills).replace(/\n/g,"<br>")}</p>
- </body></html>`);
- w.document.close();
+const name=$("resumeName").value.trim(),contact=$("resumeContact").value.trim(),edu=$("resumeEducation").value.trim(),skills=$("resumeSkills").value.trim();
+if(!name){alert("Please enter your name.");return}
+const w=window.open("","_blank");if(!w){alert("Allow pop-ups to preview and print your resume.");return}
+const photo=resumePhotoData?'<img src="'+resumePhotoData+'" class="profile">':'';
+w.document.write(`<!doctype html><html><head><title>Resume - ${escapeHtml(name)}</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font:16px Arial;max-width:800px;margin:35px auto;padding:25px;color:#222}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #1e40af;padding-bottom:15px}
+h1{margin:0;color:#1e3a8a}.profile{width:115px;height:135px;object-fit:cover;border:1px solid #bbb;border-radius:5px}
+h2{margin-top:28px;color:#1e3a8a;border-bottom:1px solid #ddd;padding-bottom:5px}
+p{line-height:1.6;overflow-wrap:anywhere}button{padding:12px 18px;background:#2563eb;color:white;border:0;border-radius:6px;margin-bottom:20px;cursor:pointer}
+@media(max-width:500px){body{margin:10px;padding:12px}.profile{width:85px;height:105px}}
+@media print{button{display:none}body{margin:0;padding:15px}}
+</style></head><body><button onclick="window.print()">Print / Save as PDF</button>
+<div class="top"><div><h1>${escapeHtml(name)}</h1><p>${escapeHtml(contact)}</p></div>${photo}</div>
+<h2>Career Objective</h2><p>To work sincerely, learn new skills and contribute positively to the organisation.</p>
+<h2>Education</h2><p>${escapeHtml(edu).replace(/\n/g,"<br>")}</p>
+<h2>Skills</h2><p>${escapeHtml(skills).replace(/\n/g,"<br>")}</p></body></html>`);
+w.document.close();
 };
 
 /* STUDENT CALCULATORS */
 $("percentageBtn").onclick=()=>{
- const m=+$("marksObtained").value,t=+$("totalMarks").value;
- if(!t||m<0||m>t){$("percentageResult").textContent="Enter valid marks and total marks.";return}
- $("percentageResult").textContent="Percentage: "+(m/t*100).toFixed(2)+"%";
+const m=+$("marksObtained").value,t=+$("totalMarks").value;
+if(!t||m<0||m>t){$("percentageResult").textContent="Enter valid marks and total marks.";return}
+$("percentageResult").textContent="Percentage: "+(m/t*100).toFixed(2)+"%";
 };
 $("cgpaBtn").onclick=()=>{
- const v=+$("cgpaValue").value;
- if(!Number.isFinite(v)||v<0){$("cgpaResult").textContent="Enter a valid CGPA.";return}
- $("cgpaResult").textContent="Approximate percentage: "+(v*9.5).toFixed(2)+"%. Your university may use a different formula.";
+const v=+$("cgpaValue").value;
+if(!Number.isFinite(v)||v<0){$("cgpaResult").textContent="Enter a valid CGPA.";return}
+$("cgpaResult").textContent="Approximate percentage: "+(v*9.5).toFixed(2)+"%. Your university may use a different formula.";
 };
 $("wordText").oninput=()=>{
- const t=$("wordText").value.trim();
- const words=t?t.split(/\s+/).length:0;
- $("wordResult").textContent="Words: "+words+" | Characters: "+$("wordText").value.length;
+const t=$("wordText").value.trim(),words=t?t.split(/\s+/).length:0;
+$("wordResult").textContent="Words: "+words+" | Characters: "+$("wordText").value.length;
 };
 
 /* VIDEO EDITOR */
-const video=$("videoPreview");
-let videoURL=null,videoRecording=false;
-
+const video=$("videoPreview");let videoURL=null,videoRecording=false;
 function videoMessage(text){$("videoStatus").textContent=text}
 $("videoUpload").onchange=e=>{
- const file=e.target.files[0];
- if(!file)return;
- if(!file.type.startsWith("video/")){videoMessage("Please select a video file.");return}
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(file);
- video.src=videoURL;
- video.load();
- video.onloadedmetadata=()=>{
-  $("videoStart").value=0;
-  $("videoEnd").value=video.duration.toFixed(2);
-  videoMessage("Video ready. Duration: "+video.duration.toFixed(2)+" seconds.");
- };
+const file=e.target.files[0];if(!file)return;
+if(!file.type.startsWith("video/")){videoMessage("Please select a video file.");return}
+if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(file);video.src=videoURL;video.load();
+video.onloadedmetadata=()=>{$("videoStart").value=0;$("videoEnd").value=video.duration.toFixed(2);videoMessage("Video ready. Duration: "+video.duration.toFixed(2)+" seconds.")};
 };
-$("videoText").oninput=()=>{
- $("videoTextPreview").textContent=$("videoText").value;
- $("videoTextPreview").style.color=$("videoTextColor").value;
-};
-$("videoTextColor").oninput=()=>{
- $("videoTextPreview").style.color=$("videoTextColor").value;
-};
-$("videoSetStart").onclick=()=>{
- if(!video.src)return;
- $("videoStart").value=video.currentTime.toFixed(2);
- videoMessage("Start time set.");
-};
-$("videoSetEnd").onclick=()=>{
- if(!video.src)return;
- $("videoEnd").value=video.currentTime.toFixed(2);
- videoMessage("End time set.");
-};
-$("videoMute").onclick=()=>{
- video.muted=!video.muted;
- videoMessage(video.muted?"Audio muted.":"Audio unmuted.");
-};
-$("videoSpeed").onchange=()=>{
- video.playbackRate=+$("videoSpeed").value;
-};
+$("videoText").oninput=()=>{$("videoTextPreview").textContent=$("videoText").value;$("videoTextPreview").style.color=$("videoTextColor").value};
+$("videoTextColor").oninput=()=>{$("videoTextPreview").style.color=$("videoTextColor").value};
+$("videoSetStart").onclick=()=>{if(!video.src)return;$("videoStart").value=video.currentTime.toFixed(2);videoMessage("Start time set.")};
+$("videoSetEnd").onclick=()=>{if(!video.src)return;$("videoEnd").value=video.currentTime.toFixed(2);videoMessage("End time set.")};
+$("videoMute").onclick=()=>{video.muted=!video.muted;videoMessage(video.muted?"Audio muted.":"Audio unmuted.")};
+$("videoSpeed").onchange=()=>{video.playbackRate=+$("videoSpeed").value};
 ["videoBrightness","videoContrast","videoSaturation"].forEach(id=>{
- $(id).oninput=()=>{
-  video.style.filter=
-  `brightness(${$("videoBrightness").value}%) `+
-  `contrast(${$("videoContrast").value}%) `+
-  `saturate(${$("videoSaturation").value}%)`;
- };
+$(id).oninput=()=>{video.style.filter=`brightness(${$("videoBrightness").value}%) contrast(${$("videoContrast").value}%) saturate(${$("videoSaturation").value}%)`};
 });
 
 $("videoExport").onclick=async()=>{
- if(!video.src||!video.duration){videoMessage("Please upload a video first.");return}
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
-  videoMessage("Video export is not supported in this browser.");return;
- }
- const start=Math.max(0,+$("videoStart").value||0);
- const end=Math.min(video.duration,+$("videoEnd").value||video.duration);
- if(end<=start){videoMessage("End time must be greater than start time.");return}
-
- const btn=$("videoExport"),progress=$("videoProgress");
- btn.disabled=true;progress.style.display="block";progress.value=0;
- let recorder=null,animation=0,videoStream=null,canvasStream=null;
- try{
-  const c=document.createElement("canvas");
-  c.width=1280;c.height=720;
-  const cx=c.getContext("2d");
-  canvasStream=c.captureStream(30);
-  videoStream=video.captureStream?video.captureStream():null;
-  if(videoStream){
-   videoStream.getAudioTracks().forEach(track=>{
-    if(!video.muted)canvasStream.addTrack(track);
-   });
-  }
-  const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
-  if(!mime)throw Error("WebM recording is not supported.");
-
-  const chunks=[];
-  recorder=new MediaRecorder(canvasStream,{mimeType:mime});
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-
-  const text=$("videoText").value;
-  const textColor=$("videoTextColor").value;
-
-  function drawFrame(){
-   if(video.readyState>=2){
-    cx.filter=
-     `brightness(${$("videoBrightness").value}%) `+
-     `contrast(${$("videoContrast").value}%) `+
-     `saturate(${$("videoSaturation").value}%)`;
-    const scale=Math.max(c.width/video.videoWidth,c.height/video.videoHeight);
-    const w=video.videoWidth*scale,h=video.videoHeight*scale;
-    cx.fillStyle="#000";cx.fillRect(0,0,c.width,c.height);
-    cx.drawImage(video,(c.width-w)/2,(c.height-h)/2,w,h);
-    cx.filter="none";
-    if(text){
-     cx.font="bold 48px Arial";cx.textAlign="center";
-     cx.lineWidth=4;cx.strokeStyle="#000";cx.fillStyle=textColor;
-     cx.strokeText(text,c.width/2,c.height-65);
-     cx.fillText(text,c.width/2,c.height-65);
-    }
-   }
-   if(videoRecording)animation=requestAnimationFrame(drawFrame);
-  }
-
-  video.pause();
-  video.currentTime=start;
-  await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error("Video seek timed out.")),10000);
-   video.onseeked=()=>{clearTimeout(timer);resolve()};
-   video.onerror=()=>{clearTimeout(timer);reject(Error("Could not seek video."))};
-  });
-
-  video.playbackRate=+$("videoSpeed").value;
-  videoRecording=true;
-  recorder.start(250);
-  drawFrame();
-  await video.play();
-  videoMessage("Exporting video. Please wait...");
-
-  await new Promise((resolve,reject)=>{
-   const check=()=>{
-    if(video.currentTime>=end||video.ended){
-     videoRecording=false;cancelAnimationFrame(animation);
-     video.pause();recorder.stop();return;
-    }
-    progress.value=Math.min(99,((video.currentTime-start)/(end-start))*100);
-    setTimeout(check,100);
-   };
-   recorder.onstop=resolve;
-   recorder.onerror=()=>reject(Error("Video recording failed."));
-   check();
-  });
-
-  const blob=new Blob(chunks,{type:"video/webm"});
-  if(!blob.size)throw Error("Exported video is empty.");
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download="sangram-edited-video.webm";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  progress.value=100;
-  videoMessage("Video export completed. Download started.");
- }catch(err){
-  console.error(err);
-  videoRecording=false;
-  if(animation)cancelAnimationFrame(animation);
-  if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(e){}}
-  videoMessage("Export failed: "+err.message);
- }finally{
-  videoRecording=false;
-  btn.disabled=false;
-  video.playbackRate=1;
-  if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());
-  if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
- }
+if(!video.src||!video.duration){videoMessage("Please upload a video first.");return}
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){videoMessage("Video export is not supported in this browser.");return}
+const start=Math.max(0,+$("videoStart").value||0),end=Math.min(video.duration,+$("videoEnd").value||video.duration);
+if(end<=start){videoMessage("End time must be greater than start time.");return}
+const btn=$("videoExport"),progress=$("videoProgress");btn.disabled=true;progress.style.display="block";progress.value=0;
+let recorder=null,animation=0,videoStream=null,canvasStream=null;
+try{
+const c=document.createElement("canvas");c.width=1280;c.height=720;const cx=c.getContext("2d");
+canvasStream=c.captureStream(30);videoStream=video.captureStream?video.captureStream():null;
+if(videoStream)videoStream.getAudioTracks().forEach(track=>{if(!video.muted)canvasStream.addTrack(track)});
+const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+const mime=types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw Error("WebM recording is not supported.");
+const chunks=[];recorder=new MediaRecorder(canvasStream,{mimeType:mime});
+recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+const text=$("videoText").value,textColor=$("videoTextColor").value;
+function drawFrame(){
+if(video.readyState>=2){
+cx.filter=`brightness(${$("videoBrightness").value}%) contrast(${$("videoContrast").value}%) saturate(${$("videoSaturation").value}%)`;
+const scale=Math.max(c.width/video.videoWidth,c.height/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
+cx.fillStyle="#000";cx.fillRect(0,0,c.width,c.height);cx.drawImage(video,(c.width-w)/2,(c.height-h)/2,w,h);cx.filter="none";
+if(text){cx.font="bold 48px Arial";cx.textAlign="center";cx.lineWidth=4;cx.strokeStyle="#000";cx.fillStyle=textColor;cx.strokeText(text,c.width/2,c.height-65);cx.fillText(text,c.width/2,c.height-65)}
+}
+if(videoRecording)animation=requestAnimationFrame(drawFrame);
+}
+video.pause();video.currentTime=start;
+await new Promise((resolve,reject)=>{
+const timer=setTimeout(()=>reject(Error("Video seek timed out.")),10000);
+video.onseeked=()=>{clearTimeout(timer);resolve()};
+video.onerror=()=>{clearTimeout(timer);reject(Error("Could not seek video."))};
+});
+video.playbackRate=+$("videoSpeed").value;videoRecording=true;recorder.start(250);drawFrame();await video.play();
+videoMessage("Exporting video. Please wait...");
+await new Promise((resolve,reject)=>{
+const check=()=>{
+if(video.currentTime>=end||video.ended){videoRecording=false;cancelAnimationFrame(animation);video.pause();recorder.stop();return}
+progress.value=Math.min(99,((video.currentTime-start)/(end-start))*100);setTimeout(check,100);
 };
-
+recorder.onstop=resolve;recorder.onerror=()=>reject(Error("Video recording failed."));check();
+});
+const blob=new Blob(chunks,{type:"video/webm"});if(!blob.size)throw Error("Exported video is empty.");
+const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sangram-edited-video.webm";a.click();
+setTimeout(()=>URL.revokeObjectURL(url),60000);progress.value=100;videoMessage("Video export completed. Download started.");
+}catch(err){
+console.error(err);videoRecording=false;if(animation)cancelAnimationFrame(animation);
+if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch(e){}}
+videoMessage("Export failed: "+err.message);
+}finally{
+videoRecording=false;btn.disabled=false;video.playbackRate=1;
+if(canvasStream)canvasStream.getTracks().forEach(t=>t.stop());
+if(videoStream)videoStream.getTracks().forEach(t=>t.stop());
+}
+};
 render();
 </script>
 </body>
