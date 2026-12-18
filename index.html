@@ -3,103 +3,99 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sangram AI Photo Studio Pro</title>
 <style>
-:root{--bg:#0b1020;--panel:#151e35;--panel2:#1d2945;--text:#f4f7ff;--muted:#aab6d0;--blue:#477bff;--line:#2c3a5c}
+:root{--bg:#0b1020;--panel:#151e35;--panel2:#202d49;--line:#354464;--blue:#477bff;--text:#f5f7ff;--muted:#aab6d0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px 15px;text-align:center;background:linear-gradient(120deg,#18284d,#34205b);border-bottom:1px solid var(--line)}
-header h1{margin:0 0 8px;font-size:27px}
-header p{margin:0;color:#cbd5f0}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:#10182c;position:sticky;top:0;z-index:5}
-button,.btn{background:var(--blue);color:white;border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:600}
-button:hover,.btn:hover{filter:brightness(1.15)}
-button.secondary{background:#34415e}
+header{text-align:center;padding:22px 12px;background:linear-gradient(120deg,#17294c,#38215c)}
+header h1{margin:0 0 7px;font-size:26px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#10182c;padding:12px;position:sticky;top:0;z-index:10}
+button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#394866}
 button.danger{background:#b83b55}
-button:disabled{opacity:.5;cursor:not-allowed}
-main{max-width:1400px;margin:auto;padding:18px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:18px}
-h2{margin:0 0 14px;font-size:21px}
-h3{margin:12px 0 8px}
-.small{font-size:13px;color:var(--muted);line-height:1.5}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-.tab{background:#293653}
-.tab.active{background:#477bff}
-.editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:15px}
-.stage{background:#080d18;border:1px solid #34415e;border-radius:10px;min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
-#photoCanvas{max-width:100%;max-height:75vh;object-fit:contain;background:repeating-conic-gradient(#222b3e 0% 25%,#151e30 0% 50%) 50%/22px 22px;touch-action:none}
-.controls{display:flex;flex-direction:column;gap:10px}
-.controlbox{background:var(--panel2);padding:12px;border-radius:9px}
-.controlbox label{display:block;font-size:13px;color:#d3dcf3;margin:7px 0 4px}
-input,textarea,select{width:100%;padding:9px;border:1px solid #445273;background:#0e172a;color:white;border-radius:7px}
-input[type=file]{padding:7px}
-input[type=range]{padding:0}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.bgcard{border:1px solid var(--line);background:#101a30;border-radius:10px;overflow:hidden;cursor:pointer}
-.bgcard img{width:100%;height:110px;object-fit:cover;display:block}
-.bgcard div{padding:9px;font-size:13px;font-weight:bold}
-.toolcard{background:var(--panel2);padding:14px;border-radius:10px}
-.toolcard p{color:var(--muted);font-size:13px;line-height:1.5}
-a{color:#9dbaff}
-footer{text-align:center;color:var(--muted);padding:25px}
+button:disabled{opacity:.5}
+main{max-width:1400px;margin:auto;padding:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:17px}
+h2{font-size:21px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+.small{font-size:13px;line-height:1.5;color:var(--muted)}
 .hidden{display:none!important}
-canvas,video{max-width:100%}
-#videoPreview{width:100%;max-height:480px;background:#05070c}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-@media(max-width:850px){.editor{grid-template-columns:1fr}.stage{min-height:280px}header h1{font-size:22px}nav{position:static}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #475777;background:#0e172a;color:white;border-radius:7px;margin:4px 0}
+input[type=range]{padding:0}
+label{display:block;font-size:13px;color:#d3dcf3;margin-top:8px}
+.toolcard,.controlbox{background:var(--panel2);padding:13px;border-radius:10px}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.stage{min-height:340px;background:#070c17;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:10px}
+#photoCanvas{max-width:100%;max-height:70vh;touch-action:none}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#34415e}.tab.active{background:var(--blue)}
+.bgcard{background:#101a30;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.bgcard img{width:100%;height:110px;object-fit:cover}
+.bgcard div{padding:9px;font-size:13px}
+a{color:#a8c2ff}
+video{max-width:100%}
+#videoPreview{width:100%;max-height:430px;background:#05070c}
+.timeline{background:#0a1120;border:1px solid #354464;padding:12px;border-radius:9px;margin:12px 0}
+.track{display:flex;align-items:center;gap:9px;margin:8px 0}
+.trackname{width:95px;font-size:12px;color:#bac8e3}
+.trackbar{height:24px;flex:1;background:#253653;border-radius:5px;overflow:hidden;position:relative}
+.trackfill{height:100%;background:linear-gradient(90deg,#477bff,#8b5cf6);width:100%}
+.preview-wrap{position:relative;background:#05070c;text-align:center;border-radius:10px;overflow:hidden}
+#videoPreview{display:block}
+#captionOverlay{position:absolute;bottom:12%;left:5%;width:90%;text-align:center;font-size:28px;font-weight:bold;color:white;text-shadow:2px 2px 4px #000;pointer-events:none}
+#stickerOverlay{position:absolute;top:10%;right:8%;font-size:42px;pointer-events:none}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:850px){.editor{grid-template-columns:1fr}nav{position:static}.stage{min-height:250px}}
 </style>
 </head>
 <body>
 <header>
 <h1>✨ Sangram AI Photo Studio Pro</h1>
-<p>Free Online Photo Editor • Video Editor • Creative Tools</p>
+<p>Free Photo Studio • Professional Video Editor • Online Tools</p>
 </header>
-
 <nav>
 <button onclick="showPage('photo')">Photo Studio</button>
-<button onclick="showPage('video')">Video Editor</button>
+<button onclick="showPage('video')">Video Editor Pro</button>
 <button onclick="showPage('backgrounds')">Backgrounds</button>
 <button onclick="showPage('tools')">Online Tools</button>
 <button onclick="showPage('odisha')">Odisha Government</button>
-<button onclick="showPage('articles')">Learning & Articles</button>
+<button onclick="showPage('articles')">Learning</button>
 <button onclick="showPage('about')">About / Contact</button>
 </nav>
 
 <main>
-<!-- PHOTO EDITOR -->
+<!-- PHOTO STUDIO -->
 <div id="photoPage">
 <section>
 <h2>📸 AI Photo Studio</h2>
 <div class="row">
 <input type="file" id="photoUpload" accept="image/*">
-<button onclick="resetPhoto()" class="secondary">Reset Photo</button>
+<button class="secondary" onclick="resetPhoto()">Reset Photo</button>
 <button onclick="downloadPhoto()">Download PNG</button>
 </div>
-<p class="small">Photo upload karein. AI Background Remove ke liye internet connection zaroori hai. AI model pehli baar download hone mein samay le sakta hai.</p>
+<p class="small">Upload photo, remove background, edit and download. AI removal needs internet and model download.</p>
 </section>
-
 <section>
 <div class="tabs">
-<button class="tab active" onclick="photoTab('edit',this)">Photo Editor</button>
+<button class="tab active" onclick="photoTab('edit',this)">Editor</button>
 <button class="tab" onclick="photoTab('brush',this)">Eraser / Restore</button>
 <button class="tab" onclick="photoTab('crop',this)">Crop</button>
 <button class="tab" onclick="photoTab('adjust',this)">Adjustments</button>
 </div>
-
 <div class="editor">
 <div>
-<div class="stage">
-<canvas id="photoCanvas" width="900" height="650"></canvas>
-</div>
-<p class="small" id="photoStatus">Upload a photo to start editing.</p>
+<div class="stage"><canvas id="photoCanvas" width="900" height="650"></canvas></div>
+<p id="photoStatus" class="small">Upload a photo to start.</p>
 </div>
 <div class="controls">
 <div class="controlbox" id="editTools">
 <h3>Photo Controls</h3>
-<button style="width:100%" id="removeBgBtn" onclick="removeBackground()">✨ AI Remove Background</button>
+<button id="removeBgBtn" style="width:100%" onclick="removeBackground()">✨ AI Remove Background</button>
 <div class="row" style="margin-top:8px">
 <button class="secondary" onclick="rotatePhoto(-90)">↶ Rotate</button>
 <button class="secondary" onclick="rotatePhoto(90)">↷ Rotate</button>
@@ -108,31 +104,22 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <button class="secondary" onclick="flipPhoto('h')">Flip H</button>
 <button class="secondary" onclick="flipPhoto('v')">Flip V</button>
 </div>
-<label>Zoom</label>
-<input type="range" id="zoomRange" min="50" max="160" value="100" oninput="setZoom(this.value)">
-<label>Move subject: drag on canvas</label>
-<label>Add Text</label>
-<input id="photoText" placeholder="Enter text">
+<label>Zoom</label><input type="range" min="50" max="160" value="100" oninput="setZoom(this.value)">
+<label>Text on photo</label><input id="photoText" placeholder="Enter text">
+<div class="row"><input id="textColor" type="color" value="#ffffff"><input id="textSize" type="number" value="42"></div>
+<button onclick="addPhotoText()" style="width:100%">Add Text</button>
 <div class="row">
-<input id="textColor" type="color" value="#ffffff">
-<input id="textSize" type="number" value="42" min="10" max="150">
-</div>
-<button onclick="addPhotoText()" style="width:100%">Add Text to Photo</button>
-<div class="row">
-<button class="secondary" onclick="undoPhoto()">↶ Undo</button>
-<button class="secondary" onclick="redoPhoto()">↷ Redo</button>
+<button class="secondary" onclick="undoPhoto()">Undo</button>
+<button class="secondary" onclick="redoPhoto()">Redo</button>
 </div>
 </div>
-
 <div class="controlbox hidden" id="brushTools">
 <h3>Brush Tools</h3>
-<p class="small">Eraser subject layer se pixels hatata hai. Restore original photo ke pixels wapas paint karta hai.</p>
 <button style="width:100%" onclick="setBrush('erase')">Eraser Brush</button>
 <button class="secondary" style="width:100%;margin-top:6px" onclick="setBrush('restore')">Restore Brush</button>
-<label>Brush Size</label>
-<input type="range" id="brushSize" min="5" max="150" value="35">
+<label>Brush Size</label><input type="range" id="brushSize" min="5" max="150" value="35">
+<p class="small">Restore brush original uploaded image se pixels restore karta hai.</p>
 </div>
-
 <div class="controlbox hidden" id="cropTools">
 <h3>Crop Photo</h3>
 <label>Left (X)</label><input type="number" id="cropX" value="0">
@@ -140,169 +127,173 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <label>Width</label><input type="number" id="cropW" value="600">
 <label>Height</label><input type="number" id="cropH" value="600">
 <button onclick="cropPhoto()" style="width:100%">Apply Crop</button>
-<p class="small">Crop values original canvas pixels ke hisaab se hain.</p>
 </div>
-
 <div class="controlbox hidden" id="adjustTools">
-<h3>Photo Adjustments</h3>
+<h3>Adjustments</h3>
 <label>Brightness</label><input type="range" id="brightness" min="30" max="180" value="100">
 <label>Contrast</label><input type="range" id="contrast" min="30" max="180" value="100">
 <label>Saturation</label><input type="range" id="saturation" min="0" max="200" value="100">
-<button class="secondary" onclick="resetAdjustments()" style="width:100%;margin-top:8px">Reset Adjustments</button>
+<button class="secondary" onclick="resetAdjustments()">Reset</button>
 </div>
 </div>
 </div>
 </section>
-
-<section>
-<h2>🖼️ Apply Photo Background</h2>
-<p class="small">Background select karne ke liye card par click karein. Best result ke liye pehle AI Remove Background use karein.</p>
-<div class="grid" id="backgroundGrid"></div>
-</section>
+<section><h2>🌄 Apply Photo Background</h2><div class="grid" id="backgroundGrid"></div></section>
 </div>
 
-<!-- VIDEO EDITOR -->
+<!-- PROFESSIONAL VIDEO EDITOR -->
 <div id="videoPage" class="hidden">
 <section>
-<h2>🎬 Video Editor</h2>
+<h2>🎬 Professional Video Editor Pro</h2>
+<p class="small">Video, music, text, filters, green screen, transitions aur social media formats ek hi jagah.</p>
+<label>Upload Main Video</label>
 <input type="file" id="videoUpload" accept="video/*">
+<div class="preview-wrap">
 <video id="videoPreview" controls playsinline></video>
+<div id="captionOverlay"></div>
+<div id="stickerOverlay"></div>
+</div>
+<div class="timeline">
+<h3>🎞️ Editing Timeline</h3>
+<div class="track"><div class="trackname">Video Track</div><div class="trackbar"><div class="trackfill"></div></div></div>
+<div class="track"><div class="trackname">Music Track</div><div class="trackbar"><div class="trackfill" style="background:linear-gradient(90deg,#0eaa8b,#54d6aa)"></div></div></div>
+<div class="track"><div class="trackname">Text Track</div><div class="trackbar"><div class="trackfill" style="width:65%;background:linear-gradient(90deg,#e69b28,#f3cf67)"></div></div></div>
+<p class="small">Track bars visual guides hain. Is version mein ek main video aur ek music track edit/export hota hai.</p>
+</div>
 <div class="grid">
-<div class="toolcard"><label>Trim Start (seconds)</label><input id="trimStart" type="number" min="0" value="0" step=".1"></div>
-<div class="toolcard"><label>Trim End (seconds)</label><input id="trimEnd" type="number" min="0" value="0" step=".1"></div>
-<div class="toolcard"><label>Playback Speed</label><select id="videoSpeed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div>
-<div class="toolcard"><label>Video Filter</label><select id="videoFilter"><option value="none">Normal</option><option value="grayscale(1)">Black & White</option><option value="sepia(1)">Sepia</option><option value="contrast(1.4) saturate(1.3)">Vivid</option><option value="brightness(1.2)">Bright</option></select></div>
+<div class="toolcard">
+<h3>✂️ Trim & Speed</h3>
+<label>Start (seconds)</label><input id="trimStart" type="number" min="0" value="0" step=".1">
+<label>End (seconds)</label><input id="trimEnd" type="number" min="0" value="0" step=".1">
+<label>Playback Speed</label>
+<select id="videoSpeed"><option value=".5">0.5x Slow Motion</option><option value=".75">0.75x</option><option value="1" selected>1x Normal</option><option value="1.5">1.5x</option><option value="2">2x Fast</option></select>
+<button onclick="previewVideo()">Preview Trim</button>
 </div>
-<label>Caption for preview</label><input id="videoCaption" placeholder="Type a caption (preview only)">
-<div class="row" style="margin-top:12px">
-<button onclick="previewVideo()">Preview Trim & Speed</button>
-<button onclick="exportVideo()">Export Trimmed Video (WebM)</button>
+<div class="toolcard">
+<h3>🎨 Filters & Effects</h3>
+<label>Video Filter</label>
+<select id="videoFilter">
+<option value="none">Normal</option><option value="grayscale(1)">Black & White</option><option value="sepia(1)">Vintage Sepia</option><option value="contrast(1.4) saturate(1.4)">Cinematic Vivid</option><option value="brightness(1.2)">Bright</option><option value="blur(2px)">Blur</option><option value="saturate(2)">Color Boost</option>
+</select>
+<label>Fade In (seconds)</label><input id="fadeIn" type="number" value="0" min="0" step=".5">
+<label>Fade Out (seconds)</label><input id="fadeOut" type="number" value="0" min="0" step=".5">
 </div>
-<p class="small" id="videoStatus">Upload a video to begin. Export is WebM and browser support varies. Caption/filter are preview controls; they are not burned into the exported file.</p>
+<div class="toolcard">
+<h3>🎵 Music & Voice</h3>
+<label>Upload Background Music / Voice</label><input type="file" id="musicUpload" accept="audio/*">
+<label>Music Volume</label><input type="range" id="musicVolume" min="0" max="100" value="50">
+<label>Video Audio Volume</label><input type="range" id="videoVolume" min="0" max="100" value="100">
+<label>Audio Fade In (seconds)</label><input type="number" id="audioFadeIn" min="0" value="0">
+<label>Audio Fade Out (seconds)</label><input type="number" id="audioFadeOut" min="0" value="0">
+<audio id="musicPreview" controls style="width:100%;margin-top:8px"></audio>
+</div>
+<div class="toolcard">
+<h3>🔤 Animated Text & Subtitles</h3>
+<label>Text / Caption</label><input id="videoCaption" placeholder="Your video title">
+<label>Text Color</label><input id="captionColor" type="color" value="#ffffff">
+<label>Text Size</label><input id="captionSize" type="range" min="16" max="60" value="30">
+<label>Text Animation</label><select id="captionAnimation"><option value="none">Static</option><option value="pulse">Pulse</option><option value="rise">Rise</option></select>
+<label>Text Position</label><select id="captionPosition"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select>
+<button onclick="updateCaption()">Preview Text</button>
+</div>
+<div class="toolcard">
+<h3>😀 Stickers & Emoji</h3>
+<label>Choose Sticker</label>
+<select id="videoSticker"><option value="">No Sticker</option><option>❤️</option><option>⭐</option><option>🔥</option><option>🌸</option><option>🎉</option><option>💍</option><option>✨</option><option>🦋</option></select>
+<button onclick="updateSticker()">Add Sticker</button>
+</div>
+<div class="toolcard">
+<h3>📱 Social Media Format</h3>
+<label>Video Size</label>
+<select id="aspectRatio">
+<option value="original">Original Size</option>
+<option value="16:9">YouTube 16:9</option>
+<option value="9:16">Instagram Reels / Shorts 9:16</option>
+<option value="1:1">Square 1:1</option>
+<option value="4:5">Instagram Portrait 4:5</option>
+</select>
+<label>Export Resolution</label>
+<select id="exportResolution"><option value="480">480p</option><option value="720" selected>720p HD</option><option value="1080">1080p Full HD</option></select>
+</div>
+<div class="toolcard">
+<h3>🟩 Green Screen / Chroma Key</h3>
+<label>Enable Green Screen</label>
+<select id="chromaEnable"><option value="no">Off</option><option value="yes">Remove Green</option></select>
+<label>Green Screen Strength</label><input id="chromaStrength" type="range" min="20" max="150" value="75">
+<p class="small">Green color remove hoga. Best result green-screen background ke saath.</p>
+</div>
+<div class="toolcard">
+<h3>🌈 Transitions</h3>
+<label>Transition Effect</label>
+<select id="transitionEffect"><option value="none">None</option><option value="fade">Fade In / Out</option><option value="flash">White Flash at Start</option></select>
+<p class="small">Single video clip ke start/end par transition effect apply hota hai. Multiple clip-to-clip transitions ke liye multi-clip timeline abhi available nahi hai.</p>
+</div>
+</div>
+<div class="row" style="margin-top:14px">
+<button onclick="previewVideo()">▶ Preview Video</button>
+<button class="secondary" onclick="playMusic()">▶ Play Music</button>
+<button class="secondary" onclick="pauseMusic()">⏸ Pause Music</button>
+<button onclick="exportVideo()">⬇ Export Edited Video</button>
+</div>
+<p id="videoStatus" class="small">Upload a video to begin. Browser support and device performance affect export.</p>
 </section>
 </div>
 
-<!-- BACKGROUNDS -->
-<div id="backgroundsPage" class="hidden">
-<section>
-<h2>🌄 Background Gallery</h2>
-<p class="small">Photo editor mein background apply karne ke liye kisi image par click karein.</p>
-<div class="grid" id="backgroundGrid2"></div>
-</section>
-</div>
+<!-- BACKGROUND GALLERY -->
+<div id="backgroundsPage" class="hidden"><section><h2>🌄 Background Gallery</h2><div class="grid" id="backgroundGrid2"></div></section></div>
 
-<!-- TOOLS -->
+<!-- ONLINE TOOLS -->
 <div id="toolsPage" class="hidden">
-<section>
-<h2>🧰 Free Online Tools</h2>
-<div class="grid">
-<div class="toolcard">
-<h3>QR Code Maker</h3>
-<input id="qrText" placeholder="Enter text or website URL">
-<button onclick="makeQR()" style="margin-top:8px">Create QR</button>
-<div id="qrResult" style="margin-top:10px"></div>
-</div>
-<div class="toolcard">
-<h3>Image Resizer</h3>
-<input type="file" id="resizeFile" accept="image/*">
-<label>Width (pixels)</label><input type="number" id="resizeWidth" value="600">
-<label>Height (pixels)</label><input type="number" id="resizeHeight" value="600">
-<button onclick="resizeImage()" style="margin-top:8px">Resize & Download</button>
-</div>
-<div class="toolcard">
-<h3>Resume Maker</h3>
-<input id="resumeName" placeholder="Full Name">
-<input id="resumePhone" placeholder="Phone Number">
-<input id="resumeEmail" placeholder="Email">
-<textarea id="resumeSkills" placeholder="Skills"></textarea>
-<textarea id="resumeEducation" placeholder="Education"></textarea>
-<button onclick="makeResume()">Create / Print Resume</button>
-</div>
-<div class="toolcard">
-<h3>Student ID Card Maker</h3>
-<input id="idName" placeholder="Student Name">
-<input id="idSchool" placeholder="School Name">
-<input id="idRoll" placeholder="Roll Number">
-<input id="idClass" placeholder="Class">
-<button onclick="makeID()">Create ID Card</button>
-<div id="idResult"></div>
-</div>
-<div class="toolcard">
-<h3>PDF / Print Helper</h3>
-<p>Text ya document ko browser se PDF mein save kar sakte hain.</p>
-<button onclick="window.print()">Print / Save as PDF</button>
-</div>
-</div>
-</section>
+<section><h2>🧰 Free Online Tools</h2><div class="grid">
+<div class="toolcard"><h3>QR Code Maker</h3><input id="qrText" placeholder="Text or website URL"><button onclick="makeQR()">Create QR</button><div id="qrResult"></div></div>
+<div class="toolcard"><h3>Image Resizer</h3><input type="file" id="resizeFile" accept="image/*"><label>Width</label><input id="resizeWidth" type="number" value="600"><label>Height</label><input id="resizeHeight" type="number" value="600"><button onclick="resizeImage()">Resize & Download</button></div>
+<div class="toolcard"><h3>Resume Maker</h3><input id="resumeName" placeholder="Full Name"><input id="resumePhone" placeholder="Phone"><input id="resumeEmail" placeholder="Email"><textarea id="resumeSkills" placeholder="Skills"></textarea><textarea id="resumeEducation" placeholder="Education"></textarea><button onclick="makeResume()">Create / Print Resume</button></div>
+<div class="toolcard"><h3>Student ID Card</h3><input id="idName" placeholder="Student Name"><input id="idSchool" placeholder="School Name"><input id="idRoll" placeholder="Roll Number"><input id="idClass" placeholder="Class"><button onclick="makeID()">Create ID Card</button><div id="idResult"></div></div>
+<div class="toolcard"><h3>PDF / Print Helper</h3><p>Browser print option se Save as PDF select karein.</p><button onclick="window.print()">Print / Save PDF</button></div>
+</div></section>
 </div>
 
-<!-- ODISHA GOVERNMENT -->
-<div id="odishaPage" class="hidden">
-<section>
-<h2>🏛️ Odisha Government & Public Services</h2>
-<p class="small">Ye official websites ke links hain. Website ka naam click karke portal kholen. This is an independent website, not a government website.</p>
-<div class="grid">
-<div class="toolcard"><h3>Odisha Government</h3><a href="https://odisha.gov.in/" target="_blank" rel="noopener">Open Official Portal ↗</a></div>
-<div class="toolcard"><h3>Odisha One</h3><a href="https://www.odishaone.gov.in/" target="_blank" rel="noopener">Open Odisha One ↗</a></div>
-<div class="toolcard"><h3>eDistrict Odisha</h3><a href="https://edistrict.odisha.gov.in/" target="_blank" rel="noopener">Open eDistrict ↗</a></div>
-<div class="toolcard"><h3>OPSC</h3><a href="https://www.opsc.gov.in/" target="_blank" rel="noopener">Open OPSC ↗</a></div>
-<div class="toolcard"><h3>OSSC</h3><a href="https://www.ossc.gov.in/" target="_blank" rel="noopener">Open OSSC ↗</a></div>
-<div class="toolcard"><h3>OSSSC</h3><a href="https://osssc.gov.in/" target="_blank" rel="noopener">Open OSSSC ↗</a></div>
-<div class="toolcard"><h3>Odisha Police</h3><a href="https://odishapolice.gov.in/" target="_blank" rel="noopener">Open Odisha Police ↗</a></div>
-<div class="toolcard"><h3>School & Mass Education</h3><a href="https://sme.odisha.gov.in/" target="_blank" rel="noopener">Open Department ↗</a></div>
-<div class="toolcard"><h3>Odisha Scholarship</h3><a href="https://scholarship.odisha.gov.in/" target="_blank" rel="noopener">Open Scholarship ↗</a></div>
-<div class="toolcard"><h3>Odisha Career Portal</h3><a href="https://odishacareerportal.com/" target="_blank" rel="noopener">Open Career Portal ↗</a></div>
-</div>
-</section>
-</div>
+<!-- ODISHA LINKS -->
+<div id="odishaPage" class="hidden"><section><h2>🏛️ Odisha Government Portals</h2><p class="small">Independent website. Government website nahi hai. Official portal par latest details check karein.</p><div class="grid">
+<div class="toolcard"><h3>Odisha Government</h3><a href="https://odisha.gov.in/" target="_blank">Open Official Portal ↗</a></div>
+<div class="toolcard"><h3>Odisha One</h3><a href="https://www.odishaone.gov.in/" target="_blank">Open Odisha One ↗</a></div>
+<div class="toolcard"><h3>eDistrict Odisha</h3><a href="https://edistrict.odisha.gov.in/" target="_blank">Open eDistrict ↗</a></div>
+<div class="toolcard"><h3>OPSC</h3><a href="https://www.opsc.gov.in/" target="_blank">Open OPSC ↗</a></div>
+<div class="toolcard"><h3>OSSC</h3><a href="https://www.ossc.gov.in/" target="_blank">Open OSSC ↗</a></div>
+<div class="toolcard"><h3>OSSSC</h3><a href="https://osssc.gov.in/" target="_blank">Open OSSSC ↗</a></div>
+<div class="toolcard"><h3>Odisha Police</h3><a href="https://odishapolice.gov.in/" target="_blank">Open Police ↗</a></div>
+<div class="toolcard"><h3>School & Mass Education</h3><a href="https://sme.odisha.gov.in/" target="_blank">Open Department ↗</a></div>
+<div class="toolcard"><h3>Scholarship Portal</h3><a href="https://scholarship.odisha.gov.in/" target="_blank">Open Scholarship ↗</a></div>
+<div class="toolcard"><h3>Odisha Career Portal</h3><a href="https://odishacareerportal.com/" target="_blank">Open Career Portal ↗</a></div>
+</div></section></div>
 
-<!-- ARTICLES -->
-<div id="articlesPage" class="hidden">
-<section>
-<h2>📚 Computer Learning & Articles</h2>
-<div class="grid">
-<div class="toolcard"><h3>Photo Background Kaise Change Karein</h3><p>Photo upload karein, AI Remove Background dabayein, phir naya background select karke PNG download karein.</p></div>
-<div class="toolcard"><h3>Passport Size Photo Tips</h3><p>Clear front-facing photo use karein. Background simple rakhein aur official photo size requirements check karein.</p></div>
-<div class="toolcard"><h3>Computer Basics</h3><p>MS Word, Excel, PowerPoint, typing aur internet safety jaise topics seekhein.</p></div>
-<div class="toolcard"><h3>Photo Editing Tips</h3><p>Brightness, contrast aur saturation ko thoda-thoda adjust karein. Original photo ki copy rakhein.</p></div>
-</div>
-</section>
-</div>
+<div id="articlesPage" class="hidden"><section><h2>📚 Learning & Articles</h2><div class="grid">
+<div class="toolcard"><h3>Photo Background Editing</h3><p>Photo upload karein, AI remove background try karein aur background select karein.</p></div>
+<div class="toolcard"><h3>Passport Photo Tips</h3><p>Clear front-facing photo aur simple background use karein. Official size requirements check karein.</p></div>
+<div class="toolcard"><h3>Computer Basics</h3><p>MS Word, Excel, PowerPoint, typing aur internet safety seekhein.</p></div>
+<div class="toolcard"><h3>Video Editing Tips</h3><p>Trim, music, captions aur correct aspect ratio se video ko social media ke liye prepare karein.</p></div>
+</div></section></div>
 
-<!-- ABOUT -->
-<div id="aboutPage" class="hidden">
-<section>
-<h2>About Sangram AI Photo Studio Pro</h2>
-<p>Sangram AI Photo Studio Pro ek independent online creative tools project hai. Iska purpose users ko photo editing aur basic online tools provide karna hai.</p>
-<h3>Contact Us</h3>
-<p>Email: <a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p>
-<hr>
-<h3>Privacy Policy</h3>
-<p>Photo processing is performed in your browser where supported. AI background removal may download a processing model from an external service. QR generation uses an external QR service. Do not upload confidential or sensitive images.</p>
-<h3>Disclaimer</h3>
-<p>This website is an independent project. It is not affiliated with or endorsed by any government department. Government links are provided for convenience; check official portals for current information.</p>
-<h3>Terms</h3>
-<p>Use the tools responsibly. You are responsible for having permission to edit or use uploaded photos and videos.</p>
-</section>
-</div>
+<div id="aboutPage" class="hidden"><section>
+<h2>About Sangram AI Photo Studio Pro</h2><p>Independent online photo editing and creative tools project.</p>
+<h3>Contact</h3><p><a href="mailto:sangramdascomputeracademy@gmail.com">sangramdascomputeracademy@gmail.com</a></p>
+<h3>Privacy Policy</h3><p>Photo and video processing features work in your browser where supported. AI removal, QR generation and background images may use external services. Do not upload confidential files.</p>
+<h3>Disclaimer</h3><p>This website is independent and not affiliated with any government department. Government links are provided for convenience.</p>
+<h3>Terms</h3><p>Use the tools responsibly. You must have permission to edit or use uploaded media.</p>
+</section></div>
 </main>
-
-<footer>
-<p>© 2026 Sangram AI Photo Studio Pro</p>
-<p>About • Contact • Privacy Policy • Disclaimer • Terms</p>
-<p>Contact: sangramdascomputeracademy@gmail.com</p>
-</footer>
+<footer>© 2026 Sangram AI Photo Studio Pro • Contact: sangramdascomputeracademy@gmail.com</footer>
 
 <script type="module">
-import { removeBackground as aiRemoveBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
+import {removeBackground as aiRemoveBackground} from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
 
-const canvas=document.getElementById("photoCanvas");
-const ctx=canvas.getContext("2d");
-let originalImage=null, originalCanvas=null, subjectCanvas=document.createElement("canvas");
-let subjectCtx=subjectCanvas.getContext("2d");
-let backgroundImage=null, subjectX=0, subjectY=0, zoom=1, brushMode="erase";
-let drawing=false, dragging=false, lastX=0,lastY=0,history=[],historyIndex=-1;
-let rotation=0,flipH=false,flipV=false,adjustFilter="none";
+const $=id=>document.getElementById(id);
+window.showPage=name=>["photo","video","backgrounds","tools","odisha","articles","about"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
+const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
+let originalImage=null,originalCanvas=null,subjectCanvas=document.createElement("canvas"),subjectCtx=subjectCanvas.getContext("2d");
+let bgImage=null,subjectX=0,subjectY=0,brushMode="erase",drawing=false,dragging=false,lastX=0,lastY=0,history=[],historyIndex=-1,adjustFilter="none";
+window.photoTab=(tab,b)=>{["edit","brush","crop","adjust"].forEach(t=>$(t+"Tools").classList.toggle("hidden",t!==tab));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active")};
+
 const backgrounds=[
 ["Ocean Rock & Coconut Tree","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1000"],
 ["Misty Mountain","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000"],
@@ -310,7 +301,7 @@ const backgrounds=[
 ["Sunset Beach","https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1000"],
 ["Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
 ["Rose Garden","https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1000"],
-["Butterfly Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
+["Butterfly Flower Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
 ["Modern Building","https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1000"],
 ["Golden Sunset","https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=1000"],
 ["Stone & Nature","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
@@ -319,268 +310,106 @@ const backgrounds=[
 ["Golden Royal Mandap","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000"],
 ["Outdoor Garden Wedding Mandap","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"]
 ];
-
-function showPage(name){
-["photo","video","backgrounds","tools","odisha","articles","about"].forEach(p=>{
-document.getElementById(p+"Page").classList.toggle("hidden",p!==name);
-});
-}
-window.showPage=showPage;
-
-function photoTab(tab,button){
-["edit","brush","crop","adjust"].forEach(t=>document.getElementById(t+"Tools").classList.toggle("hidden",t!==tab));
-document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-}
-window.photoTab=photoTab;
-
-function drawComposite(){
-ctx.clearRect(0,0,canvas.width,canvas.height);
-if(backgroundImage){
-try{ctx.drawImage(backgroundImage,0,0,canvas.width,canvas.height)}catch(e){}
-}
-ctx.save();
-ctx.filter=adjustFilter;
-ctx.drawImage(subjectCanvas,subjectX,subjectY);
-ctx.restore();
-}
-function fitCanvas(w,h){
-const maxW=1100,maxH=850,scale=Math.min(maxW/w,maxH/h,1);
-canvas.width=Math.max(1,Math.round(w*scale));
-canvas.height=Math.max(1,Math.round(h*scale));
-subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;
-subjectX=0;subjectY=0;
-}
-function saveHistory(){
-try{
-history=history.slice(0,historyIndex+1);
-history.push(subjectCtx.getImageData(0,0,subjectCanvas.width,subjectCanvas.height));
-if(history.length>25)history.shift();
-historyIndex=history.length-1;
-}catch(e){}
-}
-function restoreHistory(){
-if(historyIndex>=0)subjectCtx.putImageData(history[historyIndex],0,0);
-drawComposite();
-}
-document.getElementById("photoUpload").addEventListener("change",e=>{
-const file=e.target.files[0];if(!file)return;
-const img=new Image();img.onload=()=>{
-originalImage=img;rotation=0;flipH=false;flipV=false;backgroundImage=null;
-fitCanvas(img.width,img.height);
-subjectCtx.clearRect(0,0,subjectCanvas.width,subjectCanvas.height);
-subjectCtx.drawImage(img,0,0,subjectCanvas.width,subjectCanvas.height);
-originalCanvas=document.createElement("canvas");
-originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
-originalCanvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-history=[];historyIndex=-1;saveHistory();resetAdjustments();drawComposite();
-document.getElementById("photoStatus").textContent="Photo loaded. Select a tool or background.";
-};img.src=URL.createObjectURL(file);
-});
-window.resetPhoto=function(){
-if(!originalCanvas)return;
-subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;
-subjectCtx=subjectCanvas.getContext("2d");
-subjectCtx.drawImage(originalCanvas,0,0);backgroundImage=null;subjectX=0;subjectY=0;
-history=[];historyIndex=-1;saveHistory();drawComposite();
-};
-window.removeBackground=async function(){
-if(!originalImage){alert("Please upload a photo first.");return}
-const btn=document.getElementById("removeBgBtn");btn.disabled=true;
-document.getElementById("photoStatus").textContent="AI background removal is processing. Please wait...";
-try{
-const blob=await fetch(originalImage.src).then(r=>r.blob());
-const result=await aiRemoveBackground(blob);
-const cutout=new Image();cutout.onload=()=>{
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.drawImage(cutout,0,0,canvas.width,canvas.height);
-backgroundImage=null;subjectX=0;subjectY=0;saveHistory();drawComposite();
-document.getElementById("photoStatus").textContent="AI background removed. Choose a background below.";
-URL.revokeObjectURL(cutout.src);btn.disabled=false;
-};cutout.onerror=()=>{throw new Error("Could not load processed image")};
-cutout.src=URL.createObjectURL(result);
-}catch(err){
-console.error(err);document.getElementById("photoStatus").textContent="AI removal failed. Check internet and try a clear photo again.";alert("AI background removal failed. Internet connection check karein.");
-btn.disabled=false;
-}
-};
-window.setBrush=function(mode){brushMode=mode;document.getElementById("photoStatus").textContent=mode==="erase"?"Eraser selected. Draw on the photo.":"Restore selected. Paint to restore original photo."};
-function pointerPos(e){
-const r=canvas.getBoundingClientRect();
-return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
-}
-canvas.addEventListener("pointerdown",e=>{
-if(!originalImage)return;
-const p=pointerPos(e);lastX=p.x;lastY=p.y;
-if(brushMode==="erase"||brushMode==="restore"){
-drawing=true;canvas.setPointerCapture(e.pointerId);paintBrush(p,p);
-}else{dragging=true;canvas.setPointerCapture(e.pointerId)}
-});
-canvas.addEventListener("pointermove",e=>{
-const p=pointerPos(e);
-if(drawing)paintBrush({x:lastX,y:lastY},p);
-if(dragging){subjectX+=p.x-lastX;subjectY+=p.y-lastY;drawComposite()}
-lastX=p.x;lastY=p.y;
-});
-canvas.addEventListener("pointerup",()=>{if(drawing)saveHistory();drawing=false;dragging=false});
-canvas.addEventListener("pointercancel",()=>{drawing=false;dragging=false});
-function paintBrush(a,b){
-const size=Number(document.getElementById("brushSize").value);
-subjectCtx.save();subjectCtx.lineWidth=size;subjectCtx.lineCap="round";subjectCtx.lineJoin="round";
-if(brushMode==="erase"){subjectCtx.globalCompositeOperation="destination-out";subjectCtx.strokeStyle="rgba(0,0,0,1)"}
-else{
-subjectCtx.globalCompositeOperation="source-over";subjectCtx.strokeStyle="white";
-subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();
-subjectCtx.restore();drawComposite();return;
-}
-subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();
-subjectCtx.restore();drawComposite();
-}
-window.undoPhoto=function(){if(historyIndex>0){historyIndex--;restoreHistory()}};
-window.redoPhoto=function(){if(historyIndex<history.length-1){historyIndex++;restoreHistory()}};
-window.setZoom=function(v){zoom=Number(v)/100;canvas.style.transform="scale("+zoom+")";canvas.style.transformOrigin="center center"};
-window.rotatePhoto=function(deg){
-if(!originalImage)return;
-const temp=document.createElement("canvas");temp.width=subjectCanvas.width;temp.height=subjectCanvas.height;
-temp.getContext("2d").drawImage(subjectCanvas,0,0);
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-subjectCtx.save();subjectCtx.translate(canvas.width/2,canvas.height/2);subjectCtx.rotate(deg*Math.PI/180);subjectCtx.drawImage(temp,-temp.width/2,-temp.height/2);subjectCtx.restore();
-saveHistory();drawComposite();
-};
-window.flipPhoto=function(axis){
-if(!originalImage)return;
-const temp=document.createElement("canvas");temp.width=canvas.width;temp.height=canvas.height;
-temp.getContext("2d").drawImage(subjectCanvas,0,0);
-subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.save();
-subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);
-subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);subjectCtx.drawImage(temp,0,0);subjectCtx.restore();
-saveHistory();drawComposite();
-};
-window.addPhotoText=function(){
-if(!originalImage)return alert("Upload a photo first.");
-const text=document.getElementById("photoText").value;if(!text)return;
-subjectCtx.save();subjectCtx.font="bold "+Number(document.getElementById("textSize").value)+"px Arial";
-subjectCtx.fillStyle=document.getElementById("textColor").value;subjectCtx.strokeStyle="#222";subjectCtx.lineWidth=2;
-subjectCtx.strokeText(text,30,canvas.height-45);subjectCtx.fillText(text,30,canvas.height-45);subjectCtx.restore();
-saveHistory();drawComposite();
-};
-window.cropPhoto=function(){
-if(!originalImage)return;
-const x=Math.max(0,Number(document.getElementById("cropX").value)||0),y=Math.max(0,Number(document.getElementById("cropY").value)||0);
-const w=Math.min(canvas.width-x,Number(document.getElementById("cropW").value)||canvas.width),h=Math.min(canvas.height-y,Number(document.getElementById("cropH").value)||canvas.height);
-if(w<1||h<1)return alert("Crop size invalid.");
-const out=document.createElement("canvas");out.width=w;out.height=h;
-out.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);
-canvas.width=w;canvas.height=h;subjectCanvas.width=w;subjectCanvas.height=h;
-subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(out,0,0);
-backgroundImage=null;subjectX=0;subjectY=0;saveHistory();drawComposite();
-};
-function applyAdjustments(){
-adjustFilter=`brightness(${document.getElementById("brightness").value}%) contrast(${document.getElementById("contrast").value}%) saturate(${document.getElementById("saturation").value}%)`;drawComposite();
-}
-["brightness","contrast","saturation"].forEach(id=>document.getElementById(id).addEventListener("input",applyAdjustments));
-window.resetAdjustments=function(){
-["brightness","contrast","saturation"].forEach(id=>document.getElementById(id).value=100);
-adjustFilter="none";drawComposite();
-};
-window.downloadPhoto=function(){
-if(!originalImage)return alert("Upload a photo first.");
-const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;
-const c=out.getContext("2d");
-if(backgroundImage)c.drawImage(backgroundImage,0,0,out.width,out.height);
-c.filter=adjustFilter;c.drawImage(subjectCanvas,subjectX,subjectY);
-const a=document.createElement("a");a.download="sangram-ai-photo.png";a.href=out.toDataURL("image/png");a.click();
-};
-function makeBackgroundCards(container){
-const el=document.getElementById(container);el.innerHTML="";
-backgrounds.forEach(([name,url])=>{
-const card=document.createElement("div");card.className="bgcard";
-const img=document.createElement("img");img.src=url;img.alt=name;img.loading="lazy";
-const title=document.createElement("div");title.textContent=name;
-card.append(img,title);card.onclick=()=>applyBackground(url,name);el.append(card);
-});
-}
-function applyBackground(url,name){
-if(!originalImage){alert("Pehle photo upload karein.");return}
-const img=new Image();img.crossOrigin="anonymous";
-img.onload=()=>{backgroundImage=img;drawComposite();document.getElementById("photoStatus").textContent=name+" background selected."};
-img.onerror=()=>alert("Background image load nahi hua. Internet check karein.");
-img.src=url;
-}
-makeBackgroundCards("backgroundGrid");makeBackgroundCards("backgroundGrid2");
+function drawPhoto(){ctx.clearRect(0,0,canvas.width,canvas.height);if(bgImage)ctx.drawImage(bgImage,0,0,canvas.width,canvas.height);ctx.save();ctx.filter=adjustFilter;ctx.drawImage(subjectCanvas,subjectX,subjectY);ctx.restore()}
+function saveHistory(){history=history.slice(0,historyIndex+1);history.push(subjectCtx.getImageData(0,0,subjectCanvas.width,subjectCanvas.height));if(history.length>25)history.shift();historyIndex=history.length-1}
+function fitPhoto(w,h){let s=Math.min(1100/w,850/h,1);canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;subjectX=0;subjectY=0}
+$("photoUpload").onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Image();im.onload=()=>{originalImage=im;bgImage=null;fitPhoto(im.width,im.height);subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);originalCanvas=document.createElement("canvas");originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;originalCanvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);history=[];historyIndex=-1;saveHistory();resetAdjustments();drawPhoto();$("photoStatus").textContent="Photo ready."};im.src=URL.createObjectURL(f)};
+window.resetPhoto=()=>{if(!originalCanvas)return;subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.drawImage(originalCanvas,0,0);bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto()};
+window.removeBackground=async()=>{if(!originalImage)return alert("Upload photo first.");$("removeBgBtn").disabled=true;$("photoStatus").textContent="AI processing... Please wait.";try{let blob=await fetch(originalImage.src).then(r=>r.blob());let out=await aiRemoveBackground(blob);let im=new Image();im.onload=()=>{subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);bgImage=null;saveHistory();drawPhoto();$("photoStatus").textContent="Background removed.";URL.revokeObjectURL(im.src);$("removeBgBtn").disabled=false};im.src=URL.createObjectURL(out)}catch(e){console.error(e);alert("AI removal failed. Check internet.");$("removeBgBtn").disabled=false;$("photoStatus").textContent="AI removal failed."}};
+window.setBrush=m=>{brushMode=m;$("photoStatus").textContent=m+" brush selected. Draw on photo."};
+function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function paint(a,b){let n=+$("brushSize").value;subjectCtx.save();subjectCtx.lineWidth=n;subjectCtx.lineCap="round";subjectCtx.lineJoin="round";subjectCtx.globalCompositeOperation=brushMode==="erase"?"destination-out":"source-over";subjectCtx.strokeStyle=brushMode==="erase"?"rgba(0,0,0,1)":"white";subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();subjectCtx.restore();drawPhoto()}
+canvas.onpointerdown=e=>{if(!originalImage)return;let p=pos(e);lastX=p.x;lastY=p.y;if(brushMode==="erase"||brushMode==="restore"){drawing=true;canvas.setPointerCapture(e.pointerId);paint(p,p)}else{dragging=true;canvas.setPointerCapture(e.pointerId)}};
+canvas.onpointermove=e=>{let p=pos(e);if(drawing)paint({x:lastX,y:lastY},p);if(dragging){subjectX+=p.x-lastX;subjectY+=p.y-lastY;drawPhoto()}lastX=p.x;lastY=p.y};
+canvas.onpointerup=()=>{if(drawing)saveHistory();drawing=false;dragging=false};
+window.undoPhoto=()=>{if(historyIndex>0){historyIndex--;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto()}};
+window.redoPhoto=()=>{if(historyIndex<history.length-1){historyIndex++;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto()}};
+window.setZoom=v=>{canvas.style.transform=`scale(${v/100})`;canvas.style.transformOrigin="center"};
+window.rotatePhoto=deg=>{let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;t.getContext("2d").drawImage(subjectCanvas,0,0);subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.save();subjectCtx.translate(canvas.width/2,canvas.height/2);subjectCtx.rotate(deg*Math.PI/180);subjectCtx.drawImage(t,-t.width/2,-t.height/2);subjectCtx.restore();saveHistory();drawPhoto()};
+window.flipPhoto=axis=>{let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;t.getContext("2d").drawImage(subjectCanvas,0,0);subjectCtx.clearRect(0,0,canvas.width,canvas.height);subjectCtx.save();subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);subjectCtx.drawImage(t,0,0);subjectCtx.restore();saveHistory();drawPhoto()};
+window.addPhotoText=()=>{let s=$("photoText").value;if(!s)return;subjectCtx.font="bold "+(+$("textSize").value)+"px Arial";subjectCtx.fillStyle=$("textColor").value;subjectCtx.fillText(s,25,canvas.height-35);saveHistory();drawPhoto()};
+window.cropPhoto=()=>{let x=Math.max(0,+$("cropX").value||0),y=Math.max(0,+$("cropY").value||0),w=Math.min(canvas.width-x,+$("cropW").value||canvas.width),h=Math.min(canvas.height-y,+$("cropH").value||canvas.height);if(w<1||h<1)return alert("Invalid crop");let t=document.createElement("canvas");t.width=w;t.height=h;t.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);canvas.width=w;canvas.height=h;subjectCanvas.width=w;subjectCanvas.height=h;subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(t,0,0);bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto()};
+function applyAdjust(){adjustFilter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;drawPhoto()}
+["brightness","contrast","saturation"].forEach(id=>$(id).oninput=applyAdjust);
+window.resetAdjustments=()=>{["brightness","contrast","saturation"].forEach(id=>$(id).value=100);adjustFilter="none";drawPhoto()};
+window.downloadPhoto=()=>{if(!originalImage)return alert("Upload photo first.");let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;let c=t.getContext("2d");if(bgImage)c.drawImage(bgImage,0,0,t.width,t.height);c.filter=adjustFilter;c.drawImage(subjectCanvas,subjectX,subjectY);let a=document.createElement("a");a.download="sangram-photo.png";a.href=t.toDataURL("image/png");a.click()};
+function makeBG(id){let el=$(id);el.innerHTML="";backgrounds.forEach(([name,url])=>{let d=document.createElement("div");d.className="bgcard";let im=document.createElement("img");im.src=url;im.loading="lazy";let tx=document.createElement("div");tx.textContent=name;d.append(im,tx);d.onclick=()=>{if(!originalImage)return alert("Upload photo first.");let b=new Image();b.crossOrigin="anonymous";b.onload=()=>{bgImage=b;drawPhoto();$("photoStatus").textContent=name+" selected."};b.onerror=()=>alert("Image load failed.");b.src=url};el.append(d)})}
+makeBG("backgroundGrid");makeBG("backgroundGrid2");
 
 /* VIDEO EDITOR */
-const video=document.getElementById("videoPreview");
-document.getElementById("videoUpload").addEventListener("change",e=>{
-const f=e.target.files[0];if(!f)return;video.src=URL.createObjectURL(f);
-video.onloadedmetadata=()=>{document.getElementById("trimEnd").value=video.duration;document.getElementById("videoStatus").textContent="Video ready. Set start/end time and preview."};
-});
-window.previewVideo=function(){
+const video=$("videoPreview");let musicUrl=null,recording=false;
+$("videoUpload").onchange=e=>{let f=e.target.files[0];if(!f)return;video.src=URL.createObjectURL(f);video.onloadedmetadata=()=>{$("trimEnd").value=video.duration;$("videoStatus").textContent="Video ready. Set your edit options."}};
+$("musicUpload").onchange=e=>{let f=e.target.files[0];if(!f)return;musicUrl=URL.createObjectURL(f);$("musicPreview").src=musicUrl;$("videoStatus").textContent="Music file loaded. It will be mixed during export."};
+window.playMusic=()=>{$("musicPreview").play().catch(()=>{})};
+window.pauseMusic=()=>$("musicPreview").pause();
+window.previewVideo=()=>{if(!video.src)return alert("Upload video first.");video.currentTime=Math.max(0,+$("trimStart").value||0);video.playbackRate=+$("videoSpeed").value;video.style.filter=$("videoFilter").value;video.play().catch(()=>{});video.ontimeupdate=()=>{let end=+$("trimEnd").value;if(end>0&&video.currentTime>=end)video.pause()}};
+window.updateCaption=()=>{let o=$("captionOverlay");o.textContent=$("videoCaption").value;o.style.color=$("captionColor").value;o.style.fontSize=$("captionSize").value+"px";o.style.top=$("captionPosition").value==="top"?"8%":$("captionPosition").value==="center"?"45%":"auto";o.style.bottom=$("captionPosition").value==="bottom"?"12%":"auto";o.style.animation=$("captionAnimation").value==="pulse"?"pulse 1s infinite alternate":$("captionAnimation").value==="rise"?"rise 2s infinite alternate":"none"};
+window.updateSticker=()=>$("stickerOverlay").textContent=$("videoSticker").value;
+const animStyle=document.createElement("style");animStyle.textContent="@keyframes pulse{from{transform:scale(.85)}to{transform:scale(1.15)}}@keyframes rise{from{transform:translateY(20px)}to{transform:translateY(-15px)}}";document.head.append(animStyle);
+
+function getOutputSize(){
+let w=video.videoWidth||1280,h=video.videoHeight||720,ratio=$("aspectRatio").value;
+if(ratio!=="original"){let [rw,rh]=ratio.split(":").map(Number),r=rw/rh;if(w/h>r)w=h*r;else h=w/r}
+let max=+$("exportResolution").value,scale=Math.min(max/Math.max(w,h),1);
+return [Math.max(2,Math.round(w*scale/2)*2),Math.max(2,Math.round(h*scale/2)*2)];
+}
+window.exportVideo=async()=>{
 if(!video.src)return alert("Upload a video first.");
-video.currentTime=Math.max(0,Number(document.getElementById("trimStart").value)||0);
-video.playbackRate=Number(document.getElementById("videoSpeed").value);
-video.style.filter=document.getElementById("videoFilter").value;
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert("This browser does not support video export. Try updated Chrome or Edge.");
+if(recording)return;
+let start=Math.max(0,+$("trimStart").value||0),end=Math.min(video.duration,+$("trimEnd").value||video.duration);
+if(end<=start)return alert("End time must be greater than start time.");
+let [w,h]=getOutputSize(),c=document.createElement("canvas");c.width=w;c.height=h;let cx=c.getContext("2d",{willReadFrequently:true});
+let stream=c.captureStream(30),audioContext=null,mix=null,videoAudio=null,musicSource=null,musicGain=null,videoGain=null;
+try{
+audioContext=new AudioContext();mix=audioContext.createMediaStreamDestination();
+videoAudio=audioContext.createMediaElementSource(video);videoGain=audioContext.createGain();videoGain.gain.value=(+$("videoVolume").value)/100;videoAudio.connect(videoGain);videoGain.connect(mix);
+if(musicUrl){let music=$("musicPreview");music.pause();music.currentTime=0;musicSource=audioContext.createMediaElementSource(music);musicGain=audioContext.createGain();musicGain.gain.value=(+$("musicVolume").value)/100;musicSource.connect(musicGain);musicGain.connect(mix)}
+mix.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+}catch(err){console.warn("Audio mix unavailable",err)}
+let mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
+let rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){return alert("Cannot start recorder in this browser.")};
+let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+rec.onstop=()=>{recording=false;let blob=new Blob(chunks,{type:"video/webm"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sangram-edited-video.webm";a.click();$("videoStatus").textContent="Export complete. WebM file downloaded. Check audio in the exported file.";if(audioContext)audioContext.close().catch(()=>{})};
+recording=true;$("videoStatus").textContent="Exporting... Do not close this tab.";
+video.pause();video.currentTime=start;video.playbackRate=+$("videoSpeed").value;
+video.onseeked=async()=>{
+if(audioContext&&audioContext.state==="suspended")await audioContext.resume();
+rec.start();if(musicUrl){$("musicPreview").currentTime=0;$("musicPreview").play().catch(()=>{})}
 video.play().catch(()=>{});
-video.ontimeupdate=()=>{const end=Number(document.getElementById("trimEnd").value);if(end>0&&video.currentTime>=end)video.pause()};
+let duration=end-start,frame=()=>{
+if(rec.state!=="recording")return;
+let elapsed=video.currentTime-start,alpha=1;
+let fi=+$("fadeIn").value||0,fo=+$("fadeOut").value||0;
+if(fi>0&&elapsed<fi)alpha=Math.min(alpha,elapsed/fi);
+if(fo>0&&elapsed>duration-fo)alpha=Math.min(alpha,Math.max(0,(duration-elapsed)/fo));
+if($("transitionEffect").value==="flash"&&elapsed<.3)alpha=Math.max(alpha,1-elapsed/.3);
+cx.save();cx.globalAlpha=Math.max(0,Math.min(1,alpha));cx.fillStyle="#000";cx.fillRect(0,0,w,h);
+cx.filter=$("videoFilter").value;
+let vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;
+cx.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);cx.filter="none";
+if($("chromaEnable").value==="yes"){
+try{let frameData=cx.getImageData(0,0,w,h),d=frameData.data,threshold=+$("chromaStrength").value;
+for(let i=0;i<d.length;i+=4){let g=d[i+1],r=d[i],b=d[i+2];if(g>threshold&&g>r*1.25&&g>b*1.15)d[i+3]=0}
+cx.putImageData(frameData,0,0)}catch(e){}
+}
+let caption=$("videoCaption").value;
+if(caption){cx.font="bold "+$("captionSize").value+"px Arial";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle=$("captionColor").value;let y=$("captionPosition").value==="top"?h*.12:$("captionPosition").value==="center"?h*.5:h*.88;cx.shadowColor="#000";cx.shadowBlur=5;cx.fillText(caption,w/2,y,w*.9)}
+let sticker=$("videoSticker").value;if(sticker){cx.font="50px Arial";cx.textAlign="right";cx.fillText(sticker,w*.92,h*.15)}
+cx.restore();
+if(video.currentTime>=end||video.ended){video.pause();$("musicPreview").pause();if(rec.state==="recording")rec.stop();return}
+requestAnimationFrame(frame)
 };
-window.exportVideo=async function(){
-if(!video.src)return alert("Upload a video first.");
-if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder)return alert("Your browser does not support video export. Try updated Chrome or Edge.");
-const start=Math.max(0,Number(document.getElementById("trimStart").value)||0);
-const end=Math.min(video.duration,Number(document.getElementById("trimEnd").value)||video.duration);
-if(end<=start)return alert("Trim end must be greater than start.");
-const c=document.createElement("canvas");c.width=video.videoWidth||1280;c.height=video.videoHeight||720;
-const cx=c.getContext("2d");const stream=c.captureStream(30);
-let recorder;try{recorder=new MediaRecorder(stream,{mimeType:"video/webm"})}catch(e){recorder=new MediaRecorder(stream)}
-const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-recorder.onstop=()=>{
-const blob=new Blob(chunks,{type:"video/webm"});const url=URL.createObjectURL(blob);
-const a=document.createElement("a");a.href=url;a.download="sangram-edited-video.webm";a.click();
-document.getElementById("videoStatus").textContent="Export complete. Downloaded WebM video.";
+requestAnimationFrame(frame);
 };
-video.pause();video.currentTime=start;video.playbackRate=Number(document.getElementById("videoSpeed").value);
-video.onseeked=()=>{
-recorder.start();video.play().catch(()=>{});
-const draw=()=>{if(recorder.state!=="recording")return;
-cx.filter=document.getElementById("videoFilter").value;cx.drawImage(video,0,0,c.width,c.height);cx.filter="none";
-requestAnimationFrame(draw)};
-draw();
-const check=()=>{if(video.currentTime>=end||video.ended){video.pause();if(recorder.state==="recording")recorder.stop()}else if(recorder.state==="recording")requestAnimationFrame(check)};
-requestAnimationFrame(check);
-};
-document.getElementById("videoStatus").textContent="Exporting video. Please wait...";
 };
 
 /* ONLINE TOOLS */
-window.makeQR=function(){
-const text=document.getElementById("qrText").value.trim();if(!text)return alert("Enter text or URL.");
-const url="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(text);
-document.getElementById("qrResult").innerHTML="";
-const img=document.createElement("img");img.src=url;img.alt="QR Code";img.width=220;img.height=220;
-const link=document.createElement("a");link.href=url;link.download="sangram-qr.png";link.textContent="Open / Download QR";
-document.getElementById("qrResult").append(img,document.createElement("br"),link);
-};
-window.resizeImage=function(){
-const file=document.getElementById("resizeFile").files[0];if(!file)return alert("Select an image.");
-const img=new Image();img.onload=()=>{
-const w=Number(document.getElementById("resizeWidth").value),h=Number(document.getElementById("resizeHeight").value);
-if(w<1||h<1)return alert("Enter valid dimensions.");
-const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
-const a=document.createElement("a");a.download="resized-image.png";a.href=c.toDataURL("image/png");a.click();URL.revokeObjectURL(img.src);
-};img.src=URL.createObjectURL(file);
-};
-window.makeResume=function(){
-const name=document.getElementById("resumeName").value,phone=document.getElementById("resumePhone").value,email=document.getElementById("resumeEmail").value,skills=document.getElementById("resumeSkills").value,education=document.getElementById("resumeEducation").value;
-if(!name)return alert("Enter your name.");
-const w=window.open("","_blank");if(!w)return alert("Allow pop-ups to create resume.");
-w.document.write(`<html><head><title>Resume</title><style>body{font-family:Arial;padding:35px;color:#222}h1{color:#183d75}h2{border-bottom:1px solid #aaa;padding-bottom:5px}</style></head><body><h1>${escapeHTML(name)}</h1><p>${escapeHTML(phone)} | ${escapeHTML(email)}</p><h2>Education</h2><p>${escapeHTML(education).replace(/\n/g,"<br>")}</p><h2>Skills</h2><p>${escapeHTML(skills).replace(/\n/g,"<br>")}</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();
-};
-window.makeID=function(){
-const name=document.getElementById("idName").value,school=document.getElementById("idSchool").value,roll=document.getElementById("idRoll").value,cls=document.getElementById("idClass").value;
-if(!name)return alert("Enter student name.");
-document.getElementById("idResult").innerHTML=`<div style="margin-top:12px;padding:15px;background:white;color:#14213d;border-radius:10px;text-align:center"><h3>${escapeHTML(school||"Student ID Card")}</h3><hr><h2>${escapeHTML(name)}</h2><p>Roll No: ${escapeHTML(roll)}</p><p>Class: ${escapeHTML(cls)}</p><button onclick="window.print()">Print ID Card</button></div>`;
-};
-function escapeHTML(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.makeQR=()=>{let v=$("qrText").value.trim();if(!v)return alert("Enter text or URL.");let u="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);$("qrResult").innerHTML=`<img src="${u}" width="220" alt="QR Code"><br><a href="${u}" target="_blank">Open / Download QR</a>`};
+window.resizeImage=()=>{let f=$("resizeFile").files[0];if(!f)return alert("Choose image.");let im=new Image();im.onload=()=>{let c=document.createElement("canvas");c.width=+$("resizeWidth").value;c.height=+$("resizeHeight").value;c.getContext("2d").drawImage(im,0,0,c.width,c.height);let a=document.createElement("a");a.download="resized-image.png";a.href=c.toDataURL();a.click()};im.src=URL.createObjectURL(f)};
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.makeResume=()=>{let n=$("resumeName").value;if(!n)return alert("Enter name.");let w=window.open("","_blank");if(!w)return alert("Allow pop-ups.");w.document.write(`<html><head><title>Resume</title><style>body{font-family:Arial;padding:35px}h1{color:#183d75}h2{border-bottom:1px solid #aaa}</style></head><body><h1>${esc(n)}</h1><p>${esc($("resumePhone").value)} | ${esc($("resumeEmail").value)}</p><h2>Education</h2><p>${esc($("resumeEducation").value)}</p><h2>Skills</h2><p>${esc($("resumeSkills").value)}</p><script>onload=()=>print()<\/script></body></html>`);w.document.close()};
+window.makeID=()=>{let n=$("idName").value;if(!n)return alert("Enter student name.");$("idResult").innerHTML=`<div style="background:white;color:#17294c;padding:14px;margin-top:10px;text-align:center;border-radius:8px"><h3>${esc($("idSchool").value||"Student ID Card")}</h3><hr><h2>${esc(n)}</h2><p>Roll: ${esc($("idRoll").value)}</p><p>Class: ${esc($("idClass").value)}</p><button onclick="print()">Print Card</button></div>`};
 </script>
 </body>
 </html>
