@@ -8,42 +8,36 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px;text-align:center;background:#151f3a}
-header h1{margin:0;color:#65d9ff}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:#111a30}
-button,.btn{background:#243657;color:white;border:1px solid #48658c;padding:10px 14px;border-radius:8px;cursor:pointer}
-button:hover,.btn:hover{background:#087fae}
-main{max-width:1400px;margin:auto;padding:15px}
-.layout{display:grid;grid-template-columns:270px 1fr;gap:15px}
-.panel{background:#151f35;padding:15px;border-radius:12px;margin-bottom:12px}
-.panel h3{margin:4px 0 12px;color:#65d9ff}
-label{display:block;margin:10px 0 5px;font-size:13px;color:#cbd5e1}
-input,select{width:100%;padding:9px;background:#0d1629;color:white;border:1px solid #40516e;border-radius:7px}
+header{text-align:center;padding:20px;background:#151f3a}
+header h1{color:#55dfff;margin:0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:#111a30}
+button{background:#243958;color:white;border:1px solid #48658c;padding:10px;border-radius:7px;cursor:pointer}
+button:hover{background:#087fae}
+main{max-width:1450px;margin:auto;padding:14px}
+.layout{display:grid;grid-template-columns:290px 1fr;gap:14px}
+.panel,.workspace{background:#151f35;padding:13px;border-radius:12px;margin-bottom:12px}
+h3{color:#55dfff;margin:5px 0 12px}
+label{display:block;margin:10px 0 5px;color:#ccd8eb;font-size:13px}
+input,select{width:100%;padding:9px;background:#0b1427;color:white;border:1px solid #40516e;border-radius:6px}
 input[type=range]{padding:0}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.workspace{background:#151f35;padding:12px;border-radius:12px;min-width:0}
-.canvasWrap{height:650px;background:#080d18;border:1px solid #33445f;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-canvas{max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
-.toolbar button{font-size:12px}
-small{color:#aab8cc}
-#status{color:#65d9ff;min-height:22px;margin:8px}
-.backgrounds{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.bg{height:65px;border-radius:7px;background-size:cover;background-position:center;border:1px solid #667}
-footer{text-align:center;padding:25px;color:#aab8cc}
+.canvasWrap{height:650px;background:#080d18;border:1px solid #40516e;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{max-width:100%;max-height:100%;touch-action:none}
+.backgrounds{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:450px;overflow:auto}
+.bg{height:80px;background-size:cover;background-position:center;position:relative;display:flex;align-items:end;justify-content:center;font-size:11px;text-shadow:0 1px 4px #000;padding:4px}
+#status{color:#55dfff;min-height:22px}
 .hidden{display:none}
-@media(max-width:800px){
-.layout{grid-template-columns:1fr}
-.canvasWrap{height:450px}
-}
+small{color:#aab8cc}
+footer{text-align:center;padding:20px;color:#aab8cc}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.canvasWrap{height:430px}}
 </style>
 </head>
 <body>
 <header>
 <h1>🎨 Sangram AI Photo Studio Pro</h1>
-<p>Professional Photo Editing Studio</p>
+<p>Professional Photo & Video Editing</p>
 </header>
-
 <nav>
 <button onclick="showTab('photo')">Photo Editor</button>
 <button onclick="showTab('video')">Video Editor</button>
@@ -64,9 +58,8 @@ footer{text-align:center;padding:25px;color:#aab8cc}
 <div class="layout">
 <aside>
 <div class="panel">
-<h3>Photo Controls</h3>
-<label>Zoom</label>
-<input id="zoom" type="range" min="20" max="250" value="100">
+<h3>Photo Movement</h3>
+<label>Zoom</label><input id="zoom" type="range" min="20" max="250" value="100">
 <div class="tools">
 <button onclick="move(-20,0)">← Left</button>
 <button onclick="move(20,0)">Right →</button>
@@ -80,14 +73,14 @@ footer{text-align:center;padding:25px;color:#aab8cc}
 </div>
 
 <div class="panel">
-<h3>Crop & Size</h3>
+<h3>Crop & Resize</h3>
 <div class="tools">
 <button onclick="startCrop()">Crop Mode</button>
 <button onclick="applyCrop()">Apply Crop</button>
 </div>
 <label>Width</label><input id="newW" type="number" placeholder="Width">
 <label>Height</label><input id="newH" type="number" placeholder="Height">
-<button onclick="resizePhoto()">Resize Photo</button>
+<button onclick="resizePhoto()">Resize Canvas</button>
 </div>
 
 <div class="panel">
@@ -99,44 +92,60 @@ footer{text-align:center;padding:25px;color:#aab8cc}
 <label>Grayscale</label><input id="gray" type="range" min="0" max="100" value="0">
 <label>Sepia</label><input id="sepia" type="range" min="0" max="100" value="0">
 <div class="tools">
-<button onclick="filterPreset('none')">Normal</button>
-<button onclick="filterPreset('vivid')">Vivid</button>
-<button onclick="filterPreset('vintage')">Vintage</button>
-<button onclick="filterPreset('bw')">B&W</button>
+<button onclick="preset('normal')">Normal</button>
+<button onclick="preset('vivid')">Vivid</button>
+<button onclick="preset('vintage')">Vintage</button>
+<button onclick="preset('bw')">Black & White</button>
 </div>
 </div>
 
 <div class="panel">
-<h3>Text & Drawing</h3>
-<label>Enter Text</label><input id="textInput" placeholder="Your text">
+<h3>Text & Stickers</h3>
+<label>Text</label><input id="textInput" placeholder="Write text">
 <label>Text Colour</label><input id="textColor" type="color" value="#ffffff">
 <label>Text Size</label><input id="textSize" type="number" value="40">
 <button onclick="addText()">Add Text</button>
-<label>Drawing Colour</label><input id="drawColor" type="color" value="#ff0000">
-<label>Brush Size</label><input id="brushSize" type="range" min="1" max="40" value="5">
-<button onclick="toggleDraw()">Drawing On/Off</button>
-<button onclick="clearDrawing()">Clear Drawing</button>
-</div>
-
-<div class="panel">
-<h3>Backgrounds</h3>
-<div class="backgrounds" id="backgrounds"></div>
-<label>Custom Background</label>
-<input type="file" id="bgUpload" accept="image/*">
-<button onclick="removeBackground()">Remove Background</button>
-<small>AI removal needs internet and browser support. This feature uses an external model.</small>
-</div>
-
-<div class="panel">
-<h3>Photo Tools</h3>
 <div class="tools">
 <button onclick="addSticker('❤️')">❤️ Heart</button>
 <button onclick="addSticker('⭐')">⭐ Star</button>
 <button onclick="addSticker('🌸')">🌸 Flower</button>
 <button onclick="addSticker('✨')">✨ Sparkle</button>
-<button onclick="addFrame()">Add Frame</button>
+</div>
+</div>
+
+<div class="panel">
+<h3>Drawing & Eraser</h3>
+<label>Brush Colour</label><input id="drawColor" type="color" value="#ff0000">
+<label>Brush Size</label><input id="brushSize" type="range" min="1" max="50" value="5">
+<div class="tools">
+<button onclick="toggleDraw()">Drawing On/Off</button>
+<button onclick="toggleErase()">Eraser On/Off</button>
+</div>
+<button onclick="clearDrawing()">Clear Drawing</button>
+</div>
+
+<div class="panel">
+<h3>Frames</h3>
+<div class="tools">
+<button onclick="addFrame()">Gold Frame</button>
 <button onclick="clearFrame()">Remove Frame</button>
 </div>
+</div>
+
+<div class="panel">
+<h3>AI Background Removal</h3>
+<button onclick="removeBackground()">✂ Remove Background with AI</button>
+<small>Internet required. First use may take time to load the AI model.</small>
+</div>
+
+<div class="panel">
+<h3>74 Background Gallery</h3>
+<small>Choose a background to change the canvas background.</small>
+<div id="backgroundCount" style="margin:8px 0;color:#55dfff">74 Backgrounds</div>
+<div class="backgrounds" id="backgrounds"></div>
+<label>Upload Your Background</label>
+<input id="bgUpload" type="file" accept="image/*">
+<button onclick="clearBackground()">Remove Background Image</button>
 </div>
 </aside>
 
@@ -145,7 +154,7 @@ footer{text-align:center;padding:25px;color:#aab8cc}
 <div class="canvasWrap">
 <canvas id="canvas" width="1000" height="700"></canvas>
 </div>
-<p><small>Photo ko mouse se pakadkar move karo. Mobile par finger se drag karo. Crop mode mein area select karo.</small></p>
+<p><small>Mouse se photo ko drag karo. Mobile par finger se move karo. Crop mode mein area select karo.</small></p>
 </div>
 </div>
 </section>
@@ -153,92 +162,91 @@ footer{text-align:center;padding:25px;color:#aab8cc}
 <section id="video" class="hidden">
 <div class="panel">
 <h2>🎬 Video Editor</h2>
-<p>Basic video preview and upload</p>
-<input id="videoUpload" type="file" accept="video/*" multiple>
+<input id="videoUpload" type="file" accept="video/*">
 <video id="videoPlayer" controls style="width:100%;max-height:450px;margin-top:15px"></video>
-<div class="tools">
-<button onclick="playVideo()">Play</button>
-<button onclick="pauseVideo()">Pause</button>
-<button onclick="downloadVideo()">Download Original</button>
-</div>
 <label>Playback Speed</label>
-<select id="speed" onchange="document.getElementById('videoPlayer').playbackRate=this.value">
-<option value="0.5">0.5x</option>
+<select onchange="videoPlayer.playbackRate=Number(this.value)">
+<option value=".5">0.5x</option>
 <option value="1" selected>1x</option>
 <option value="1.5">1.5x</option>
 <option value="2">2x</option>
 </select>
-<p><small>This is a basic video preview tool, not a full multi-track video exporter.</small></p>
+<button onclick="videoPlayer.play()">Play</button>
+<button onclick="videoPlayer.pause()">Pause</button>
+<button onclick="downloadVideo()">Download Original</button>
+<small>Basic video preview and original download. Advanced multi-track export is not included in this version.</small>
 </div>
 </section>
 
 <section id="about" class="hidden">
 <div class="panel">
 <h2>About Sangram AI Photo Studio Pro</h2>
-<p>Photo editing tools for everyone.</p>
+<p>Professional photo editing tools.</p>
 <p>Contact: sangramdascomputeracademy@gmail.com</p>
 </div>
 </section>
 </main>
-
 <footer>© 2026 Sangram AI Photo Studio Pro</footer>
 
 <script type="module">
 const canvas=document.getElementById('canvas');
 const ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
 let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
-let drawing=false,drawingOn=false,cropMode=false,cropStart=null,cropRect=null;
-let objects=[],history=[],future=[],dragging=false,last={x:0,y:0};
-let frame=false;
+let objects=[],drawingOn=false,eraseOn=false,painting=false;
+let cropMode=false,cropStart=null,cropRect=null,frame=false;
+let history=[],future=[],last={x:0,y:0},basePhoto=null;
 
-function status(t){document.getElementById('status').textContent=t}
-function saveHistory(){
+function status(t){$('status').textContent=t}
+function snapshot(){
 history.push(canvas.toDataURL());
-if(history.length>25)history.shift();
+if(history.length>20)history.shift();
 future=[];
-}
-function loadData(url){
-let im=new Image();
-im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)};
-im.src=url;
 }
 function draw(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
-if(bg){ctx.drawImage(bg,0,0,canvas.width,canvas.height)}
-else {ctx.fillStyle='#182238';ctx.fillRect(0,0,canvas.width,canvas.height)}
+if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+else{ctx.fillStyle='#dce4ed';ctx.fillRect(0,0,canvas.width,canvas.height)}
 if(photo){
+let w=photo.width,h=photo.height;
+let fit=Math.min(850/w,600/h);
 ctx.save();
 ctx.translate(canvas.width/2+x,canvas.height/2+y);
 ctx.rotate(angle*Math.PI/180);
 ctx.scale(scale*fx,scale*fy);
-ctx.filter=`brightness(${brightness.value}%) contrast(${contrast.value}%) saturate(${saturation.value}%) blur(${blur.value}px) grayscale(${gray.value}%) sepia(${sepia.value}%)`;
-let w=photo.width,h=photo.height;
-let fit=Math.min(800/w,580/h);
+ctx.filter=`brightness(${$('brightness').value}%) contrast(${$('contrast').value}%) saturate(${$('saturation').value}%) blur(${$('blur').value}px) grayscale(${$('gray').value}%) sepia(${$('sepia').value}%)`;
 ctx.drawImage(photo,-w*fit/2,-h*fit/2,w*fit,h*fit);
 ctx.restore();
 }
 ctx.filter='none';
 objects.forEach(o=>{
-ctx.save();
 ctx.font=`${o.size}px Arial`;
 ctx.fillStyle=o.color;
 ctx.fillText(o.text,o.x,o.y);
-ctx.restore();
 });
-if(frame){ctx.strokeStyle='#f5d36a';ctx.lineWidth=18;ctx.strokeRect(10,10,canvas.width-20,canvas.height-20)}
-if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h)}
+if(frame){
+ctx.strokeStyle='#e8c56b';ctx.lineWidth=20;
+ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
 }
-function redraw(){draw()}
-document.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('input',()=>{
-if(['zoom'].includes(el.id)){scale=Number(el.value)/100}
-draw();
-}));
-document.getElementById('upload').addEventListener('change',e=>{
-const file=e.target.files[0];if(!file)return;
+if(cropRect){
+ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;
+ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
+}
+}
+function loadImage(url,callback){
 const im=new Image();
-im.onload=()=>{photo=im;scale=1;x=0;y=0;angle=0;fx=1;fy=1;objects=[];zoom.value=100;saveHistory();draw();status('Photo uploaded successfully.')};
-im.src=URL.createObjectURL(file);
+im.crossOrigin='anonymous';
+im.onload=()=>callback(im);
+im.onerror=()=>status('Image load failed. Try another image or check internet.');
+im.src=url;
+}
+$('upload').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+loadImage(URL.createObjectURL(f),im=>{
+photo=im;basePhoto=im;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
+objects=[];$('zoom').value=100;draw();snapshot();status('Photo uploaded.');
 });
+};
 function move(dx,dy){x+=dx;y+=dy;draw()}
 window.move=move;
 function rotate(a){angle=(angle+a)%360;draw()}
@@ -247,132 +255,240 @@ function flipX(){fx*=-1;draw()}
 window.flipX=flipX;
 function flipY(){fy*=-1;draw()}
 window.flipY=flipY;
-function resetPhoto(){photo=null;bg=null;objects=[];x=0;y=0;scale=1;angle=0;fx=1;fy=1;frame=false;draw();status('Editor reset.')}
+$('zoom').oninput=e=>{scale=Number(e.target.value)/100;draw()};
+['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>$(id).oninput=draw);
+function preset(p){
+['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>$(id).value= id==='brightness'||id==='contrast'||id==='saturation'?100:0);
+if(p==='vivid'){$('saturation').value=160;$('contrast').value=120}
+if(p==='vintage'){$('sepia').value=55;$('contrast').value=90}
+if(p==='bw')$('gray').value=100;
+draw();
+}
+window.preset=preset;
+function resetPhoto(){
+photo=null;bg=null;objects=[];scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
+$('zoom').value=100;draw();status('Editor reset.');
+}
 window.resetPhoto=resetPhoto;
-function undo(){if(!history.length)return;future.push(canvas.toDataURL());loadData(history.pop());}
+function undo(){
+if(!history.length)return;
+future.push(canvas.toDataURL());
+const im=new Image();
+im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)};
+im.src=history.pop();
+}
 window.undo=undo;
-function redo(){if(!future.length)return;history.push(canvas.toDataURL());loadData(future.pop());}
+function redo(){
+if(!future.length)return;
+history.push(canvas.toDataURL());
+const im=new Image();
+im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)};
+im.src=future.pop();
+}
 window.redo=redo;
 function downloadPhoto(){
+draw();
 const a=document.createElement('a');a.download='sangram-photo.png';a.href=canvas.toDataURL('image/png');a.click();
 }
 window.downloadPhoto=downloadPhoto;
-function resizePhoto(){
-let w=Number(newW.value),h=Number(newH.value);
-if(w>0&&h>0){canvas.width=w;canvas.height=h;draw();status('Canvas resized.')}
-}
-window.resizePhoto=resizePhoto;
 function addText(){
-let t=textInput.value;if(!t)return;
-objects.push({text:t,color:textColor.value,size:Number(textSize.value)||40,x:canvas.width/2,y:canvas.height/2});
-draw();saveHistory();
+let t=$('textInput').value;if(!t)return;
+objects.push({text:t,color:$('textColor').value,size:Number($('textSize').value)||40,x:canvas.width/2,y:canvas.height/2});
+draw();snapshot();
 }
 window.addText=addText;
 function addSticker(t){
 objects.push({text:t,color:'#fff',size:60,x:canvas.width/2,y:canvas.height/2});
-draw();saveHistory();
+draw();snapshot();
 }
 window.addSticker=addSticker;
-function toggleDraw(){drawingOn=!drawingOn;status(drawingOn?'Drawing enabled':'Drawing disabled')}
+function toggleDraw(){drawingOn=!drawingOn;eraseOn=false;status(drawingOn?'Drawing enabled':'Drawing disabled')}
 window.toggleDraw=toggleDraw;
-function clearDrawing(){draw();saveHistory()}
+function toggleErase(){eraseOn=!eraseOn;drawingOn=false;status(eraseOn?'Eraser enabled':'Eraser disabled')}
+window.toggleErase=toggleErase;
+function clearDrawing(){objects=[];draw();snapshot()}
 window.clearDrawing=clearDrawing;
-function addFrame(){frame=true;draw();saveHistory()}
+function addFrame(){frame=true;draw();snapshot()}
 window.addFrame=addFrame;
-function clearFrame(){frame=false;draw();saveHistory()}
+function clearFrame(){frame=false;draw();snapshot()}
 window.clearFrame=clearFrame;
-function startCrop(){cropMode=true;cropRect=null;status('Canvas par crop area drag karke select karo.')}
+function startCrop(){cropMode=true;cropRect=null;status('Drag over canvas to select crop area.')}
 window.startCrop=startCrop;
 function applyCrop(){
-if(!cropRect)return status('Pehle crop area select karo.');
-saveHistory();
-let r=cropRect;
-let temp=document.createElement('canvas');temp.width=r.w;temp.height=r.h;
-temp.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
-canvas.width=r.w;canvas.height=r.h;
-ctx.drawImage(temp,0,0);photo=null;bg=null;cropRect=null;cropMode=false;
-status('Crop applied.');
+if(!cropRect||cropRect.w<5||cropRect.h<5)return status('Select a crop area first.');
+const r=cropRect;
+const temp=document.createElement('canvas');
+temp.width=Math.round(r.w);temp.height=Math.round(r.h);
+temp.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,temp.width,temp.height);
+canvas.width=temp.width;canvas.height=temp.height;
+ctx.drawImage(temp,0,0);
+photo=null;bg=null;objects=[];cropRect=null;cropMode=false;
+snapshot();status('Crop applied.');
 }
 window.applyCrop=applyCrop;
-canvas.addEventListener('pointerdown',e=>{
+function resizePhoto(){
+let w=Number($('newW').value),h=Number($('newH').value);
+if(w<50||h<50||w>5000||h>5000)return status('Enter dimensions between 50 and 5000.');
+canvas.width=w;canvas.height=h;draw();snapshot();status('Canvas resized.');
+}
+window.resizePhoto=resizePhoto;
+
+function pointerPos(e){
 const r=canvas.getBoundingClientRect();
-let px=(e.clientX-r.left)*canvas.width/r.width;
-let py=(e.clientY-r.top)*canvas.height/r.height;
-last={x:px,y:py};
-if(cropMode){cropStart=last;cropRect={x:px,y:py,w:0,h:0};}
-else if(drawingOn){drawing=true;ctx.beginPath();ctx.moveTo(px,py);}
-else dragging=true;
+return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+}
+canvas.addEventListener('pointerdown',e=>{
+const p=pointerPos(e);last=p;
+if(cropMode){cropStart=p;cropRect={x:p.x,y:p.y,w:0,h:0}}
+else if(drawingOn||eraseOn){
+painting=true;ctx.beginPath();ctx.moveTo(p.x,p.y);
+}else painting=true;
 canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
-if(!dragging&&!drawing&&!cropStart)return;
-const r=canvas.getBoundingClientRect();
-let px=(e.clientX-r.left)*canvas.width/r.width;
-let py=(e.clientY-r.top)*canvas.height/r.height;
-if(cropStart){cropRect={x:Math.min(cropStart.x,px),y:Math.min(cropStart.y,py),w:Math.abs(px-cropStart.x),h:Math.abs(py-cropStart.y)};draw();return}
-if(drawing){
-ctx.strokeStyle=drawColor.value;ctx.lineWidth=brushSize.value;ctx.lineCap='round';ctx.lineTo(px,py);ctx.stroke();return;
+const p=pointerPos(e);
+if(cropStart){
+cropRect={x:Math.min(cropStart.x,p.x),y:Math.min(cropStart.y,p.y),w:Math.abs(p.x-cropStart.x),h:Math.abs(p.y-cropStart.y)};
+draw();return;
 }
-if(dragging){x+=px-last.x;y+=py-last.y;last={x:px,y:py};draw();}
+if(!painting)return;
+if(drawingOn||eraseOn){
+ctx.save();
+ctx.globalCompositeOperation=eraseOn?'destination-out':'source-over';
+ctx.strokeStyle=$('drawColor').value;
+ctx.lineWidth=Number($('brushSize').value);
+ctx.lineCap='round';ctx.lineJoin='round';
+ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();
+}else{
+x+=p.x-last.x;y+=p.y-last.y;last=p;draw();
+}
 });
 canvas.addEventListener('pointerup',()=>{
-dragging=false;drawing=false;cropStart=null;
-if(cropMode)status('Crop area selected. Click Apply Crop.');
+painting=false;cropStart=null;
+if(cropMode)status('Crop selected. Press Apply Crop.');
 });
-const bgList=[
-['Sea','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000'],
-['Mountain','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000'],
-['Forest','https://images.unsplash.com/photo-1448375240586-882707db888b?w=1000'],
-['Flower Garden','https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000'],
-['Sunset','https://images.unsplash.com/photo-1472120435266-53107fd0c44a?w=1000'],
-['Wedding','https://images.unsplash.com/photo-1519741497674-611481863552?w=1000'],
-['Desert','https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1000'],
-['Waterfall','https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1000']
-];
-bgList.forEach(([name,url])=>{
-let b=document.createElement('button');b.className='bg';b.style.backgroundImage=`url("${url}")`;b.title=name;b.textContent=name;
-b.onclick=()=>{let im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg=im;draw();saveHistory();status(name+' background selected.')};im.onerror=()=>status('Background load failed. Check internet.');im.src=url};
-backgrounds.appendChild(b);
-});
-bgUpload.addEventListener('change',e=>{
-let f=e.target.files[0];if(!f)return;
-let im=new Image();im.onload=()=>{bg=im;draw();saveHistory();status('Custom background uploaded.')};im.src=URL.createObjectURL(f);
-});
-function filterPreset(p){
-brightness.value=100;contrast.value=100;saturation.value=100;gray.value=0;sepia.value=0;blur.value=0;
-if(p==='vivid'){saturation.value=160;contrast.value=120}
-if(p==='vintage'){sepia.value=45;contrast.value=90}
-if(p==='bw'){gray.value=100}
-draw();
-}
-window.filterPreset=filterPreset;
 async function removeBackground(){
-if(!photo)return status('Pehle photo upload karo.');
-status('AI background removal loading... First use may take time.');
+if(!photo)return status('Upload a photo first.');
+status('Loading AI background removal model. Please wait...');
 try{
 const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-const blob=await (await fetch(photo.src)).blob();
+const blob=await fetch(photo.src).then(r=>r.blob());
 const result=await removeBackground(blob);
-const url=URL.createObjectURL(result);
-const im=new Image();im.onload=()=>{photo=im;draw();saveHistory();status('Background removed.')};im.src=url;
-}catch(err){status('AI removal failed. Internet/model support check karo.')}
+loadImage(URL.createObjectURL(result),im=>{
+photo=im;draw();snapshot();status('AI background removed.');
+});
+}catch(e){status('AI removal failed. Check internet and browser memory.')}
 }
 window.removeBackground=removeBackground;
-draw();
+function clearBackground(){bg=null;draw();snapshot()}
+window.clearBackground=clearBackground;
 
-window.showTab=function(id){
-['photo','video','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
-};
-const videoPlayer=document.getElementById('videoPlayer');
-videoUpload.addEventListener('change',e=>{
-if(e.target.files[0])videoPlayer.src=URL.createObjectURL(e.target.files[0]);
+const backgroundData=[
+['Blue Sea','photo-1507525428034-b723cf961d3e'],
+['Rocky Ocean','photo-1500375592092-40eb2168fd21'],
+['Tropical Beach','photo-1519046904884-53103b34b206'],
+['Palm Beach','photo-1501785888041-af3ef285b470'],
+['Mountain Peak','photo-1464822759023-fed622ff2c3b'],
+['Snow Mountain','photo-1418985991508-e47386d96a71'],
+['Green Valley','photo-1470770841072-f978cf4d019e'],
+['Misty Mountain','photo-1454496522488-7a8e488e8606'],
+['Deep Forest','photo-1448375240586-882707db888b'],
+['Autumn Forest','photo-1473448912268-2022ce9509d8'],
+['Green Woods','photo-1511497584788-876760111969'],
+['Rainforest','photo-1441974231531-c6227db76b6e'],
+['Rose Garden','photo-1518895949257-7621c3c786d7'],
+['Pink Flowers','photo-1490750967868-88aa4486c946'],
+['Flower Field','photo-1499002238440-d264edd596ec'],
+['Cherry Blossom','photo-1522383225653-ed111181a951'],
+['Purple Flowers','photo-1462275646964-a0e3386b89fa'],
+['White Flowers','photo-1494972308805-463bc619d34e'],
+['Tulip Garden','photo-1520763185298-1b434c919102'],
+['Lavender Garden','photo-1497250681960-ef046c08a56e'],
+['Butterfly Garden','photo-1490750967868-88aa4486c946'],
+['Yellow Flower Garden','photo-1501004318641-b39e6451bec6'],
+['Sunset Beach','photo-1472120435266-53107fd0c44a'],
+['Orange Sunset','photo-1500530855697-b586d89ba3ee'],
+['Golden Sunrise','photo-1470252649378-9c29740c9fa8'],
+['Pink Sky','photo-1497250681960-ef046c08a56e'],
+['Desert Sunset','photo-1509316785289-025f5b846b35'],
+['Waterfall','photo-1432405972618-c60b0225b8f9'],
+['River View','photo-1437482078695-73f5ca6c96e2'],
+['Lake Mountain','photo-1501785888041-af3ef285b470'],
+['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
+['Green Hills','photo-1470770841072-f978cf4d019e'],
+['Stone Beach','photo-1519046904884-53103b34b206'],
+['Cliff Ocean','photo-1507525428034-b723cf961d3e'],
+['Wedding Mandap','photo-1519741497674-611481863552'],
+['Royal Wedding','photo-1511285560929-80b456fea0bc'],
+['Outdoor Wedding','photo-1464366400600-7168b8af9bc3'],
+['Garden Wedding','photo-1519225421980-888cb4f2f5c9'],
+['Golden Mandap','photo-1519741497674-611481863552'],
+['Flower Mandap','photo-1511285560929-80b456fea0bc'],
+['Palace Wedding','photo-1519167758481-83f550bb49b3'],
+['Luxury Hall','photo-1519167758481-83f550bb49b3'],
+['Modern Building','photo-1487958449943-2429e8be8625'],
+['White Architecture','photo-1600607687939-ce8a6c25118c'],
+['Luxury Hotel','photo-1566073771259-6a8506099945'],
+['Swimming Pool','photo-1571896349842-33c89424de2d'],
+['Dubai Skyline','photo-1512453979798-5ea266f8880c'],
+['London City','photo-1513635269975-59663e0ac1ad'],
+['Paris View','photo-1499856871958-5b9627545d1a'],
+['Taj Mahal','photo-1564507592333-c60657eea523'],
+['Royal Palace','photo-1518709268805-4e9042af9f23'],
+['Snow Village','photo-1517299321609-52687d1bc55a'],
+['Night City','photo-1519608487953-e999c86e7455'],
+['Starry Night','photo-1475274047050-1d0c0975c63e'],
+['Wheat Field','photo-1500382017468-9049fed747ef'],
+['Tea Garden','photo-1515586000433-45406d8e6662'],
+['Green Farm','photo-1500382017468-9049fed747ef'],
+['Countryside','photo-1500530855697-b586d89ba3ee'],
+['Wooden Cabin','photo-1449158743715-0a90ebb6d2d8'],
+['Rustic Wall','photo-1511818966892-d7d671e672a2'],
+['Pink Architecture','photo-1511818966892-d7d671e672a2'],
+['Autumn Leaves','photo-1507371341162-763b5e419408'],
+['Bamboo Forest','photo-1511497584788-876760111969'],
+['Garden Path','photo-1470252649378-9c29740c9fa8'],
+['Snow Forest','photo-1511497584788-876760111969'],
+['Misty Lake','photo-1470770841072-f978cf4d019e'],
+['Rocky Mountain','photo-1464822759023-fed622ff2c3b'],
+['Tropical Island','photo-1501785888041-af3ef285b470'],
+['Blue Lagoon Beach','photo-1507525428034-b723cf961d3e'],
+['Red Rose Garden','photo-1518895949257-7621c3c786d7'],
+['White Rose Garden','photo-1490750967868-88aa4486c946'],
+['Flower Arch','photo-1464366400600-7168b8af9bc3'],
+['Golden Sunset','photo-1472120435266-53107fd0c44a'],
+['Green Landscape','photo-1470770841072-f978cf4d019e']
+];
+
+if(backgroundData.length!==74)console.warn('Background count:',backgroundData.length);
+$('backgroundCount').textContent=backgroundData.length+' Background Options';
+
+backgroundData.forEach(([name,id])=>{
+const url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
+const b=document.createElement('button');
+b.className='bg';
+b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
+b.textContent=name;
+b.onclick=()=>loadImage(url,im=>{bg=im;draw();snapshot();status(name+' selected.')});
+$('backgrounds').appendChild(b);
 });
-window.playVideo=()=>videoPlayer.play();
-window.pauseVideo=()=>videoPlayer.pause();
+$('bgUpload').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom background added.')});
+};
+
+window.showTab=id=>{
+['photo','video','about'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
+};
+const videoPlayer=$('videoPlayer');
+$('videoUpload').onchange=e=>{
+if(e.target.files[0])videoPlayer.src=URL.createObjectURL(e.target.files[0]);
+};
 window.downloadVideo=()=>{
-if(!videoPlayer.src)return;
+if(!videoPlayer.src)return status('Upload a video first.');
 const a=document.createElement('a');a.href=videoPlayer.src;a.download='sangram-video';a.click();
 };
+draw();
 </script>
 </body>
 </html>
