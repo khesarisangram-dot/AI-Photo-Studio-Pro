@@ -74,7 +74,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 
 <main>
 
-<!-- PHOTO STUDIO -->
 <div id="photoPage">
 <section>
 <h2>📸 AI Photo Studio</h2>
@@ -93,13 +92,11 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <button class="tab" onclick="photoTab('crop',this)">Crop</button>
 <button class="tab" onclick="photoTab('adjust',this)">Adjustments</button>
 </div>
-
 <div class="editor">
 <div>
 <div class="stage"><canvas id="photoCanvas" width="900" height="650"></canvas></div>
 <p id="photoStatus" class="small">Upload a photo to start.</p>
 </div>
-
 <div class="controls">
 <div class="controlbox" id="editTools">
 <h3>Photo Controls</h3>
@@ -121,7 +118,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <button class="secondary" onclick="redoPhoto()">Redo</button>
 </div>
 </div>
-
 <div class="controlbox hidden" id="brushTools">
 <h3>Brush Tools</h3>
 <button style="width:100%" onclick="setBrush('erase')">Eraser Brush</button>
@@ -129,7 +125,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <label>Brush Size</label><input type="range" id="brushSize" min="5" max="150" value="35">
 <p class="small">Restore brush original uploaded image se pixels restore karta hai.</p>
 </div>
-
 <div class="controlbox hidden" id="cropTools">
 <h3>Crop Photo</h3>
 <label>Left (X)</label><input type="number" id="cropX" value="0">
@@ -138,7 +133,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <label>Height</label><input type="number" id="cropH" value="600">
 <button onclick="cropPhoto()" style="width:100%">Apply Crop</button>
 </div>
-
 <div class="controlbox hidden" id="adjustTools">
 <h3>Adjustments</h3>
 <label>Brightness</label><input type="range" id="brightness" min="30" max="180" value="100">
@@ -149,16 +143,13 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </div>
 </div>
 </section>
-
 <section><h2>🌄 Apply Photo Background</h2><div class="grid" id="backgroundGrid"></div></section>
 </div>
 
-<!-- VIDEO EDITOR -->
 <div id="videoPage" class="hidden">
 <section>
 <h2>🎬 Sangram Video Editor Pro</h2>
 <p class="small">Multiple clips • Timeline • Split • Trim • Reorder • Music • Text • Export</p>
-
 <div class="toolcard">
 <h3>📁 Import Media</h3>
 <label>Multiple videos select karo</label>
@@ -167,7 +158,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <input type="file" id="musicUpload" accept="audio/*">
 <p class="small">Videos add karne ke baad timeline mein unhe drag karke order badal sakte ho.</p>
 </div>
-
 <div class="editor" style="margin-top:14px">
 <div>
 <div class="preview-wrap">
@@ -182,7 +172,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </div>
 <p id="videoStatus" class="small">Videos upload karke editing shuru karo.</p>
 </div>
-
 <div class="controlbox">
 <h3>✂️ Selected Clip</h3>
 <p id="selectedClipName" class="small">No clip selected</p>
@@ -235,72 +224,53 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <option value="saturate(2)">Color Boost</option>
 <option value="blur(2px)">Blur</option>
 </select>
-<label>Fade In (seconds)</label>
-<input id="fadeIn" type="number" min="0" value="0" step="0.5">
-<label>Fade Out (seconds)</label>
-<input id="fadeOut" type="number" min="0" value="0" step="0.5">
+<label>Fade In (seconds)</label><input id="fadeIn" type="number" min="0" value="0" step="0.5">
+<label>Fade Out (seconds)</label><input id="fadeOut" type="number" min="0" value="0" step="0.5">
 </div>
-
 <div class="toolcard">
 <h3>🎵 Music & Voice</h3>
-<label>Music Volume</label>
-<input id="musicVolume" type="range" min="0" max="100" value="50">
-<label>Video Volume</label>
-<input id="videoVolume" type="range" min="0" max="100" value="100">
+<label>Music Volume</label><input id="musicVolume" type="range" min="0" max="100" value="50">
+<label>Video Volume</label><input id="videoVolume" type="range" min="0" max="100" value="100">
 <audio id="musicPreview" controls style="width:100%;margin-top:8px"></audio>
 <div class="row">
 <button class="secondary" onclick="playMusic()">Play Music</button>
 <button class="secondary" onclick="pauseMusic()">Pause Music</button>
 </div>
 </div>
-
 <div class="toolcard">
 <h3>🔤 Text & Subtitles</h3>
-<label>Caption</label>
-<input id="videoCaption" placeholder="Write your video text">
-<label>Text Color</label>
-<input id="captionColor" type="color" value="#ffffff">
-<label>Text Size</label>
-<input id="captionSize" type="range" min="16" max="60" value="30">
+<label>Caption</label><input id="videoCaption" placeholder="Write your video text">
+<label>Text Color</label><input id="captionColor" type="color" value="#ffffff">
+<label>Text Size</label><input id="captionSize" type="range" min="16" max="60" value="30">
 <label>Position</label>
 <select id="captionPosition">
-<option value="bottom">Bottom</option>
-<option value="center">Center</option>
-<option value="top">Top</option>
+<option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option>
 </select>
 <button onclick="updateCaption()">Preview Text</button>
 </div>
-
 <div class="toolcard">
 <h3>😀 Stickers</h3>
 <select id="videoSticker">
 <option value="">No Sticker</option>
-<option>❤️</option><option>⭐</option><option>🔥</option>
-<option>🌸</option><option>🎉</option><option>💍</option>
-<option>✨</option><option>🦋</option>
+<option>❤️</option><option>⭐</option><option>🔥</option><option>🌸</option>
+<option>🎉</option><option>💍</option><option>✨</option><option>🦋</option>
 </select>
 <button onclick="updateSticker()">Add Sticker</button>
 </div>
-
 <div class="toolcard">
 <h3>📱 Video Format</h3>
 <label>Aspect Ratio</label>
 <select id="aspectRatio">
-<option value="original">Original</option>
-<option value="16:9">YouTube 16:9</option>
-<option value="9:16">Reels / Shorts 9:16</option>
-<option value="1:1">Square 1:1</option>
+<option value="original">Original</option><option value="16:9">YouTube 16:9</option>
+<option value="9:16">Reels / Shorts 9:16</option><option value="1:1">Square 1:1</option>
 <option value="4:5">Portrait 4:5</option>
 </select>
 <label>Export Resolution</label>
 <select id="exportResolution">
-<option value="480">480p</option>
-<option value="720" selected>720p HD</option>
-<option value="1080">1080p Full HD</option>
+<option value="480">480p</option><option value="720" selected>720p HD</option><option value="1080">1080p Full HD</option>
 </select>
 </div>
 </div>
-
 <div class="row" style="margin-top:14px">
 <button onclick="exportVideo()">⬇ Export / Merge Video</button>
 </div>
@@ -308,12 +278,10 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </section>
 </div>
 
-<!-- BACKGROUND GALLERY -->
 <div id="backgroundsPage" class="hidden">
 <section><h2>🌄 Background Gallery</h2><div class="grid" id="backgroundGrid2"></div></section>
 </div>
 
-<!-- ONLINE TOOLS -->
 <div id="toolsPage" class="hidden">
 <section><h2>🧰 Free Online Tools</h2><div class="grid">
 <div class="toolcard"><h3>QR Code Maker</h3><input id="qrText" placeholder="Text or website URL"><button onclick="makeQR()">Create QR</button><div id="qrResult"></div></div>
@@ -324,7 +292,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </div></section>
 </div>
 
-<!-- ODISHA LINKS -->
 <div id="odishaPage" class="hidden">
 <section>
 <h2>🏛️ Odisha Government Portals</h2>
@@ -344,7 +311,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </section>
 </div>
 
-<!-- LEARNING -->
 <div id="articlesPage" class="hidden">
 <section><h2>📚 Learning & Articles</h2><div class="grid">
 <div class="toolcard"><h3>Photo Background Editing</h3><p>Photo upload karein, AI remove background try karein aur background select karein.</p></div>
@@ -354,7 +320,6 @@ footer{text-align:center;color:var(--muted);padding:25px}
 </div></section>
 </div>
 
-<!-- ABOUT -->
 <div id="aboutPage" class="hidden">
 <section>
 <h2>About Sangram AI Photo Studio Pro</h2>
@@ -369,37 +334,33 @@ footer{text-align:center;color:var(--muted);padding:25px}
 <p>Use the tools responsibly. You must have permission to edit or use uploaded media.</p>
 </section>
 </div>
-
 </main>
+
 <footer>© 2026 Sangram AI Photo Studio Pro • Contact: sangramdascomputeracademy@gmail.com</footer>
 
 <script type="module">
 import {removeBackground as aiRemoveBackground} from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
-
 const $=id=>document.getElementById(id);
 
 window.showPage=name=>{
-  ["photo","video","backgrounds","tools","odisha","articles","about"]
-  .forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
+["photo","video","backgrounds","tools","odisha","articles","about"].forEach(p=>$(p+"Page").classList.toggle("hidden",p!==name));
 };
 
-const canvas=$("photoCanvas");
-const ctx=canvas.getContext("2d");
-let originalImage=null;
-let originalCanvas=null;
+const canvas=$("photoCanvas"),ctx=canvas.getContext("2d");
+let originalImage=null,originalCanvas=null;
 let subjectCanvas=document.createElement("canvas");
 let subjectCtx=subjectCanvas.getContext("2d");
-let bgImage=null;
-let subjectX=0,subjectY=0;
+let bgImage=null,subjectX=0,subjectY=0;
 let brushMode="erase",drawing=false,dragging=false,lastX=0,lastY=0;
 let history=[],historyIndex=-1,adjustFilter="none";
 
 window.photoTab=(tab,b)=>{
-  ["edit","brush","crop","adjust"].forEach(t=>$(t+"Tools").classList.toggle("hidden",t!==tab));
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
+["edit","brush","crop","adjust"].forEach(t=>$(t+"Tools").classList.toggle("hidden",t!==tab));
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
 };
 
+/* 44 PHOTO BACKGROUNDS */
 const backgrounds=[
 ["Ocean Rock & Coconut Tree","https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1000"],
 ["Misty Mountain","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000"],
@@ -414,828 +375,550 @@ const backgrounds=[
 ["Royal Red Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
 ["Flower Decoration Mandap","https://images.unsplash.com/photo-1519225421980-888cb4f2f5c9?w=1000"],
 ["Golden Royal Mandap","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000"],
-["Outdoor Garden Wedding Mandap","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"]
+["Outdoor Garden Wedding Mandap","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1000"],
+["Waterfall","https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1000"],
+["Snowfall Mountain","https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1000"],
+["Cherry Blossom Garden","https://images.unsplash.com/photo-1522383225653-ed111181a951?w=1000"],
+["Lavender Field","https://images.unsplash.com/photo-1499002238440-d264edd596ec?w=1000"],
+["Tulip Garden","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"],
+["Lotus Pond","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"],
+["Green Tea Garden","https://images.unsplash.com/photo-1515586000433-45406d8e6662?w=1000"],
+["Coconut Beach","https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1000"],
+["Blue Lagoon","https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1000"],
+["Tropical Island","https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000"],
+["Dubai Skyline","https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1000"],
+["Paris Eiffel Tower","https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1000"],
+["London City","https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1000"],
+["Taj Mahal","https://images.unsplash.com/photo-1564507592333-c60657eea523?w=1000"],
+["Royal Palace","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1000"],
+["Luxury Hotel","https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1000"],
+["Swimming Pool Resort","https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1000"],
+["Rose Arch Garden","https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=1000"],
+["Butterfly Garden","https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1000"],
+["Golden Wheat Field","https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1000"],
+["Autumn Forest","https://images.unsplash.com/photo-1473448912268-2022ce9509d8?w=1000"],
+["Bamboo Forest","https://images.unsplash.com/photo-1511497584788-876760111969?w=1000"],
+["River Side","https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?w=1000"],
+["Green Valley","https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000"],
+["Desert Sunset","https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=1000"],
+["Snow Village","https://images.unsplash.com/photo-1517299321609-52687d1bc55a?w=1000"],
+["Water Lily Garden","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1000"],
+["Royal Wedding Stage","https://images.unsplash.com/photo-1519225421980-888cb4f2f5c9?w=1000"],
+["Crystal Wedding Mandap","https://images.unsplash.com/photo-1519741497674-611481863552?w=1000"],
+["Night City Lights","https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000"]
 ];
 
 function drawPhoto(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(bgImage)ctx.drawImage(bgImage,0,0,canvas.width,canvas.height);
-  ctx.save();
-  ctx.filter=adjustFilter;
-  ctx.drawImage(subjectCanvas,subjectX,subjectY);
-  ctx.restore();
+ctx.clearRect(0,0,canvas.width,canvas.height);
+if(bgImage)ctx.drawImage(bgImage,0,0,canvas.width,canvas.height);
+ctx.save();ctx.filter=adjustFilter;
+ctx.drawImage(subjectCanvas,subjectX,subjectY);
+ctx.restore();
 }
-
 function saveHistory(){
-  history=history.slice(0,historyIndex+1);
-  history.push(subjectCtx.getImageData(0,0,subjectCanvas.width,subjectCanvas.height));
-  if(history.length>25)history.shift();
-  historyIndex=history.length-1;
+history=history.slice(0,historyIndex+1);
+history.push(subjectCtx.getImageData(0,0,subjectCanvas.width,subjectCanvas.height));
+if(history.length>25)history.shift();
+historyIndex=history.length-1;
 }
-
 function fitPhoto(w,h){
-  let s=Math.min(1100/w,850/h,1);
-  canvas.width=Math.round(w*s);
-  canvas.height=Math.round(h*s);
-  subjectCanvas.width=canvas.width;
-  subjectCanvas.height=canvas.height;
-  subjectX=0;subjectY=0;
+let s=Math.min(1100/w,850/h,1);
+canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);
+subjectCanvas.width=canvas.width;subjectCanvas.height=canvas.height;
+subjectX=0;subjectY=0;
 }
-
 $("photoUpload").onchange=e=>{
-  let f=e.target.files[0];
-  if(!f)return;
-  let im=new Image();
-  im.onload=()=>{
-    originalImage=im;
-    bgImage=null;
-    fitPhoto(im.width,im.height);
-    subjectCtx=subjectCanvas.getContext("2d");
-    subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
-    originalCanvas=document.createElement("canvas");
-    originalCanvas.width=canvas.width;
-    originalCanvas.height=canvas.height;
-    originalCanvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);
-    history=[];historyIndex=-1;
-    saveHistory();resetAdjustments();drawPhoto();
-    $("photoStatus").textContent="Photo ready.";
-  };
-  im.src=URL.createObjectURL(f);
+let f=e.target.files[0];if(!f)return;
+let im=new Image();
+im.onload=()=>{
+originalImage=im;bgImage=null;fitPhoto(im.width,im.height);
+subjectCtx=subjectCanvas.getContext("2d");
+subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
+originalCanvas=document.createElement("canvas");
+originalCanvas.width=canvas.width;originalCanvas.height=canvas.height;
+originalCanvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);
+history=[];historyIndex=-1;saveHistory();resetAdjustments();drawPhoto();
+$("photoStatus").textContent="Photo ready.";
 };
-
+im.src=URL.createObjectURL(f);
+};
 window.resetPhoto=()=>{
-  if(!originalCanvas)return;
-  subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-  subjectCtx.drawImage(originalCanvas,0,0);
-  bgImage=null;subjectX=0;subjectY=0;
-  saveHistory();drawPhoto();
+if(!originalCanvas)return;
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);
+subjectCtx.drawImage(originalCanvas,0,0);
+bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto();
 };
-
 window.removeBackground=async()=>{
-  if(!originalImage)return alert("Upload photo first.");
-  $("removeBgBtn").disabled=true;
-  $("photoStatus").textContent="AI processing... Please wait.";
-  try{
-    let blob=await fetch(originalImage.src).then(r=>r.blob());
-    let out=await aiRemoveBackground(blob);
-    let im=new Image();
-    im.onload=()=>{
-      subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-      subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
-      bgImage=null;saveHistory();drawPhoto();
-      $("photoStatus").textContent="Background removed.";
-      URL.revokeObjectURL(im.src);
-      $("removeBgBtn").disabled=false;
-    };
-    im.onerror=()=>{
-      $("removeBgBtn").disabled=false;
-      $("photoStatus").textContent="Could not load processed photo.";
-    };
-    im.src=URL.createObjectURL(out);
-  }catch(e){
-    console.error(e);
-    alert("AI removal failed. Check internet.");
-    $("removeBgBtn").disabled=false;
-    $("photoStatus").textContent="AI removal failed.";
-  }
+if(!originalImage)return alert("Upload photo first.");
+$("removeBgBtn").disabled=true;$("photoStatus").textContent="AI processing... Please wait.";
+try{
+let blob=await fetch(originalImage.src).then(r=>r.blob());
+let out=await aiRemoveBackground(blob);
+let im=new Image();
+im.onload=()=>{
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);
+subjectCtx.drawImage(im,0,0,canvas.width,canvas.height);
+bgImage=null;saveHistory();drawPhoto();
+$("photoStatus").textContent="Background removed.";
+URL.revokeObjectURL(im.src);$("removeBgBtn").disabled=false;
 };
-
-window.setBrush=m=>{
-  brushMode=m;
-  $("photoStatus").textContent=m+" brush selected. Draw on photo.";
+im.onerror=()=>{
+$("removeBgBtn").disabled=false;$("photoStatus").textContent="Could not load processed photo.";
 };
-
+im.src=URL.createObjectURL(out);
+}catch(e){
+console.error(e);alert("AI removal failed. Check internet.");
+$("removeBgBtn").disabled=false;$("photoStatus").textContent="AI removal failed.";
+}
+};
+window.setBrush=m=>{brushMode=m;$("photoStatus").textContent=m+" brush selected. Draw on photo.";};
 function pos(e){
-  let r=canvas.getBoundingClientRect();
-  return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+let r=canvas.getBoundingClientRect();
+return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
 }
-
 function paint(a,b){
-  let n=+$("brushSize").value;
-  subjectCtx.save();
-  subjectCtx.lineWidth=n;
-  subjectCtx.lineCap="round";
-  subjectCtx.lineJoin="round";
-  if(brushMode==="erase"){
-    subjectCtx.globalCompositeOperation="destination-out";
-    subjectCtx.strokeStyle="rgba(0,0,0,1)";
-  }else{
-    subjectCtx.globalCompositeOperation="source-over";
-    subjectCtx.strokeStyle="#fff";
-  }
-  subjectCtx.beginPath();
-  subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);
-  subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);
-  subjectCtx.stroke();
-  subjectCtx.restore();
-  drawPhoto();
+let n=+$("brushSize").value;
+subjectCtx.save();subjectCtx.lineWidth=n;subjectCtx.lineCap="round";subjectCtx.lineJoin="round";
+if(brushMode==="erase"){
+subjectCtx.globalCompositeOperation="destination-out";subjectCtx.strokeStyle="rgba(0,0,0,1)";
+}else{
+subjectCtx.globalCompositeOperation="source-over";
+subjectCtx.strokeStyle="#fff";
 }
-
+subjectCtx.beginPath();subjectCtx.moveTo(a.x-subjectX,a.y-subjectY);
+subjectCtx.lineTo(b.x-subjectX,b.y-subjectY);subjectCtx.stroke();subjectCtx.restore();drawPhoto();
+}
 canvas.onpointerdown=e=>{
-  if(!originalImage)return;
-  let p=pos(e);lastX=p.x;lastY=p.y;
-  if(brushMode==="erase"||brushMode==="restore"){
-    drawing=true;canvas.setPointerCapture(e.pointerId);paint(p,p);
-  }else{
-    dragging=true;canvas.setPointerCapture(e.pointerId);
-  }
+if(!originalImage)return;
+let p=pos(e);lastX=p.x;lastY=p.y;
+if(brushMode==="erase"||brushMode==="restore"){
+drawing=true;canvas.setPointerCapture(e.pointerId);paint(p,p);
+}else{dragging=true;canvas.setPointerCapture(e.pointerId);}
 };
-
 canvas.onpointermove=e=>{
-  let p=pos(e);
-  if(drawing)paint({x:lastX,y:lastY},p);
-  if(dragging){
-    subjectX+=p.x-lastX;
-    subjectY+=p.y-lastY;
-    drawPhoto();
-  }
-  lastX=p.x;lastY=p.y;
+let p=pos(e);
+if(drawing){
+if(brushMode==="restore"){
+let n=+$("brushSize").value;
+subjectCtx.save();subjectCtx.beginPath();
+subjectCtx.arc(p.x-subjectX,p.y-subjectY,n/2,0,Math.PI*2);
+subjectCtx.clip();
+subjectCtx.drawImage(originalCanvas,0,0);
+subjectCtx.restore();drawPhoto();
+}else paint({x:lastX,y:lastY},p);
+}
+if(dragging){subjectX+=p.x-lastX;subjectY+=p.y-lastY;drawPhoto();}
+lastX=p.x;lastY=p.y;
 };
-
 canvas.onpointerup=()=>{
-  if(drawing)saveHistory();
-  drawing=false;dragging=false;
+if(drawing)saveHistory();drawing=false;dragging=false;
 };
-
 window.undoPhoto=()=>{
-  if(historyIndex>0){
-    historyIndex--;
-    subjectCtx.putImageData(history[historyIndex],0,0);
-    drawPhoto();
-  }
+if(historyIndex>0){historyIndex--;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}
 };
-
 window.redoPhoto=()=>{
-  if(historyIndex<history.length-1){
-    historyIndex++;
-    subjectCtx.putImageData(history[historyIndex],0,0);
-    drawPhoto();
-  }
+if(historyIndex<history.length-1){historyIndex++;subjectCtx.putImageData(history[historyIndex],0,0);drawPhoto();}
 };
-
-window.setZoom=v=>{
-  canvas.style.transform=`scale(${v/100})`;
-  canvas.style.transformOrigin="center";
-};
-
+window.setZoom=v=>{canvas.style.transform=`scale(${v/100})`;canvas.style.transformOrigin="center";};
 window.rotatePhoto=deg=>{
-  let t=document.createElement("canvas");
-  t.width=canvas.width;t.height=canvas.height;
-  t.getContext("2d").drawImage(subjectCanvas,0,0);
-  subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-  subjectCtx.save();
-  subjectCtx.translate(canvas.width/2,canvas.height/2);
-  subjectCtx.rotate(deg*Math.PI/180);
-  subjectCtx.drawImage(t,-t.width/2,-t.height/2);
-  subjectCtx.restore();
-  saveHistory();drawPhoto();
+let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
+t.getContext("2d").drawImage(subjectCanvas,0,0);
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);
+subjectCtx.save();subjectCtx.translate(canvas.width/2,canvas.height/2);
+subjectCtx.rotate(deg*Math.PI/180);subjectCtx.drawImage(t,-t.width/2,-t.height/2);
+subjectCtx.restore();saveHistory();drawPhoto();
 };
-
 window.flipPhoto=axis=>{
-  let t=document.createElement("canvas");
-  t.width=canvas.width;t.height=canvas.height;
-  t.getContext("2d").drawImage(subjectCanvas,0,0);
-  subjectCtx.clearRect(0,0,canvas.width,canvas.height);
-  subjectCtx.save();
-  subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);
-  subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);
-  subjectCtx.drawImage(t,0,0);
-  subjectCtx.restore();
-  saveHistory();drawPhoto();
+let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
+t.getContext("2d").drawImage(subjectCanvas,0,0);
+subjectCtx.clearRect(0,0,canvas.width,canvas.height);
+subjectCtx.save();
+subjectCtx.translate(axis==="h"?canvas.width:0,axis==="v"?canvas.height:0);
+subjectCtx.scale(axis==="h"?-1:1,axis==="v"?-1:1);
+subjectCtx.drawImage(t,0,0);subjectCtx.restore();saveHistory();drawPhoto();
 };
-
 window.addPhotoText=()=>{
-  let s=$("photoText").value;
-  if(!s)return;
-  subjectCtx.font="bold "+(+$("textSize").value)+"px Arial";
-  subjectCtx.fillStyle=$("textColor").value;
-  subjectCtx.fillText(s,25,canvas.height-35);
-  saveHistory();drawPhoto();
+let s=$("photoText").value;if(!s)return;
+subjectCtx.font="bold "+(+$("textSize").value)+"px Arial";
+subjectCtx.fillStyle=$("textColor").value;
+subjectCtx.fillText(s,25,canvas.height-35);saveHistory();drawPhoto();
 };
-
 window.cropPhoto=()=>{
-  let x=Math.max(0,+$("cropX").value||0);
-  let y=Math.max(0,+$("cropY").value||0);
-  let w=Math.min(canvas.width-x,+$("cropW").value||canvas.width);
-  let h=Math.min(canvas.height-y,+$("cropH").value||canvas.height);
-  if(w<1||h<1)return alert("Invalid crop");
-  let t=document.createElement("canvas");
-  t.width=w;t.height=h;
-  t.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);
-  canvas.width=w;canvas.height=h;
-  subjectCanvas.width=w;subjectCanvas.height=h;
-  subjectCtx=subjectCanvas.getContext("2d");
-  subjectCtx.drawImage(t,0,0);
-  bgImage=null;subjectX=0;subjectY=0;
-  saveHistory();drawPhoto();
+let x=Math.max(0,+$("cropX").value||0),y=Math.max(0,+$("cropY").value||0);
+let w=Math.min(canvas.width-x,+$("cropW").value||canvas.width);
+let h=Math.min(canvas.height-y,+$("cropH").value||canvas.height);
+if(w<1||h<1)return alert("Invalid crop");
+let t=document.createElement("canvas");t.width=w;t.height=h;
+t.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);
+canvas.width=w;canvas.height=h;subjectCanvas.width=w;subjectCanvas.height=h;
+subjectCtx=subjectCanvas.getContext("2d");subjectCtx.drawImage(t,0,0);
+bgImage=null;subjectX=0;subjectY=0;saveHistory();drawPhoto();
 };
-
 function applyAdjust(){
-  adjustFilter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;
-  drawPhoto();
+adjustFilter=`brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturation").value}%)`;
+drawPhoto();
 }
 ["brightness","contrast","saturation"].forEach(id=>$(id).oninput=applyAdjust);
-
 window.resetAdjustments=()=>{
-  ["brightness","contrast","saturation"].forEach(id=>$(id).value=100);
-  adjustFilter="none";drawPhoto();
+["brightness","contrast","saturation"].forEach(id=>$(id).value=100);
+adjustFilter="none";drawPhoto();
 };
-
 window.downloadPhoto=()=>{
-  if(!originalImage)return alert("Upload photo first.");
-  let t=document.createElement("canvas");
-  t.width=canvas.width;t.height=canvas.height;
-  let c=t.getContext("2d");
-  if(bgImage)c.drawImage(bgImage,0,0,t.width,t.height);
-  c.filter=adjustFilter;
-  c.drawImage(subjectCanvas,subjectX,subjectY);
-  let a=document.createElement("a");
-  a.download="sangram-photo.png";
-  a.href=t.toDataURL("image/png");
-  a.click();
+if(!originalImage)return alert("Upload photo first.");
+let t=document.createElement("canvas");t.width=canvas.width;t.height=canvas.height;
+let c=t.getContext("2d");
+if(bgImage)c.drawImage(bgImage,0,0,t.width,t.height);
+c.filter=adjustFilter;c.drawImage(subjectCanvas,subjectX,subjectY);
+let a=document.createElement("a");a.download="sangram-photo.png";
+a.href=t.toDataURL("image/png");a.click();
 };
-
 function makeBG(id){
-  let el=$(id);el.innerHTML="";
-  backgrounds.forEach(([name,url])=>{
-    let d=document.createElement("div");
-    d.className="bgcard";
-    let im=document.createElement("img");
-    im.src=url;im.loading="lazy";
-    let tx=document.createElement("div");
-    tx.textContent=name;
-    d.append(im,tx);
-    d.onclick=()=>{
-      if(!originalImage)return alert("Upload photo first.");
-      let b=new Image();
-      b.crossOrigin="anonymous";
-      b.onload=()=>{
-        bgImage=b;drawPhoto();
-        $("photoStatus").textContent=name+" selected.";
-      };
-      b.onerror=()=>alert("Image load failed.");
-      b.src=url;
-    };
-    el.append(d);
-  });
+let el=$(id);el.innerHTML="";
+backgrounds.forEach(([name,url])=>{
+let d=document.createElement("div");d.className="bgcard";
+let im=document.createElement("img");im.src=url;im.loading="lazy";
+let tx=document.createElement("div");tx.textContent=name;d.append(im,tx);
+d.onclick=()=>{
+if(!originalImage)return alert("Upload photo first.");
+let b=new Image();b.crossOrigin="anonymous";
+b.onload=()=>{bgImage=b;drawPhoto();$("photoStatus").textContent=name+" selected.";};
+b.onerror=()=>alert("Image load failed.");
+b.src=url;
+};
+el.append(d);
+});
 }
-makeBG("backgroundGrid");
-makeBG("backgroundGrid2");
+makeBG("backgroundGrid");makeBG("backgroundGrid2");
 
 /* MULTI-CLIP VIDEO EDITOR */
-
 const video=$("videoPreview");
-let clips=[];
-let selectedClip=-1;
-let musicUrl=null;
-let sequencePlaying=false;
-let switchingClip=false;
-let recording=false;
-let audioContext=null;
-let videoSourceNode=null;
-let musicSourceNode=null;
-let videoGainNode=null;
-let musicGainNode=null;
+let clips=[],selectedClip=-1,musicUrl=null;
+let sequencePlaying=false,switchingClip=false,recording=false;
+let audioContext=null,videoSourceNode=null,musicSourceNode=null;
+let videoGainNode=null,musicGainNode=null;
 
-function clipDuration(c){return Math.max(0,c.end-c.start)}
-function totalClipDuration(){return clips.reduce((s,c)=>s+clipDuration(c),0)}
+function clipDuration(c){return Math.max(0,c.end-c.start);}
+function totalClipDuration(){return clips.reduce((s,c)=>s+clipDuration(c),0);}
 function formatTime(s){
-  s=Math.max(0,s||0);
-  return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+s=Math.max(0,s||0);
+return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 }
-
 function updateTimeline(){
-  const box=$("clipTimeline");
-  box.innerHTML="";
-  $("clipCount").textContent=clips.length;
-  $("totalDuration").textContent=totalClipDuration().toFixed(1)+" sec";
-
-  if(!clips.length){
-    box.innerHTML='<p class="small">Upload videos to create your timeline.</p>';
-    $("selectedClipName").textContent="No clip selected";
-    return;
-  }
-
-  clips.forEach((clip,index)=>{
-    const item=document.createElement("div");
-    item.className="clip-item"+(index===selectedClip?" selected":"");
-    item.draggable=true;
-    item.dataset.index=index;
-
-    const name=document.createElement("strong");
-    name.textContent=(index+1)+". "+clip.name;
-
-    const duration=document.createElement("small");
-    duration.textContent=formatTime(clipDuration(clip))+" • Video";
-
-    const select=document.createElement("button");
-    select.textContent="Select";
-    select.onclick=()=>selectClip(index);
-
-    item.append(name,duration,select);
-
-    item.addEventListener("dragstart",e=>{
-      e.dataTransfer.setData("text/plain",String(index));
-      item.classList.add("dragging");
-    });
-    item.addEventListener("dragend",()=>item.classList.remove("dragging"));
-    item.addEventListener("dragover",e=>e.preventDefault());
-    item.addEventListener("drop",e=>{
-      e.preventDefault();
-      const from=Number(e.dataTransfer.getData("text/plain"));
-      const to=index;
-      if(!Number.isInteger(from)||from===to||from<0||from>=clips.length)return;
-      const moved=clips.splice(from,1)[0];
-      clips.splice(to,0,moved);
-      if(selectedClip===from)selectedClip=to;
-      else if(from<selectedClip&&to>=selectedClip)selectedClip--;
-      else if(from>selectedClip&&to<=selectedClip)selectedClip++;
-      updateTimeline();
-    });
-    box.appendChild(item);
-  });
-
-  if(selectedClip>=0&&clips[selectedClip]){
-    $("selectedClipName").textContent=clips[selectedClip].name;
-  }
+const box=$("clipTimeline");box.innerHTML="";
+$("clipCount").textContent=clips.length;
+$("totalDuration").textContent=totalClipDuration().toFixed(1)+" sec";
+if(!clips.length){
+box.innerHTML='<p class="small">Upload videos to create your timeline.</p>';
+$("selectedClipName").textContent="No clip selected";return;
 }
-
+clips.forEach((clip,index)=>{
+const item=document.createElement("div");
+item.className="clip-item"+(index===selectedClip?" selected":"");
+item.draggable=true;item.dataset.index=index;
+const name=document.createElement("strong");name.textContent=(index+1)+". "+clip.name;
+const duration=document.createElement("small");duration.textContent=formatTime(clipDuration(clip))+" • Video";
+const select=document.createElement("button");select.textContent="Select";
+select.onclick=()=>selectClip(index);
+item.append(name,duration,select);
+item.addEventListener("dragstart",e=>{
+e.dataTransfer.setData("text/plain",String(index));item.classList.add("dragging");
+});
+item.addEventListener("dragend",()=>item.classList.remove("dragging"));
+item.addEventListener("dragover",e=>e.preventDefault());
+item.addEventListener("drop",e=>{
+e.preventDefault();
+const from=Number(e.dataTransfer.getData("text/plain")),to=index;
+if(!Number.isInteger(from)||from===to||from<0||from>=clips.length)return;
+const moved=clips.splice(from,1)[0];clips.splice(to,0,moved);
+if(selectedClip===from)selectedClip=to;
+else if(from<selectedClip&&to>=selectedClip)selectedClip--;
+else if(from>selectedClip&&to<=selectedClip)selectedClip++;
+updateTimeline();
+});
+box.appendChild(item);
+});
+if(selectedClip>=0&&clips[selectedClip])$("selectedClipName").textContent=clips[selectedClip].name;
+}
 function loadClipFile(file){
-  return new Promise(resolve=>{
-    const url=URL.createObjectURL(file);
-    const test=document.createElement("video");
-    test.preload="metadata";
-    test.onloadedmetadata=()=>{
-      resolve({
-        file,url,name:file.name,
-        duration:test.duration,
-        start:0,end:test.duration
-      });
-      test.remove();
-    };
-    test.onerror=()=>{
-      URL.revokeObjectURL(url);
-      resolve(null);
-    };
-    test.src=url;
-  });
+return new Promise(resolve=>{
+const url=URL.createObjectURL(file),test=document.createElement("video");
+test.preload="metadata";
+test.onloadedmetadata=()=>{
+resolve({file,url,name:file.name,duration:test.duration,start:0,end:test.duration});
+test.remove();
+};
+test.onerror=()=>{URL.revokeObjectURL(url);resolve(null);};
+test.src=url;
+});
 }
-
 $("videoUpload").onchange=async e=>{
-  const files=Array.from(e.target.files||[]);
-  if(!files.length)return;
-  $("videoStatus").textContent="Loading video clips...";
-  for(const file of files){
-    const clip=await loadClipFile(file);
-    if(clip)clips.push(clip);
-  }
-  if(selectedClip<0&&clips.length)selectedClip=0;
-  updateTimeline();
-  if(selectedClip>=0)selectClip(selectedClip);
-  $("videoStatus").textContent=files.length+" file(s) imported. Timeline ready.";
-  e.target.value="";
+const files=Array.from(e.target.files||[]);if(!files.length)return;
+$("videoStatus").textContent="Loading video clips...";
+for(const file of files){const clip=await loadClipFile(file);if(clip)clips.push(clip);}
+if(selectedClip<0&&clips.length)selectedClip=0;
+updateTimeline();if(selectedClip>=0)selectClip(selectedClip);
+$("videoStatus").textContent=files.length+" file(s) imported. Timeline ready.";
+e.target.value="";
 };
-
 function selectClip(index){
-  if(index<0||index>=clips.length)return;
-  sequencePlaying=false;
-  selectedClip=index;
-  const clip=clips[index];
-  video.pause();
-  video.src=clip.url;
-  video.load();
-  video.onloadedmetadata=()=>{
-    video.currentTime=Math.min(clip.start,video.duration||clip.start);
-    video.playbackRate=+$("videoSpeed").value||1;
-    video.style.filter=$("videoFilter").value;
-    $("trimStart").value=clip.start.toFixed(2);
-    $("trimEnd").value=clip.end.toFixed(2);
-    $("selectedClipName").textContent=clip.name;
-    updateTimeline();
-  };
-  $("videoStatus").textContent="Selected: "+clip.name;
+if(index<0||index>=clips.length)return;
+sequencePlaying=false;selectedClip=index;
+const clip=clips[index];video.pause();video.src=clip.url;video.load();
+video.onloadedmetadata=()=>{
+video.currentTime=Math.min(clip.start,video.duration||clip.start);
+video.playbackRate=+$("videoSpeed").value||1;
+video.style.filter=$("videoFilter").value;
+$("trimStart").value=clip.start.toFixed(2);
+$("trimEnd").value=clip.end.toFixed(2);
+$("selectedClipName").textContent=clip.name;updateTimeline();
+};
+$("videoStatus").textContent="Selected: "+clip.name;
 }
-
 window.applyClipTrim=()=>{
-  const clip=clips[selectedClip];
-  if(!clip)return alert("Select a clip first.");
-  let start=Math.max(0,Number($("trimStart").value)||0);
-  let end=Math.min(clip.duration,Number($("trimEnd").value)||clip.duration);
-  if(end<=start)return alert("Trim End, Trim Start se bada hona chahiye.");
-  clip.start=start;clip.end=end;
-  video.currentTime=start;
-  updateTimeline();
-  $("videoStatus").textContent="Clip trim updated.";
+const clip=clips[selectedClip];if(!clip)return alert("Select a clip first.");
+let start=Math.max(0,Number($("trimStart").value)||0);
+let end=Math.min(clip.duration,Number($("trimEnd").value)||clip.duration);
+if(end<=start)return alert("Trim End, Trim Start se bada hona chahiye.");
+clip.start=start;clip.end=end;video.currentTime=start;
+updateTimeline();$("videoStatus").textContent="Clip trim updated.";
 };
-
 window.resetClipTrim=()=>{
-  const clip=clips[selectedClip];
-  if(!clip)return;
-  clip.start=0;clip.end=clip.duration;
-  $("trimStart").value=0;
-  $("trimEnd").value=clip.duration.toFixed(2);
-  updateTimeline();
+const clip=clips[selectedClip];if(!clip)return;
+clip.start=0;clip.end=clip.duration;
+$("trimStart").value=0;$("trimEnd").value=clip.duration.toFixed(2);
+updateTimeline();
 };
-
 window.deleteSelectedClip=()=>{
-  if(selectedClip<0||!clips[selectedClip])return;
-  const removed=clips.splice(selectedClip,1)[0];
-  URL.revokeObjectURL(removed.url);
-  video.pause();
-  selectedClip=clips.length?Math.min(selectedClip,clips.length-1):-1;
-  updateTimeline();
-  if(selectedClip>=0)selectClip(selectedClip);
-  else{
-    video.removeAttribute("src");video.load();
-    $("videoStatus").textContent="All clips deleted.";
-  }
+if(selectedClip<0||!clips[selectedClip])return;
+const removed=clips.splice(selectedClip,1)[0];URL.revokeObjectURL(removed.url);
+video.pause();selectedClip=clips.length?Math.min(selectedClip,clips.length-1):-1;
+updateTimeline();
+if(selectedClip>=0)selectClip(selectedClip);
+else{video.removeAttribute("src");video.load();$("videoStatus").textContent="All clips deleted.";}
 };
-
 window.clearTimeline=()=>{
-  if(!clips.length)return;
-  if(!confirm("Timeline ke saare clips delete karne hain?"))return;
-  video.pause();
-  clips.forEach(c=>URL.revokeObjectURL(c.url));
-  clips=[];selectedClip=-1;sequencePlaying=false;
-  video.removeAttribute("src");video.load();
-  updateTimeline();
-  $("videoStatus").textContent="Timeline cleared.";
+if(!clips.length)return;
+if(!confirm("Timeline ke saare clips delete karne hain?"))return;
+video.pause();clips.forEach(c=>URL.revokeObjectURL(c.url));
+clips=[];selectedClip=-1;sequencePlaying=false;
+video.removeAttribute("src");video.load();updateTimeline();
+$("videoStatus").textContent="Timeline cleared.";
 };
-
 window.splitSelectedClip=()=>{
-  const clip=clips[selectedClip];
-  if(!clip)return alert("Select a clip first.");
-  const cut=video.currentTime;
-  if(cut<=clip.start+0.1||cut>=clip.end-0.1){
-    return alert("Playhead ko clip ke beech mein rakho, phir Split karo.");
-  }
-  const second={...clip,start:cut,end:clip.end,name:clip.name+" (Part 2)"};
-  clip.end=cut;
-  clips.splice(selectedClip+1,0,second);
-  updateTimeline();
-  $("videoStatus").textContent="Clip successfully split into two parts.";
+const clip=clips[selectedClip];if(!clip)return alert("Select a clip first.");
+const cut=video.currentTime;
+if(cut<=clip.start+0.1||cut>=clip.end-0.1)return alert("Playhead ko clip ke beech mein rakho, phir Split karo.");
+const second={...clip,start:cut,end:clip.end,name:clip.name+" (Part 2)"};
+clip.end=cut;clips.splice(selectedClip+1,0,second);
+updateTimeline();$("videoStatus").textContent="Clip successfully split into two parts.";
 };
-
 function waitForVideoMetadata(){
-  if(video.readyState>=1)return Promise.resolve();
-  return new Promise((resolve,reject)=>{
-    video.addEventListener("loadedmetadata",resolve,{once:true});
-    video.addEventListener("error",reject,{once:true});
-  });
+if(video.readyState>=1)return Promise.resolve();
+return new Promise((resolve,reject)=>{
+video.addEventListener("loadedmetadata",resolve,{once:true});
+video.addEventListener("error",reject,{once:true});
+});
 }
-
 async function playClipAt(index){
-  if(index>=clips.length){
-    sequencePlaying=false;
-    $("videoStatus").textContent="Preview finished.";
-    return;
-  }
-  const clip=clips[index];
-  switchingClip=true;
-  selectedClip=index;
-  video.pause();
-  video.src=clip.url;
-  video.load();
-  try{
-    await waitForVideoMetadata();
-    video.currentTime=clip.start;
-    video.playbackRate=+$("videoSpeed").value||1;
-    video.style.filter=$("videoFilter").value;
-    updateTimeline();
-    await video.play();
-    switchingClip=false;
-  }catch(err){
-    switchingClip=false;
-    sequencePlaying=false;
-    $("videoStatus").textContent="Could not play this clip.";
-    console.error(err);
-  }
+if(index>=clips.length){
+sequencePlaying=false;$("videoStatus").textContent="Preview finished.";return;
 }
-
+const clip=clips[index];switchingClip=true;selectedClip=index;
+video.pause();video.src=clip.url;video.load();
+try{
+await waitForVideoMetadata();video.currentTime=clip.start;
+video.playbackRate=+$("videoSpeed").value||1;
+video.style.filter=$("videoFilter").value;updateTimeline();
+await video.play();switchingClip=false;
+}catch(err){
+switchingClip=false;sequencePlaying=false;
+$("videoStatus").textContent="Could not play this clip.";console.error(err);
+}
+}
 video.addEventListener("timeupdate",()=>{
-  if(!sequencePlaying||switchingClip)return;
-  const clip=clips[selectedClip];
-  if(clip&&video.currentTime>=clip.end-0.04){
-    video.pause();
-    playClipAt(selectedClip+1);
-  }
+if(!sequencePlaying||switchingClip)return;
+const clip=clips[selectedClip];
+if(clip&&video.currentTime>=clip.end-0.04){
+video.pause();playClipAt(selectedClip+1);
+}
 });
-
 video.addEventListener("ended",()=>{
-  if(sequencePlaying&&!switchingClip)playClipAt(selectedClip+1);
+if(sequencePlaying&&!switchingClip)playClipAt(selectedClip+1);
 });
-
 window.playSequence=()=>{
-  if(!clips.length)return alert("Pehle videos upload karo.");
-  sequencePlaying=true;
-  playClipAt(0);
+if(!clips.length)return alert("Pehle videos upload karo.");
+sequencePlaying=true;playClipAt(0);
 };
 window.pauseSequence=()=>{
-  sequencePlaying=false;
-  video.pause();
-  $("videoStatus").textContent="Preview paused.";
+sequencePlaying=false;video.pause();$("videoStatus").textContent="Preview paused.";
 };
 window.stopSequence=()=>{
-  sequencePlaying=false;
-  video.pause();
-  if(clips.length)selectClip(0);
-  $("videoStatus").textContent="Preview stopped.";
+sequencePlaying=false;video.pause();
+if(clips.length)selectClip(0);
+$("videoStatus").textContent="Preview stopped.";
 };
-
-$("videoSpeed").onchange=()=>{
-  video.playbackRate=+$("videoSpeed").value||1;
-};
-$("videoFilter").onchange=()=>{
-  video.style.filter=$("videoFilter").value;
-};
-
+$("videoSpeed").onchange=()=>{video.playbackRate=+$("videoSpeed").value||1;};
+$("videoFilter").onchange=()=>{video.style.filter=$("videoFilter").value;};
 $("musicUpload").onchange=e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  if(musicUrl)URL.revokeObjectURL(musicUrl);
-  musicUrl=URL.createObjectURL(file);
-  $("musicPreview").src=musicUrl;
-  $("musicPreview").loop=true;
-  $("videoStatus").textContent="Music loaded.";
+const file=e.target.files[0];if(!file)return;
+if(musicUrl)URL.revokeObjectURL(musicUrl);
+musicUrl=URL.createObjectURL(file);
+$("musicPreview").src=musicUrl;$("musicPreview").loop=true;
+$("videoStatus").textContent="Music loaded.";
 };
-
 window.playMusic=()=>{
-  if(!$("musicPreview").src)return alert("Pehle music upload karo.");
-  $("musicPreview").play().catch(()=>{});
+if(!$("musicPreview").src)return alert("Pehle music upload karo.");
+$("musicPreview").play().catch(()=>{});
 };
 window.pauseMusic=()=>$("musicPreview").pause();
-
 window.updateCaption=()=>{
-  const o=$("captionOverlay");
-  o.textContent=$("videoCaption").value;
-  o.style.color=$("captionColor").value;
-  o.style.fontSize=$("captionSize").value+"px";
-  o.style.top=$("captionPosition").value==="top"?"8%":
-    $("captionPosition").value==="center"?"45%":"auto";
-  o.style.bottom=$("captionPosition").value==="bottom"?"12%":"auto";
+const o=$("captionOverlay");o.textContent=$("videoCaption").value;
+o.style.color=$("captionColor").value;o.style.fontSize=$("captionSize").value+"px";
+o.style.top=$("captionPosition").value==="top"?"8%":$("captionPosition").value==="center"?"45%":"auto";
+o.style.bottom=$("captionPosition").value==="bottom"?"12%":"auto";
 };
-window.updateSticker=()=>{
-  $("stickerOverlay").textContent=$("videoSticker").value;
-};
-
+window.updateSticker=()=>{$("stickerOverlay").textContent=$("videoSticker").value;};
 function getExportSize(){
-  const first=clips[0];
-  const temp=document.createElement("video");
-  temp.src=first.url;
-  let w=video.videoWidth||1280;
-  let h=video.videoHeight||720;
-  const ratio=$("aspectRatio").value;
-  const max=+$("exportResolution").value||720;
-  if(ratio!=="original"){
-    const [rw,rh]=ratio.split(":").map(Number);
-    const r=rw/rh;
-    if(w/h>r)w=h*r;
-    else h=w/r;
-  }
-  const scale=Math.min(max/Math.max(w,h),1);
-  return [
-    Math.max(2,Math.round(w*scale/2)*2),
-    Math.max(2,Math.round(h*scale/2)*2)
-  ];
+let w=video.videoWidth||1280,h=video.videoHeight||720;
+const ratio=$("aspectRatio").value,max=+$("exportResolution").value||720;
+if(ratio!=="original"){
+const [rw,rh]=ratio.split(":").map(Number),r=rw/rh;
+if(w/h>r)w=h*r;else h=w/r;
 }
-
+const scale=Math.min(max/Math.max(w,h),1);
+return [Math.max(2,Math.round(w*scale/2)*2),Math.max(2,Math.round(h*scale/2)*2)];
+}
 function drawVideoFrame(c,w,h,elapsed,total){
-  const vw=video.videoWidth||w;
-  const vh=video.videoHeight||h;
-  const scale=Math.max(w/vw,h/vh);
-  const dw=vw*scale;
-  const dh=vh*scale;
-  let alpha=1;
-  const fi=+$("fadeIn").value||0;
-  const fo=+$("fadeOut").value||0;
-  if(fi>0&&elapsed<fi)alpha=Math.min(alpha,elapsed/fi);
-  if(fo>0&&elapsed>total-fo)alpha=Math.min(alpha,Math.max(0,(total-elapsed)/fo));
-
-  c.save();
-  c.globalAlpha=Math.max(0,Math.min(1,alpha));
-  c.fillStyle="#000";
-  c.fillRect(0,0,w,h);
-  c.filter=$("videoFilter").value;
-  c.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);
-  c.filter="none";
-
-  const caption=$("videoCaption").value;
-  if(caption){
-    const size=+$("captionSize").value||30;
-    c.font="bold "+size+"px Arial";
-    c.textAlign="center";
-    c.textBaseline="middle";
-    c.fillStyle=$("captionColor").value;
-    c.shadowColor="#000";c.shadowBlur=5;
-    const y=$("captionPosition").value==="top"?h*.12:
-      $("captionPosition").value==="center"?h*.5:h*.88;
-    c.fillText(caption,w/2,y,w*.9);
-  }
-
-  const sticker=$("videoSticker").value;
-  if(sticker){
-    c.font="50px Arial";
-    c.textAlign="right";
-    c.fillText(sticker,w*.92,h*.15);
-  }
-  c.restore();
+const vw=video.videoWidth||w,vh=video.videoHeight||h;
+const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;
+let alpha=1;
+const fi=+$("fadeIn").value||0,fo=+$("fadeOut").value||0;
+if(fi>0&&elapsed<fi)alpha=Math.min(alpha,elapsed/fi);
+if(fo>0&&elapsed>total-fo)alpha=Math.min(alpha,Math.max(0,(total-elapsed)/fo));
+c.save();c.globalAlpha=Math.max(0,Math.min(1,alpha));
+c.fillStyle="#000";c.fillRect(0,0,w,h);
+c.filter=$("videoFilter").value;c.drawImage(video,(w-dw)/2,(h-dh)/2,dw,dh);c.filter="none";
+const caption=$("videoCaption").value;
+if(caption){
+const size=+$("captionSize").value||30;
+c.font="bold "+size+"px Arial";c.textAlign="center";c.textBaseline="middle";
+c.fillStyle=$("captionColor").value;c.shadowColor="#000";c.shadowBlur=5;
+const y=$("captionPosition").value==="top"?h*.12:$("captionPosition").value==="center"?h*.5:h*.88;
+c.fillText(caption,w/2,y,w*.9);
 }
-
+const sticker=$("videoSticker").value;
+if(sticker){c.font="50px Arial";c.textAlign="right";c.fillText(sticker,w*.92,h*.15);}
+c.restore();
+}
 async function prepareAudio(stream){
-  try{
-    if(!audioContext)audioContext=new AudioContext();
-
-    if(!videoSourceNode){
-      videoSourceNode=audioContext.createMediaElementSource(video);
-      videoGainNode=audioContext.createGain();
-      videoSourceNode.connect(videoGainNode);
-      videoGainNode.connect(audioContext.destination);
-    }
-
-    videoGainNode.gain.value=(+$("videoVolume").value)/100;
-
-    if(musicUrl&&!musicSourceNode){
-      musicSourceNode=audioContext.createMediaElementSource($("musicPreview"));
-      musicGainNode=audioContext.createGain();
-      musicSourceNode.connect(musicGainNode);
-      musicGainNode.connect(audioContext.destination);
-    }
-
-    if(musicGainNode){
-      musicGainNode.gain.value=(+$("musicVolume").value)/100;
-    }
-
-    const destination=audioContext.createMediaStreamDestination();
-    videoGainNode.connect(destination);
-    if(musicGainNode)musicGainNode.connect(destination);
-    destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-    await audioContext.resume();
-  }catch(err){
-    console.warn("Audio export unavailable:",err);
-  }
+try{
+if(!audioContext)audioContext=new AudioContext();
+if(!videoSourceNode){
+videoSourceNode=audioContext.createMediaElementSource(video);
+videoGainNode=audioContext.createGain();
+videoSourceNode.connect(videoGainNode);videoGainNode.connect(audioContext.destination);
 }
-
+videoGainNode.gain.value=(+$("videoVolume").value)/100;
+if(musicUrl&&!musicSourceNode){
+musicSourceNode=audioContext.createMediaElementSource($("musicPreview"));
+musicGainNode=audioContext.createGain();
+musicSourceNode.connect(musicGainNode);musicGainNode.connect(audioContext.destination);
+}
+if(musicGainNode)musicGainNode.gain.value=(+$("musicVolume").value)/100;
+const destination=audioContext.createMediaStreamDestination();
+videoGainNode.connect(destination);
+if(musicGainNode)musicGainNode.connect(destination);
+destination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+await audioContext.resume();
+}catch(err){console.warn("Audio export unavailable:",err);}
+}
 window.exportVideo=async()=>{
-  if(!clips.length)return alert("Pehle videos upload karo.");
-  if(recording)return;
-  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
-    return alert("Updated Chrome ya Edge mein try karo.");
-  }
-
-  recording=true;
-  $("videoStatus").textContent="Preparing video export...";
-
-  const [w,h]=getExportSize();
-  const c=document.createElement("canvas");
-  c.width=w;c.height=h;
-  const cx=c.getContext("2d");
-  const stream=c.captureStream(30);
-
-  await prepareAudio(stream);
-
-  const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-    ?"video/webm;codecs=vp9,opus":"video/webm";
-
-  let recorder;
-  try{
-    recorder=new MediaRecorder(stream,{mimeType:mime});
-  }catch(err){
-    recording=false;
-    return alert("Video export start nahi ho paya.");
-  }
-
-  const chunks=[];
-  recorder.ondataavailable=e=>{
-    if(e.data&&e.data.size)chunks.push(e.data);
-  };
-
-  recorder.onstop=()=>{
-    recording=false;
-    $("musicPreview").pause();
-    video.pause();
-    const blob=new Blob(chunks,{type:"video/webm"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download="sangram-video-project.webm";
-    a.click();
-    $("videoStatus").textContent="Export complete! WebM video downloaded.";
-    stream.getTracks().forEach(t=>t.stop());
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  };
-
-  recorder.onerror=e=>{
-    console.error(e);
-    recording=false;
-    $("videoStatus").textContent="Export error. Try shorter clips.";
-  };
-
-  recorder.start(500);
-  $("videoStatus").textContent="Exporting all clips... Please wait.";
-
-  try{
-    if(musicUrl){
-      $("musicPreview").currentTime=0;
-      $("musicPreview").play().catch(()=>{});
-    }
-
-    for(let i=0;i<clips.length;i++){
-      const clip=clips[i];
-      selectedClip=i;
-      video.pause();
-      video.src=clip.url;
-      video.load();
-      await waitForVideoMetadata();
-
-      await new Promise(resolve=>{
-        const onSeek=()=>{
-          video.removeEventListener("seeked",onSeek);
-          resolve();
-        };
-        video.addEventListener("seeked",onSeek,{once:true});
-        video.currentTime=clip.start;
-      });
-
-      video.playbackRate=+$("videoSpeed").value||1;
-      await video.play();
-
-      await new Promise(resolve=>{
-        let done=false;
-        const stop=()=>{
-          if(done)return;
-          done=true;
-          video.pause();
-          resolve();
-        };
-
-        video.addEventListener("ended",stop,{once:true});
-
-        const draw=()=>{
-          if(done)return;
-          if(video.currentTime>=clip.end||video.ended){
-            stop();return;
-          }
-          const elapsed=video.currentTime-clip.start;
-          drawVideoFrame(cx,w,h,elapsed,clipDuration(clip));
-          requestAnimationFrame(draw);
-        };
-        draw();
-      });
-    }
-
-    if(recorder.state==="recording")recorder.stop();
-  }catch(err){
-    console.error(err);
-    if(recorder.state==="recording")recorder.stop();
-    $("videoStatus").textContent="Export mein problem aayi. Chhote clips try karo.";
-  }
+if(!clips.length)return alert("Pehle videos upload karo.");
+if(recording)return;
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert("Updated Chrome ya Edge mein try karo.");
+recording=true;$("videoStatus").textContent="Preparing video export...";
+const [w,h]=getExportSize(),c=document.createElement("canvas");
+c.width=w;c.height=h;const cx=c.getContext("2d");
+const stream=c.captureStream(30);
+await prepareAudio(stream);
+const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
+let recorder;
+try{recorder=new MediaRecorder(stream,{mimeType:mime});}
+catch(err){recording=false;return alert("Video export start nahi ho paya.");}
+const chunks=[];
+recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+recorder.onstop=()=>{
+recording=false;$("musicPreview").pause();video.pause();
+const blob=new Blob(chunks,{type:"video/webm"}),url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="sangram-video-project.webm";a.click();
+$("videoStatus").textContent="Export complete! WebM video downloaded.";
+stream.getTracks().forEach(t=>t.stop());setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+recorder.onerror=e=>{
+console.error(e);recording=false;$("videoStatus").textContent="Export error. Try shorter clips.";
+};
+recorder.start(500);$("videoStatus").textContent="Exporting all clips... Please wait.";
+try{
+if(musicUrl){$("musicPreview").currentTime=0;$("musicPreview").play().catch(()=>{});}
+for(let i=0;i<clips.length;i++){
+const clip=clips[i];selectedClip=i;video.pause();video.src=clip.url;video.load();
+await waitForVideoMetadata();
+await new Promise(resolve=>{
+const onSeek=()=>{video.removeEventListener("seeked",onSeek);resolve();};
+video.addEventListener("seeked",onSeek,{once:true});video.currentTime=clip.start;
+});
+video.playbackRate=+$("videoSpeed").value||1;await video.play();
+await new Promise(resolve=>{
+let done=false;
+const stop=()=>{if(done)return;done=true;video.pause();resolve();};
+video.addEventListener("ended",stop,{once:true});
+const draw=()=>{
+if(done)return;
+if(video.currentTime>=clip.end||video.ended){stop();return;}
+const elapsed=video.currentTime-clip.start;
+drawVideoFrame(cx,w,h,elapsed,clipDuration(clip));
+requestAnimationFrame(draw);
+};
+draw();
+});
+}
+if(recorder.state==="recording")recorder.stop();
+}catch(err){
+console.error(err);if(recorder.state==="recording")recorder.stop();
+$("videoStatus").textContent="Export mein problem aayi. Chhote clips try karo.";
+}
 };
 
 /* ONLINE TOOLS */
-
 window.makeQR=()=>{
-  let v=$("qrText").value.trim();
-  if(!v)return alert("Enter text or URL.");
-  let u="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);
-  $("qrResult").innerHTML=`<img src="${u}" width="220" alt="QR Code"><br><a href="${u}" target="_blank">Open / Download QR</a>`;
+let v=$("qrText").value.trim();if(!v)return alert("Enter text or URL.");
+let u="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(v);
+$("qrResult").innerHTML=`<img src="${u}" width="220" alt="QR Code"><br><a href="${u}" target="_blank">Open / Download QR</a>`;
 };
-
 window.resizeImage=()=>{
-  let f=$("resizeFile").files[0];
-  if(!f)return alert("Choose image.");
-  let im=new Image();
-  im.onload=()=>{
-    let c=document.createElement("canvas");
-    c.width=+$("resizeWidth").value;
-    c.height=+$("resizeHeight").value;
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    let a=document.createElement("a");
-    a.download="resized-image.png";
-    a.href=c.toDataURL();
-    a.click();
-  };
-  im.src=URL.createObjectURL(f);
+let f=$("resizeFile").files[0];if(!f)return alert("Choose image.");
+let im=new Image();
+im.onload=()=>{
+let c=document.createElement("canvas");
+c.width=+$("resizeWidth").value;c.height=+$("resizeHeight").value;
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+let a=document.createElement("a");a.download="resized-image.png";
+a.href=c.toDataURL();a.click();
 };
-
+im.src=URL.createObjectURL(f);
+};
 function esc(s){
-  return String(s||"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
 window.makeResume=()=>{
-  let n=$("resumeName").value;
-  if(!n)return alert("Enter name.");
-  let w=window.open("","_blank");
-  if(!w)return alert("Allow pop-ups.");
-  w.document.write(`<html><head><title>Resume</title><style>body{font-family:Arial;padding:35px}h1{color:#183d75}h2{border-bottom:1px solid #aaa}</style></head><body><h1>${esc(n)}</h1><p>${esc($("resumePhone").value)} | ${esc($("resumeEmail").value)}</p><h2>Education</h2><p>${esc($("resumeEducation").value)}</p><h2>Skills</h2><p>${esc($("resumeSkills").value)}</p><script>onload=()=>print()<\/script></body></html>`);
-  w.document.close();
+let n=$("resumeName").value;if(!n)return alert("Enter name.");
+let w=window.open("","_blank");if(!w)return alert("Allow pop-ups.");
+w.document.write(`<html><head><title>Resume</title><style>body{font-family:Arial;padding:35px}h1{color:#183d75}h2{border-bottom:1px solid #aaa}</style></head><body><h1>${esc(n)}</h1><p>${esc($("resumePhone").value)} | ${esc($("resumeEmail").value)}</p><h2>Education</h2><p>${esc($("resumeEducation").value)}</p><h2>Skills</h2><p>${esc($("resumeSkills").value)}</p><script>onload=()=>print()<\/script></body></html>`);
+w.document.close();
 };
-
 window.makeID=()=>{
-  let n=$("idName").value;
-  if(!n)return alert("Enter student name.");
-  $("idResult").innerHTML=`<div style="background:white;color:#17294c;padding:14px;margin-top:10px;text-align:center;border-radius:8px"><h3>${esc($("idSchool").value||"Student ID Card")}</h3><hr><h2>${esc(n)}</h2><p>Roll: ${esc($("idRoll").value)}</p><p>Class: ${esc($("idClass").value)}</p><button onclick="print()">Print Card</button></div>`;
+let n=$("idName").value;if(!n)return alert("Enter student name.");
+$("idResult").innerHTML=`<div style="background:white;color:#17294c;padding:14px;margin-top:10px;text-align:center;border-radius:8px"><h3>${esc($("idSchool").value||"Student ID Card")}</h3><hr><h2>${esc(n)}</h2><p>Roll: ${esc($("idRoll").value)}</p><p>Class: ${esc($("idClass").value)}</p><button onclick="print()">Print Card</button></div>`;
 };
 </script>
 </body>
