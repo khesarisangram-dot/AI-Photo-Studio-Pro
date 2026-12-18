@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sangram AI Photo Studio Pro</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
@@ -46,6 +47,7 @@ small{color:#aab8cc}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.canvasWrap{height:400px}}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -61,7 +63,7 @@ small{color:#aab8cc}
 <button onclick="showTab('idcard')">ID Card Maker</button>
 <button onclick="showTab('collage')">Collage Maker</button>
 <button onclick="showTab('compress')">Compressor</button>
-<button onclick="showTab('convert')">Converter</button>
+<button onclick="showTab('convert')">PDF / PNG Converter</button>
 <button onclick="showTab('resize')">Resizer</button>
 <button onclick="showTab('qr')">QR Maker</button>
 <button onclick="showTab('odisha')">🏛️ Odisha Government Services</button>
@@ -83,6 +85,7 @@ small{color:#aab8cc}
 
 <div class="layout">
 <aside>
+
 <div class="panel">
 <h3>Photo Movement</h3>
 <label>Zoom</label>
@@ -171,6 +174,7 @@ small{color:#aab8cc}
 <input id="bgUpload" type="file" accept="image/*">
 <button onclick="clearBackground()">Remove Background Image</button>
 </div>
+
 </aside>
 
 <div class="workspace">
@@ -241,6 +245,7 @@ small{color:#aab8cc}
 </select>
 </div>
 </div>
+
 <div class="panel">
 <div id="videoStatus" class="status">WebM export supported in compatible browsers.</div>
 <small>MP4 export ke liye additional rendering backend chahiye. WebM export real-time recording hai.</small>
@@ -339,18 +344,40 @@ small{color:#aab8cc}
 </div>
 </section>
 
-<!-- CONVERTER -->
+<!-- PDF / PNG CONVERTER -->
 <section id="convert" class="hidden">
 <div class="panel">
-<h2>Image Converter</h2>
-<input id="convertFile" type="file" accept="image/*">
-<label>Convert To</label>
-<select id="convertFormat">
-<option value="image/png">PNG</option>
-<option value="image/jpeg">JPG</option>
-<option value="image/webp">WebP</option>
+<h2>📄 PDF to PNG Converter</h2>
+<p>PDF upload karo. Har page alag PNG image mein convert hoga.</p>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<label>PNG Quality / Resolution</label>
+<select id="pdfScale">
+<option value="1">Normal</option>
+<option value="1.5" selected>High Quality</option>
+<option value="2">Very High Quality</option>
 </select>
-<button onclick="convertImage()">Convert & Download</button>
+<button onclick="pdfToPNG()">Convert PDF to PNG</button>
+<div id="pdfStatus" class="status"></div>
+<div id="pdfPreview" class="grid"></div>
+
+<hr style="border-color:#40516e;margin:25px 0">
+
+<h2>🖼️ PNG to PDF Converter</h2>
+<p>Ek ya multiple PNG images select karke ek PDF file banao.</p>
+<input id="pngFiles" type="file" accept="image/png,.png" multiple>
+<label>PDF Page Size</label>
+<select id="pngPageSize">
+<option value="a4">A4</option>
+<option value="letter">Letter</option>
+<option value="fit">Image Original Size</option>
+</select>
+<label>Page Orientation</label>
+<select id="pngOrientation">
+<option value="portrait">Portrait</option>
+<option value="landscape">Landscape</option>
+</select>
+<button onclick="pngToPDF()">Convert PNG to PDF</button>
+<div id="pngStatus" class="status"></div>
 </div>
 </section>
 
@@ -453,7 +480,6 @@ small{color:#aab8cc}
 
 </main>
 
-<!-- FOOTER -->
 <footer>
 <h2>Sangram AI Photo Studio Pro</h2>
 <p>Free Online Photo Editing, Video Editing & Odisha Government Service Links</p>
@@ -468,8 +494,18 @@ small{color:#aab8cc}
 <p style="color:#9eabc0">© 2026 Sangram AI Photo Studio Pro. All Rights Reserved.</p>
 </footer>
 
+<!-- PDF LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <script>
 const E=id=>document.getElementById(id);
+
+if(window.pdfjsLib){
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
 const canvas=E('canvas'),ctx=canvas.getContext('2d');
 let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
 let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
@@ -481,13 +517,16 @@ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 E(id).classList.remove('hidden');
 window.scrollTo({top:0,behavior:'smooth'});
 }
+
 function status(t){E('status').textContent=t}
+
 function loadImage(src,cb){
 let im=new Image();
 im.onload=()=>cb(im);
 im.onerror=()=>status('Image load failed.');
 im.src=src;
 }
+
 function snapshot(){
 try{
 history.push(canvas.toDataURL());
@@ -495,10 +534,16 @@ if(history.length>15)history.shift();
 future=[];
 }catch(e){}
 }
+
 function draw(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
+
 if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
-else{ctx.fillStyle='#dce4ed';ctx.fillRect(0,0,canvas.width,canvas.height)}
+else{
+ctx.fillStyle='#dce4ed';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
 if(photo){
 let w=photo.width,h=photo.height,fit=Math.min(850/w,600/h);
 ctx.save();
@@ -509,118 +554,219 @@ ctx.filter=`brightness(${E('brightness').value}%) contrast(${E('contrast').value
 ctx.drawImage(photo,-w*fit/2,-h*fit/2,w*fit,h*fit);
 ctx.restore();
 }
+
 ctx.filter='none';
+
 objects.forEach(o=>{
 ctx.font=`${o.size}px Arial`;
 ctx.fillStyle=o.color;
 ctx.fillText(o.text,o.x,o.y);
 });
+
 ink.forEach(p=>{
-ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.lineCap='round';
-ctx.beginPath();ctx.moveTo(p.x1,p.y1);ctx.lineTo(p.x2,p.y2);ctx.stroke();
+ctx.strokeStyle=p.color;
+ctx.lineWidth=p.size;
+ctx.lineCap='round';
+ctx.beginPath();
+ctx.moveTo(p.x1,p.y1);
+ctx.lineTo(p.x2,p.y2);
+ctx.stroke();
 });
+
 if(frame){
-ctx.strokeStyle='#e8c56b';ctx.lineWidth=20;
+ctx.strokeStyle='#e8c56b';
+ctx.lineWidth=20;
 ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
 }
+
 if(cropRect){
-ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;
+ctx.strokeStyle='#00e5ff';
+ctx.lineWidth=3;
 ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
 }
 }
+
 E('upload').onchange=e=>{
-let f=e.target.files[0];if(!f)return;
+let f=e.target.files[0];
+if(!f)return;
 loadImage(URL.createObjectURL(f),im=>{
 photo=im;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
 objects=[];ink=[];E('zoom').value=100;
 draw();snapshot();status('Photo uploaded.');
 });
 };
+
 function move(dx,dy){x+=dx;y+=dy;draw()}
 function rotate(a){angle=(angle+a)%360;draw()}
 function flipX(){fx*=-1;draw()}
 function flipY(){fy*=-1;draw()}
+
 E('zoom').oninput=e=>{scale=Number(e.target.value)/100;draw()};
+
 ['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).oninput=draw);
+
 function preset(p){
-['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).value=['brightness','contrast','saturation'].includes(id)?100:0);
+['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>{
+E(id).value=['brightness','contrast','saturation'].includes(id)?100:0;
+});
 if(p==='vivid'){E('saturation').value=160;E('contrast').value=120}
 if(p==='vintage'){E('sepia').value=55;E('contrast').value=90}
 if(p==='bw')E('gray').value=100;
 draw();
 }
+
 function resetPhoto(){
-photo=null;bg=null;objects=[];ink=[];scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
-E('zoom').value=100;draw();status('Editor reset.');
+photo=null;bg=null;objects=[];ink=[];
+scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
+E('zoom').value=100;
+draw();status('Editor reset.');
 }
+
 function restore(url){
 let im=new Image();
-im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)};
+im.onload=()=>{
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(im,0,0,canvas.width,canvas.height);
+};
 im.src=url;
 }
-function undo(){if(!history.length)return;future.push(canvas.toDataURL());restore(history.pop())}
-function redo(){if(!future.length)return;history.push(canvas.toDataURL());restore(future.pop())}
+
+function undo(){
+if(!history.length)return;
+future.push(canvas.toDataURL());
+restore(history.pop());
+}
+
+function redo(){
+if(!future.length)return;
+history.push(canvas.toDataURL());
+restore(future.pop());
+}
+
 function downloadPhoto(){
 draw();
 let a=document.createElement('a');
-a.download='sangram-photo.png';a.href=canvas.toDataURL('image/png');a.click();
+a.download='sangram-photo.png';
+a.href=canvas.toDataURL('image/png');
+a.click();
 }
+
 function addText(){
-let t=E('textInput').value;if(!t)return;
-objects.push({text:t,color:E('textColor').value,size:Number(E('textSize').value)||40,x:canvas.width/2,y:canvas.height/2});
+let t=E('textInput').value;
+if(!t)return;
+objects.push({
+text:t,color:E('textColor').value,
+size:Number(E('textSize').value)||40,
+x:canvas.width/2,y:canvas.height/2
+});
 draw();snapshot();
 }
+
 function addSticker(t){
-objects.push({text:t,color:'#fff',size:60,x:canvas.width/2,y:canvas.height/2});
+objects.push({
+text:t,color:'#fff',size:60,
+x:canvas.width/2,y:canvas.height/2
+});
 draw();snapshot();
 }
-function toggleDraw(){drawingOn=!drawingOn;eraseOn=false;status(drawingOn?'Drawing enabled':'Drawing disabled')}
-function toggleErase(){eraseOn=!eraseOn;drawingOn=false;status(eraseOn?'Eraser enabled':'Eraser disabled')}
+
+function toggleDraw(){
+drawingOn=!drawingOn;eraseOn=false;
+status(drawingOn?'Drawing enabled':'Drawing disabled');
+}
+
+function toggleErase(){
+eraseOn=!eraseOn;drawingOn=false;
+status(eraseOn?'Eraser enabled':'Eraser disabled');
+}
+
 function clearDrawing(){ink=[];draw();snapshot()}
 function addFrame(){frame=true;draw();snapshot()}
 function clearFrame(){frame=false;draw();snapshot()}
-function startCrop(){cropMode=true;cropRect=null;status('Drag over canvas to select crop area.')}
-function applyCrop(){
-if(!cropRect||cropRect.w<5||cropRect.h<5)return status('Select crop area first.');
-let r=cropRect,temp=document.createElement('canvas');
-temp.width=Math.round(r.w);temp.height=Math.round(r.h);
-temp.getContext('2d').drawImage(canvas,r.x,r.y,r.w,r.h,0,0,temp.width,temp.height);
-canvas.width=temp.width;canvas.height=temp.height;ctx.drawImage(temp,0,0);
-photo=null;bg=null;objects=[];ink=[];cropRect=null;cropMode=false;snapshot();status('Crop applied.');
+
+function startCrop(){
+cropMode=true;cropRect=null;
+status('Drag over canvas to select crop area.');
 }
+
+function applyCrop(){
+if(!cropRect||cropRect.w<5||cropRect.h<5)
+return status('Select crop area first.');
+
+let r=cropRect,temp=document.createElement('canvas');
+temp.width=Math.round(r.w);
+temp.height=Math.round(r.h);
+temp.getContext('2d').drawImage(
+canvas,r.x,r.y,r.w,r.h,0,0,temp.width,temp.height
+);
+
+canvas.width=temp.width;
+canvas.height=temp.height;
+ctx.drawImage(temp,0,0);
+photo=null;bg=null;objects=[];ink=[];
+cropRect=null;cropMode=false;
+snapshot();status('Crop applied.');
+}
+
 function resizePhoto(){
 let w=Number(E('newW').value),h=Number(E('newH').value);
-if(w<50||h<50||w>5000||h>5000)return status('Enter dimensions between 50 and 5000.');
-canvas.width=w;canvas.height=h;draw();snapshot();status('Canvas resized.');
+if(w<50||h<50||w>5000||h>5000)
+return status('Enter dimensions between 50 and 5000.');
+canvas.width=w;canvas.height=h;
+draw();snapshot();status('Canvas resized.');
 }
+
 function pointerPos(e){
 let r=canvas.getBoundingClientRect();
-return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+return{
+x:(e.clientX-r.left)*canvas.width/r.width,
+y:(e.clientY-r.top)*canvas.height/r.height
+};
 }
+
 canvas.addEventListener('pointerdown',e=>{
 let p=pointerPos(e);last=p;
-if(cropMode){cropStart=p;cropRect={x:p.x,y:p.y,w:0,h:0}}
-else painting=true;
+if(cropMode){
+cropStart=p;
+cropRect={x:p.x,y:p.y,w:0,h:0};
+}else painting=true;
 canvas.setPointerCapture(e.pointerId);
 });
+
 canvas.addEventListener('pointermove',e=>{
 let p=pointerPos(e);
+
 if(cropStart){
-cropRect={x:Math.min(cropStart.x,p.x),y:Math.min(cropStart.y,p.y),w:Math.abs(p.x-cropStart.x),h:Math.abs(p.y-cropStart.y)};
+cropRect={
+x:Math.min(cropStart.x,p.x),
+y:Math.min(cropStart.y,p.y),
+w:Math.abs(p.x-cropStart.x),
+h:Math.abs(p.y-cropStart.y)
+};
 draw();return;
 }
+
 if(!painting)return;
+
 if(drawingOn||eraseOn){
-ink.push({x1:last.x,y1:last.y,x2:p.x,y2:p.y,color:eraseOn?'#dce4ed':E('drawColor').value,size:Number(E('brushSize').value)});
+ink.push({
+x1:last.x,y1:last.y,x2:p.x,y2:p.y,
+color:eraseOn?'#dce4ed':E('drawColor').value,
+size:Number(E('brushSize').value)
+});
 draw();
-}else{x+=p.x-last.x;y+=p.y-last.y;draw()}
+}else{
+x+=p.x-last.x;y+=p.y-last.y;draw();
+}
 last=p;
 });
+
 canvas.addEventListener('pointerup',()=>{
 painting=false;cropStart=null;
 if(cropMode)status('Crop selected. Press Apply Crop.');
 else snapshot();
 });
+
 async function removeBackground(){
 if(!photo)return status('Upload a photo first.');
 status('Loading AI background removal model...');
@@ -631,8 +777,11 @@ let result=await removeBackground(blob);
 loadImage(URL.createObjectURL(result),im=>{
 photo=im;draw();snapshot();status('AI background removed.');
 });
-}catch(e){status('AI removal failed. Check internet and browser memory.')}
+}catch(e){
+status('AI removal failed. Check internet and browser memory.');
 }
+}
+
 function clearBackground(){bg=null;draw();snapshot()}
 
 /* BACKGROUND GALLERY */
@@ -666,7 +815,7 @@ const bgData=[
 ['Desert Sunset','photo-1509316785289-025f5b846b35'],
 ['Waterfall','photo-1432405972618-c60b0225b8f9'],
 ['River View','photo-1437482078695-73f5ca6c96e2'],
-['Lake Mountain','photo-1501785888041-af3ef285b470'],
+['Lake Mountain','photo-1501785888041-af3ef2855b470'],
 ['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
 ['Green Hills','photo-1470770841072-f978cf4d019e'],
 ['Stone Beach','photo-1519046904884-53103b34b206'],
@@ -712,19 +861,27 @@ const bgData=[
 ['Golden Sunset','photo-1472120435266-53107fd0c44a'],
 ['Green Landscape','photo-1470770841072-f978cf4d019e']
 ];
+
 bgData.forEach(([name,id])=>{
 let url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
 let b=document.createElement('button');
 b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
 b.textContent=name;
-b.onclick=()=>loadImage(url,im=>{bg=im;draw();snapshot();status(name+' selected.')});
+b.onclick=()=>loadImage(url,im=>{
+bg=im;draw();snapshot();status(name+' selected.');
+});
 E('backgrounds').appendChild(b);
 });
+
 E('backgroundCount').textContent=bgData.length+' Background Options';
+
 E('bgUpload').onchange=e=>{
-let f=e.target.files[0];if(!f)return;
-loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom background added.')});
+let f=e.target.files[0];
+if(!f)return;
+loadImage(URL.createObjectURL(f),im=>{
+bg=im;draw();snapshot();status('Custom background added.');
+});
 };
 
 /* VIDEO TIMELINE */
@@ -733,14 +890,22 @@ let clips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=nu
 
 E('videoUpload').onchange=e=>{
 [...e.target.files].forEach(file=>{
-clips.push({file,url:URL.createObjectURL(file),name:file.name,start:0,end:null,duration:0});
+clips.push({
+file,url:URL.createObjectURL(file),name:file.name,
+start:0,end:null,duration:0
+});
 });
 renderTimeline();
 if(selected<0&&clips.length)selectClip(0);
 };
+
 function renderTimeline(){
-let box=E('videoTimeline');box.innerHTML='';
-if(!clips.length){box.textContent='Upload videos to start.';return}
+let box=E('videoTimeline');
+box.innerHTML='';
+if(!clips.length){
+box.textContent='Upload videos to start.';
+return;
+}
 clips.forEach((c,i)=>{
 let d=document.createElement('div');
 d.className='clip'+(i===selected?' selected':'');
@@ -749,143 +914,220 @@ d.onclick=()=>selectClip(i);
 box.appendChild(d);
 });
 }
+
 function selectClip(i){
 if(i<0||i>=clips.length)return;
-selected=i;let c=clips[i];
+selected=i;
+let c=clips[i];
 vp.pause();vp.src=c.url;vp.load();
 vp.onloadedmetadata=()=>{
-c.duration=vp.duration;if(c.end===null)c.end=vp.duration;
-E('videoStart').value=c.start;E('videoEnd').value=c.end;
+c.duration=vp.duration;
+if(c.end===null)c.end=vp.duration;
+E('videoStart').value=c.start;
+E('videoEnd').value=c.end;
 renderTimeline();
 };
 renderTimeline();
 }
+
 function applyTrim(){
 if(selected<0)return alert('Select a clip first.');
-let c=clips[selected],s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
+let c=clips[selected];
+let s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
 if(s<0||e<=s||e>c.duration)return alert('Trim times check karein.');
 c.start=s;c.end=e;vp.currentTime=s;renderTimeline();
 }
+
 function splitClip(){
 if(selected<0)return;
 let c=clips[selected],t=vp.currentTime;
-if(t<=c.start+.1||t>=c.end-.1)return alert('Playhead ko clip ke beech mein rakhein.');
-let second={...c,start:t};c.end=t;
-clips.splice(selected+1,0,second);renderTimeline();
+if(t<=c.start+.1||t>=c.end-.1)
+return alert('Playhead ko clip ke beech mein rakhein.');
+let second={...c,start:t};
+c.end=t;
+clips.splice(selected+1,0,second);
+renderTimeline();
 }
+
 function moveClip(dir){
 if(selected<0)return;
-let n=selected+dir;if(n<0||n>=clips.length)return;
+let n=selected+dir;
+if(n<0||n>=clips.length)return;
 [clips[selected],clips[n]]=[clips[n],clips[selected]];
 selected=n;renderTimeline();selectClip(n);
 }
+
 function removeClip(){
 if(selected<0)return;
 URL.revokeObjectURL(clips[selected].url);
-clips.splice(selected,1);selected=Math.min(selected,clips.length-1);
+clips.splice(selected,1);
+selected=Math.min(selected,clips.length-1);
 if(selected>=0)selectClip(selected);
-else{vp.pause();vp.removeAttribute('src');vp.load()}
+else{
+vp.pause();vp.removeAttribute('src');vp.load();
+}
 renderTimeline();
 }
+
 function clearTimeline(){
-pauseTimeline();clips.forEach(c=>URL.revokeObjectURL(c.url));
-clips=[];selected=-1;vp.removeAttribute('src');vp.load();renderTimeline();
+pauseTimeline();
+clips.forEach(c=>URL.revokeObjectURL(c.url));
+clips=[];selected=-1;
+vp.removeAttribute('src');vp.load();
+renderTimeline();
 }
+
 function pauseTimeline(){
-playing=false;playToken++;vp.pause();E('musicPlayer').pause();
+playing=false;playToken++;
+vp.pause();E('musicPlayer').pause();
 }
+
 async function playTimeline(){
 if(!clips.length)return alert('Upload videos first.');
-playing=true;let token=++playToken;
+playing=true;
+let token=++playToken;
+
 for(let i=Math.max(0,selected);i<clips.length&&playing&&token===playToken;i++){
-selected=i;renderTimeline();let c=clips[i];
+selected=i;renderTimeline();
+let c=clips[i];
+
 await new Promise(resolve=>{
 vp.pause();vp.src=c.url;
 vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
-if(musicEnabled&&E('musicPlayer').src){E('musicPlayer').currentTime=0;E('musicPlayer').play().catch(()=>{})}
+vp.currentTime=c.start;
+vp.playbackRate=Number(E('videoSpeed').value);
+
+if(musicEnabled&&E('musicPlayer').src){
+E('musicPlayer').currentTime=0;
+E('musicPlayer').play().catch(()=>{});
+}
+
 await vp.play().catch(()=>{});
-vp.ontimeupdate=()=>{if(vp.currentTime>=c.end){vp.pause();resolve()}};
+vp.ontimeupdate=()=>{
+if(vp.currentTime>=c.end){
+vp.pause();resolve();
+}
+};
 vp.onended=resolve;
 };
 });
 }
-playing=false;E('musicPlayer').pause();
+playing=false;
+E('musicPlayer').pause();
 }
-E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
+
+E('videoSpeed').onchange=()=>{
+vp.playbackRate=Number(E('videoSpeed').value);
+};
+
 E('musicUpload').onchange=e=>{
-let f=e.target.files[0];if(!f)return;
+let f=e.target.files[0];
+if(!f)return;
 E('musicPlayer').src=URL.createObjectURL(f);
 };
+
 function toggleMusic(){
 musicEnabled=!musicEnabled;
 if(!musicEnabled)E('musicPlayer').pause();
 }
+
 function addVideoTitle(){
 E('videoTitle').textContent=E('videoText').value;
 E('videoTitle').style.color=E('videoTextColor').value;
 }
+
 function clearVideoTitle(){E('videoTitle').textContent=''}
+
 async function exportVideo(){
 if(!clips.length)return alert('Upload video first.');
 if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)
 return alert('Use updated Chrome or Edge for WebM recording.');
+
 pauseTimeline();
-let out=document.createElement('canvas');out.width=1280;out.height=720;
+
+let out=document.createElement('canvas');
+out.width=1280;out.height=720;
 let ox=out.getContext('2d'),stream=out.captureStream(30);
-let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
-try{recorder=new MediaRecorder(stream,{mimeType:mime})}
-catch(e){return alert('Recorder error: '+e.message)}
+let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+?'video/webm;codecs=vp9':'video/webm';
+
+try{
+recorder=new MediaRecorder(stream,{mimeType:mime});
+}catch(e){
+return alert('Recorder error: '+e.message);
+}
+
 recordParts=[];
-recorder.ondataavailable=e=>{if(e.data.size)recordParts.push(e.data)};
+recorder.ondataavailable=e=>{
+if(e.data.size)recordParts.push(e.data);
+};
+
 recorder.onstop=()=>{
 let blob=new Blob(recordParts,{type:'video/webm'});
-let url=URL.createObjectURL(blob),a=document.createElement('a');
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
 a.href=url;a.download='sangram-edited-video.webm';a.click();
 setTimeout(()=>URL.revokeObjectURL(url),30000);
 E('videoStatus').textContent='WebM export completed.';
 };
+
 recorder.start();
 let title=E('videoTitle').textContent;
+
 for(let c of clips){
 await new Promise(resolve=>{
 vp.pause();vp.src=c.url;
 vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
+vp.currentTime=c.start;
+vp.playbackRate=Number(E('videoSpeed').value);
 await vp.play().catch(()=>{});
+
 function render(){
-ox.fillStyle='#000';ox.fillRect(0,0,out.width,out.height);
+ox.fillStyle='#000';
+ox.fillRect(0,0,out.width,out.height);
 let vw=vp.videoWidth||16,vh=vp.videoHeight||9;
 let s=Math.min(out.width/vw,out.height/vh);
 let w=vw*s,h=vh*s;
 ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);
+
 if(title){
-ox.font='bold 46px Arial';ox.textAlign='center';
-ox.lineWidth=4;ox.strokeStyle='#000';
+ox.font='bold 46px Arial';
+ox.textAlign='center';
+ox.lineWidth=4;
+ox.strokeStyle='#000';
 ox.strokeText(title,out.width/2,90);
 ox.fillStyle=E('videoTextColor').value;
 ox.fillText(title,out.width/2,90);
 }
-if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
+
+if(vp.currentTime>=c.end||vp.ended){
+vp.pause();resolve();return;
+}
 requestAnimationFrame(render);
 }
 render();
 };
 });
 }
-recorder.stop();vp.pause();
+recorder.stop();
+vp.pause();
 }
 
 /* PASSPORT */
 function makePassport(){
-let f=E('passFile').files[0];if(!f)return alert('Photo select karein.');
+let f=E('passFile').files[0];
+if(!f)return alert('Photo select karein.');
 let parts=E('passSize').value.split(',').map(Number);
+
 loadImage(URL.createObjectURL(f),im=>{
 let out=E('passCanvas'),cx=out.getContext('2d');
-cx.fillStyle=E('passBg').value;cx.fillRect(0,0,out.width,out.height);
+cx.fillStyle=E('passBg').value;
+cx.fillRect(0,0,out.width,out.height);
 let w=130,h=w/(parts[0]/parts[1]);
+
 for(let i=0;i<8;i++){
-let xx=25+(i%4)*165,yy=25+Math.floor(i/4)*420;
+let xx=25+(i%4)*165;
+let yy=25+Math.floor(i/4)*420;
 cx.drawImage(im,xx,yy,w,h);
 }
 });
@@ -893,15 +1135,23 @@ cx.drawImage(im,xx,yy,w,h);
 
 /* ID CARD */
 function makeID(){
-let f=E('idPhoto').files[0];if(!f)return alert('Photo select karein.');
+let f=E('idPhoto').files[0];
+if(!f)return alert('Photo select karein.');
+
 loadImage(URL.createObjectURL(f),im=>{
-let out=E('idCanvas'),cx=out.getContext('2d'),colour=E('idColour').value;
-cx.fillStyle='#fff';cx.fillRect(0,0,out.width,out.height);
-cx.fillStyle=colour;cx.fillRect(0,0,out.width,120);
-cx.fillStyle='#fff';cx.font='bold 38px Arial';
+let out=E('idCanvas'),cx=out.getContext('2d');
+let colour=E('idColour').value;
+
+cx.fillStyle='#fff';
+cx.fillRect(0,0,out.width,out.height);
+cx.fillStyle=colour;
+cx.fillRect(0,0,out.width,120);
+cx.fillStyle='#fff';
+cx.font='bold 38px Arial';
 cx.fillText(E('idOrg').value||'ORGANISATION',35,75);
 cx.drawImage(im,45,160,230,300);
-cx.fillStyle='#111';cx.font='bold 34px Arial';
+cx.fillStyle='#111';
+cx.font='bold 34px Arial';
 cx.fillText(E('idName').value||'NAME',320,220);
 cx.font='26px Arial';
 cx.fillText(E('idRole').value||'CLASS / DESIGNATION',320,280);
@@ -911,72 +1161,316 @@ cx.fillText('ID: '+E('idNumber').value,320,340);
 
 /* COLLAGE */
 async function makeCollage(){
-let files=[...E('collageFiles').files],n=Number(E('collageCount').value);
+let files=[...E('collageFiles').files];
+let n=Number(E('collageCount').value);
 if(files.length<n)return alert('Select at least '+n+' photos.');
+
 let out=E('collageCanvas'),cx=out.getContext('2d');
-let cols=n===2?2:n===3?3:2,rows=Math.ceil(n/cols);
+let cols=n===2?2:n===3?3:2;
+let rows=Math.ceil(n/cols);
 let w=out.width/cols,h=out.height/rows;
-cx.fillStyle='#fff';cx.fillRect(0,0,out.width,out.height);
+
+cx.fillStyle='#fff';
+cx.fillRect(0,0,out.width,out.height);
+
 for(let i=0;i<n;i++){
-let im=await new Promise(resolve=>loadImage(URL.createObjectURL(files[i]),resolve));
+let im=await new Promise(resolve=>
+loadImage(URL.createObjectURL(files[i]),resolve)
+);
 cx.drawImage(im,(i%cols)*w,Math.floor(i/cols)*h,w,h);
 }
 }
 
 /* IMAGE TOOLS */
 function saveCanvas(id,name){
-let a=document.createElement('a');a.href=E(id).toDataURL('image/png');a.download=name;a.click();
+let a=document.createElement('a');
+a.href=E(id).toDataURL('image/png');
+a.download=name;
+a.click();
 }
+
 function imageOperation(file,format,w,h,quality,name,callback){
 if(!file)return alert('Image select karein.');
+
 loadImage(URL.createObjectURL(file),im=>{
 let cv=document.createElement('canvas');
-cv.width=w||im.width;cv.height=h||im.height;
+cv.width=w||im.width;
+cv.height=h||im.height;
 let c=cv.getContext('2d');
-if(format==='image/jpeg'){c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height)}
+
+if(format==='image/jpeg'){
+c.fillStyle='#fff';
+c.fillRect(0,0,cv.width,cv.height);
+}
+
 c.drawImage(im,0,0,cv.width,cv.height);
+
 cv.toBlob(blob=>{
 if(!blob)return alert('Image processing failed.');
-let url=URL.createObjectURL(blob),a=document.createElement('a');
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
 a.href=url;a.download=name;a.click();
+
 if(callback)callback(blob);
 setTimeout(()=>URL.revokeObjectURL(url),10000);
 },format,quality);
 });
 }
+
 function compressImage(){
-let f=E('compressFile').files[0],fmt=E('compressFormat').value;
+let f=E('compressFile').files[0];
+let fmt=E('compressFormat').value;
 if(!f)return alert('Image select karein.');
-imageOperation(f,fmt,0,0,Number(E('compressQuality').value)/100,'compressed.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]),blob=>{
-E('compressInfo').textContent='Original: '+(f.size/1024).toFixed(1)+' KB | Output: '+(blob.size/1024).toFixed(1)+' KB';
+
+imageOperation(
+f,fmt,0,0,Number(E('compressQuality').value)/100,
+'compressed.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]),
+blob=>{
+E('compressInfo').textContent=
+'Original: '+(f.size/1024).toFixed(1)+
+' KB | Output: '+(blob.size/1024).toFixed(1)+' KB';
+}
+);
+}
+
+/* RESIZER */
+function resizeImageFile(){
+let w=Number(E('resizeWidth').value);
+let h=Number(E('resizeHeight').value);
+if(w<1||h<1||w>8000||h>8000)
+return alert('Width/height 1 se 8000 ke beech rakhein.');
+
+imageOperation(
+E('resizeFile').files[0],
+'image/png',w,h,1,'resized.png'
+);
+}
+
+/* PDF TO PNG */
+async function pdfToPNG(){
+const file=E('pdfFile').files[0];
+
+if(!file){
+E('pdfStatus').textContent='Please select a PDF file.';
+return;
+}
+
+if(!window.pdfjsLib){
+E('pdfStatus').textContent='PDF library loading failed. Refresh the page and try again.';
+return;
+}
+
+try{
+E('pdfStatus').textContent='Reading PDF...';
+E('pdfPreview').innerHTML='';
+
+const data=await file.arrayBuffer();
+const pdf=await pdfjsLib.getDocument({data}).promise;
+const scale=Number(E('pdfScale').value);
+
+E('pdfStatus').textContent='Total pages: '+pdf.numPages+'. Converting...';
+
+for(let i=1;i<=pdf.numPages;i++){
+const page=await pdf.getPage(i);
+const viewport=page.getViewport({scale});
+const cv=document.createElement('canvas');
+const context=cv.getContext('2d');
+
+cv.width=Math.ceil(viewport.width);
+cv.height=Math.ceil(viewport.height);
+
+await page.render({
+canvasContext:context,
+viewport:viewport
+}).promise;
+
+const blob=await new Promise(resolve=>{
+cv.toBlob(resolve,'image/png');
+});
+
+if(!blob)throw new Error('PNG creation failed.');
+
+const url=URL.createObjectURL(blob);
+
+const link=document.createElement('a');
+link.href=url;
+link.download='PDF-page-'+i+'.png';
+link.click();
+
+const card=document.createElement('div');
+card.className='panel';
+
+const heading=document.createElement('h3');
+heading.textContent='Page '+i;
+
+const img=document.createElement('img');
+img.src=url;
+img.style.width='100%';
+img.style.maxHeight='300px';
+img.style.objectFit='contain';
+
+const download=document.createElement('a');
+download.href=url;
+download.download='PDF-page-'+i+'.png';
+download.textContent='Download PNG Page '+i;
+download.style.display='block';
+download.style.marginTop='10px';
+
+card.appendChild(heading);
+card.appendChild(img);
+card.appendChild(download);
+E('pdfPreview').appendChild(card);
+
+await new Promise(resolve=>setTimeout(resolve,150));
+}
+
+E('pdfStatus').textContent=
+'Completed! '+pdf.numPages+' PNG pages created.';
+
+}catch(error){
+console.error(error);
+E('pdfStatus').textContent='PDF conversion failed: '+error.message;
+}
+}
+
+/* PNG TO PDF */
+async function pngToPDF(){
+const files=[...E('pngFiles').files];
+
+if(!files.length){
+E('pngStatus').textContent='Please select PNG images.';
+return;
+}
+
+if(!window.jspdf||!window.jspdf.jsPDF){
+E('pngStatus').textContent='PDF library loading failed. Refresh the page and try again.';
+return;
+}
+
+try{
+E('pngStatus').textContent='Creating PDF...';
+
+const {jsPDF}=window.jspdf;
+const size=E('pngPageSize').value;
+const orientation=E('pngOrientation').value;
+
+let pdf;
+
+if(size==='fit'){
+const firstImage=await loadImageFromFile(files[0]);
+const width=firstImage.naturalWidth;
+const height=firstImage.naturalHeight;
+
+pdf=new jsPDF({
+orientation:width>height?'landscape':'portrait',
+unit:'px',
+format:[width,height]
+});
+}else{
+pdf=new jsPDF({
+orientation:orientation,
+unit:'mm',
+format:size
 });
 }
-function convertImage(){
-let fmt=E('convertFormat').value;
-imageOperation(E('convertFile').files[0],fmt,0,0,.92,'converted.'+(fmt==='image/jpeg'?'jpg':fmt.split('/')[1]));
+
+for(let i=0;i<files.length;i++){
+if(files[i].type!=='image/png'){
+throw new Error('Please select PNG images only.');
 }
-function resizeImageFile(){
-let w=Number(E('resizeWidth').value),h=Number(E('resizeHeight').value);
-if(w<1||h<1||w>8000||h>8000)return alert('Width/height 1 se 8000 ke beech rakhein.');
-imageOperation(E('resizeFile').files[0],'image/png',w,h,1,'resized.png');
+
+const image=await loadImageFromFile(files[i]);
+
+if(size==='fit'){
+const w=image.naturalWidth;
+const h=image.naturalHeight;
+
+if(i>0){
+pdf.addPage([w,h],w>h?'landscape':'portrait');
+}
+
+pdf.addImage(image.src,'PNG',0,0,w,h);
+
+}else{
+if(i>0)pdf.addPage();
+
+const pageWidth=pdf.internal.pageSize.getWidth();
+const pageHeight=pdf.internal.pageSize.getHeight();
+const margin=8;
+
+const availableWidth=pageWidth-margin*2;
+const availableHeight=pageHeight-margin*2;
+
+const ratio=Math.min(
+availableWidth/image.naturalWidth,
+availableHeight/image.naturalHeight
+);
+
+const w=image.naturalWidth*ratio;
+const h=image.naturalHeight*ratio;
+
+pdf.addImage(
+image.src,'PNG',
+(pageWidth-w)/2,
+(pageHeight-h)/2,
+w,h
+);
+}
+}
+
+E('pngStatus').textContent='PDF ready! Downloading...';
+pdf.save('Sangram-PNG-to-PDF.pdf');
+E('pngStatus').textContent='Success! PDF downloaded.';
+
+}catch(error){
+console.error(error);
+E('pngStatus').textContent='Conversion failed: '+error.message;
+}
+}
+
+function loadImageFromFile(file){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+
+reader.onload=()=>{
+const img=new Image();
+img.onload=()=>resolve(img);
+img.onerror=()=>reject(new Error('Image could not be loaded.'));
+img.src=reader.result;
+};
+
+reader.onerror=()=>reject(new Error('File reading failed.'));
+reader.readAsDataURL(file);
+});
 }
 
 /* QR MAKER */
 function makeQR(){
 let t=E('qrText').value.trim();
 if(!t)return alert('Text ya URL likhein.');
-E('qrImage').src='https://api.qrserver.com/v1/create-qr-code/?size=350x350&data='+encodeURIComponent(t);
+E('qrImage').src=
+'https://api.qrserver.com/v1/create-qr-code/?size=350x350&data='+
+encodeURIComponent(t);
 }
+
 async function downloadQR(){
 let img=E('qrImage');
-if(!img.src)return alert('Pehle QR generate karein.');
+if(!img.src||!img.naturalWidth)
+return alert('Pehle QR generate karein.');
+
 try{
-let response=await fetch(img.src),blob=await response.blob();
-let url=URL.createObjectURL(blob),a=document.createElement('a');
+let response=await fetch(img.src);
+let blob=await response.blob();
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');
 a.href=url;a.download='sangram-qr.png';a.click();
 setTimeout(()=>URL.revokeObjectURL(url),10000);
-}catch(e){window.open(img.src,'_blank')}
+}catch(e){
+window.open(img.src,'_blank');
 }
+}
+
 draw();
 </script>
 </body>
