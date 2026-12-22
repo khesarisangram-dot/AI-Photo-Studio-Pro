@@ -1,0 +1,11 @@
+{
+  "name": "AI Photo Studio - Free Online Tools",
+  "short_name": "AI Photo Studio",
+  "description": "Free photo editing, PDF tools, Odisha job and scholarship links, typing and design tools.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#172554",
+  "icons": [{"src":"app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
