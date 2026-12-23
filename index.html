@@ -230,19 +230,31 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
 <div class="panel" style="margin-top:12px;border:1px solid #38bdf8">
-<h3>🎞️ Real Moving Background (Video)</h3>
-<p class="template-note">Pehle photo upload karein → AI se purana background remove karein → phir apna real moving background video upload karein. Preview mein movement dikhega. Final moving photo WebM video mein download hoga.</p>
-<label>Moving Background Video Upload (MP4 / WebM)</label>
+<h3>🎞️ Ready-made Moving Backgrounds</h3>
+<p class="template-note">Koi video download/upload karne ki zaroorat nahi. Neeche scene select karein; moving background preview mein chalega. Person ko saamne lane ke liye pehle AI Background Removal karein. Built-in scenes animated hain, camera se record ki hui real footage nahi.</p>
+<div class="tools" id="movingPresetButtons">
+<button onclick="useMovingPreset('ocean')">🌊 Ocean Waves</button>
+<button onclick="useMovingPreset('aquarium')">🐠 Aquarium Fish</button>
+<button onclick="useMovingPreset('pool')">🏊 Swimming Pool</button>
+<button onclick="useMovingPreset('waterfall')">💧 Waterfall</button>
+<button onclick="useMovingPreset('beach')">🏝️ Tropical Beach</button>
+<button onclick="useMovingPreset('sunset')">🌅 Sunset Sea</button>
+<button onclick="useMovingPreset('rain')">🌧️ Rainy Window</button>
+<button onclick="useMovingPreset('forest')">🌳 Forest Breeze</button>
+<button onclick="useMovingPreset('snow')">❄️ Snowfall</button>
+<button onclick="useMovingPreset('stars')">🌌 Starry Night</button>
+</div>
+<label>Apna Moving Background Video (optional MP4 / WebM)</label>
 <input id="photoMovingBgUpload" type="file" accept="video/mp4,video/webm,video/*">
 <div class="toolbar">
-<button onclick="playPhotoMovingBg()">▶ Moving Background Play</button>
+<button onclick="playPhotoMovingBg()">▶ Play</button>
 <button onclick="pausePhotoMovingBg()">⏸ Pause</button>
 <button onclick="clearPhotoMovingBg()">Remove Moving Background</button>
 </div>
 <label>Export duration (seconds)</label>
 <input id="photoMovingDuration" type="number" min="3" max="60" value="10" step="1">
 <button onclick="exportPhotoWithMovingBg()">⬇ Download Moving Photo (WebM)</button>
-<div id="photoMovingStatus" class="status">Moving background video select karein.</div>
+<div id="photoMovingStatus" class="status">Ready-made scene select karein; video upload optional hai.</div>
 <p class="template-note">Free real footage: <a href="https://www.pexels.com/video/waves-hitting-shore-853931/" target="_blank" rel="noopener">Ocean waves video</a> · <a href="https://www.pexels.com/video/fishes-swimming-in-the-water-5548179/" target="_blank" rel="noopener">Swimming fish video</a></p>
 <video id="photoMovingBgVideo" muted loop playsinline style="display:none"></video>
 </div>
@@ -895,10 +907,63 @@ setPhotoBackground(name,imageId,effect).then(()=>{frame=true;draw();snapshot()})
 }
 function clearBackground(){bg=null;draw();snapshot();status('Background removed.');}
 
-/* REAL MOVING PHOTO BACKGROUNDS */
+/* READY-MADE MOVING PHOTO BACKGROUNDS */
 const photoMovingVideo=E('photoMovingBgVideo');
+let presetBgCanvas=null,presetBgCtx=null,presetBgStream=null,presetBgRAF=0,presetBgKind='';
+function useMovingPreset(kind){
+ try{
+  if(movingBgUrl){URL.revokeObjectURL(movingBgUrl);movingBgUrl=null;}
+  photoMovingVideo.pause();photoMovingVideo.removeAttribute('src');photoMovingVideo.srcObject=null;
+  if(presetBgRAF)cancelAnimationFrame(presetBgRAF);
+  if(presetBgStream)presetBgStream.getTracks().forEach(t=>t.stop());
+  presetBgCanvas=document.createElement('canvas');presetBgCanvas.width=1000;presetBgCanvas.height=700;presetBgCtx=presetBgCanvas.getContext('2d');presetBgKind=kind;
+  presetBgStream=presetBgCanvas.captureStream(30);photoMovingVideo.srcObject=presetBgStream;photoMovingVideo.muted=true;
+  movingBgVideo=photoMovingVideo;
+  const start=performance.now();
+  function frame(now){if(!presetBgCanvas||!movingBgVideo)return;drawPresetScene(now-start);presetBgRAF=requestAnimationFrame(frame);}
+  presetBgRAF=requestAnimationFrame(frame);photoMovingVideo.play().then(()=>{cancelAnimationFrame(photoBgAnimation);animatePhotoMovingBg();}).catch(()=>{});
+  E('photoMovingStatus').textContent='Ready-made moving scene selected. Ab photo ke liye AI Background Removal dabayein.';
+ }catch(err){E('photoMovingStatus').textContent='Is browser mein built-in moving scene start nahi hua. Edge/Chrome update karein.';}
+}
+function drawPresetScene(ms){
+ const c=presetBgCtx,w=presetBgCanvas.width,h=presetBgCanvas.height,t=ms/1000;
+ const grad=(a,b)=>{let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+ c.clearRect(0,0,w,h);
+ if(presetBgKind==='ocean'||presetBgKind==='beach'||presetBgKind==='sunset'||presetBgKind==='pool'||presetBgKind==='aquarium'){
+  if(presetBgKind==='aquarium'||presetBgKind==='pool')c.fillStyle=grad('#087eaa','#021d42');
+  else if(presetBgKind==='sunset')c.fillStyle=grad('#ff9b58','#43265f');
+  else if(presetBgKind==='beach')c.fillStyle=grad('#79d5f2','#087ca5');
+  else c.fillStyle=grad('#43b8d8','#034d83');
+  c.fillRect(0,0,w,h);
+  if(presetBgKind==='sunset'){c.fillStyle='#ffd17a';c.beginPath();c.arc(720,250,85,0,Math.PI*2);c.fill();}
+  if(presetBgKind==='beach'){c.fillStyle='#e7d0a0';c.fillRect(0,570,w,130);}
+  if(presetBgKind==='aquarium'||presetBgKind==='pool'){
+   for(let i=0;i<28;i++){let x=((i*137+t*(12+i%4)*((i%2)?1:-1))%1120+1120)%1120,y=80+(i*83)%560; c.strokeStyle='rgba(210,250,255,.38)';c.lineWidth=2;c.beginPath();c.arc(x,y,3+(i%4),0,Math.PI*2);c.stroke();}
+   if(presetBgKind==='aquarium'){
+    for(let i=0;i<9;i++){let x=((i*151+t*(28+i%3)*((i%2)?1:-1))%1200+1200)%1200-100,y=170+(i*61)%390;let dir=(i%2)?1:-1;c.save();c.translate(x,y);c.scale(dir,1);c.fillStyle=['#ffb84d','#ff7d65','#f4e27a','#64d8cf'][i%4];c.beginPath();c.ellipse(0,0,25,13,0,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(-20,0);c.lineTo(-39,-13);c.lineTo(-39,13);c.closePath();c.fill();c.fillStyle='#09253b';c.beginPath();c.arc(13,-3,2.5,0,Math.PI*2);c.fill();c.restore();}
+   }
+  }
+  let waterTop=presetBgKind==='beach'?430:presetBgKind==='pool'?500:390;
+  for(let layer=0;layer<5;layer++){let base=waterTop+layer*48;c.beginPath();for(let x=0;x<=w;x+=8){let y=base+Math.sin(x*.018+t*(1.4+layer*.15)+layer)*9+Math.sin(x*.037-t+layer)*4;if(x===0)c.moveTo(x,y);else c.lineTo(x,y);}c.strokeStyle=presetBgKind==='pool'?'rgba(170,245,255,'+(0.28-layer*.03)+')':'rgba(220,250,255,'+(0.32-layer*.035)+')';c.lineWidth=layer===0?5:3;c.stroke();}
+  if(presetBgKind==='pool'){c.strokeStyle='rgba(255,255,255,.28)';for(let x=0;x<w;x+=90){c.beginPath();c.moveTo(x+Math.sin(t+x)*20,0);c.lineTo(x+Math.sin(t+x)*20+45,h);c.stroke();}}
+ }else if(presetBgKind==='waterfall'){
+  c.fillStyle=grad('#183c35','#061b2a');c.fillRect(0,0,w,h);
+  for(let i=0;i<13;i++){let x=120+i*62;c.fillStyle='rgba(120,220,240,.7)';c.fillRect(x+Math.sin(t*2+i)*8,0,20,520);for(let k=0;k<16;k++){let y=((k*47+t*150+i*19)%540);c.fillStyle='rgba(225,250,255,.65)';c.beginPath();c.arc(x+Math.sin(t*2+k)*9,y,2+(k%3),0,Math.PI*2);c.fill();}}
+  c.fillStyle='#6bb9ce';c.fillRect(0,520,w,180);for(let i=0;i<70;i++){let x=(i*53+t*35)%w,y=550+(i*29)%130;c.fillStyle='rgba(230,255,255,.5)';c.beginPath();c.arc(x,y,2+(i%4),0,7);c.fill();}
+ }else if(presetBgKind==='rain'){
+  c.fillStyle=grad('#26394d','#101b2b');c.fillRect(0,0,w,h);c.fillStyle='rgba(255,220,160,.18)';c.fillRect(120,100,760,500);
+  for(let i=0;i<180;i++){let x=(i*71+t*95)%w,y=(i*43+t*260)%h;c.strokeStyle='rgba(190,220,245,.48)';c.beginPath();c.moveTo(x,y);c.lineTo(x-8,y+22);c.stroke();}
+ }else if(presetBgKind==='forest'){
+  c.fillStyle=grad('#9bd6a2','#17452f');c.fillRect(0,0,w,h);for(let i=0;i<24;i++){let x=i*48-20;c.fillStyle=i%2?'#174b32':'#286b3f';c.beginPath();c.arc(x+Math.sin(t+i)*9,210+(i%4)*35,110,0,Math.PI*2);c.fill();}c.fillStyle='#6d9a4c';c.fillRect(0,570,w,130);for(let i=0;i<35;i++){let x=(i*83+t*12)%w;c.strokeStyle='rgba(210,255,190,.55)';c.beginPath();c.moveTo(x,580);c.lineTo(x+Math.sin(t+i)*14,510-(i%5)*12);c.stroke();}
+ }else if(presetBgKind==='snow'){
+  c.fillStyle=grad('#55758f','#dcecf5');c.fillRect(0,0,w,h);for(let i=0;i<140;i++){let x=(i*71+Math.sin(t+i)*18)%w,y=(i*47+t*(22+i%5))%h;c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,2+(i%4),0,Math.PI*2);c.fill();}
+ }else if(presetBgKind==='stars'){
+  c.fillStyle=grad('#15224e','#02040f');c.fillRect(0,0,w,h);for(let i=0;i<130;i++){let x=(i*79)%w,y=(i*43)%h,r=1+(i%3);c.fillStyle='rgba(255,255,235,'+(0.35+Math.abs(Math.sin(t+i))*.6)+')';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
+ }
+}
 E('photoMovingBgUpload').onchange=e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(presetBgRAF)cancelAnimationFrame(presetBgRAF);if(presetBgStream)presetBgStream.getTracks().forEach(t=>t.stop());presetBgCanvas=null;presetBgStream=null;photoMovingVideo.srcObject=null;
  if(movingBgUrl)URL.revokeObjectURL(movingBgUrl);
  movingBgUrl=URL.createObjectURL(file);
  photoMovingVideo.src=movingBgUrl;
@@ -926,6 +991,7 @@ function pausePhotoMovingBg(){
 }
 function clearPhotoMovingBg(){
  pausePhotoMovingBg();movingBgVideo=null;
+ if(presetBgRAF)cancelAnimationFrame(presetBgRAF);if(presetBgStream)presetBgStream.getTracks().forEach(t=>t.stop());presetBgCanvas=null;presetBgStream=null;
  if(movingBgUrl)URL.revokeObjectURL(movingBgUrl);
  movingBgUrl=null;photoMovingVideo.removeAttribute('src');photoMovingVideo.load();
  E('photoMovingBgUpload').value='';draw();
@@ -950,7 +1016,7 @@ async function exportPhotoWithMovingBg(){
   E('photoMovingStatus').textContent='Moving photo WebM download ho gaya.';
  };
  E('photoMovingStatus').textContent='Recording shuru... '+seconds+' seconds. Browser tab open rakhein.';
- movingBgVideo.currentTime=0;
+ if(!photoMovingVideo.srcObject){try{movingBgVideo.currentTime=0}catch(e){}}
  await movingBgVideo.play();
  cancelAnimationFrame(photoBgAnimation);animatePhotoMovingBg();
  recorder.start(250);
