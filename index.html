@@ -108,7 +108,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <nav>
 <button onclick="showTab('photo')">Photo Editor</button>
 <button onclick="showTab('video')">Video Editor</button>
-<button onclick="showTab('reels')">🎬 Reels</button>
+<button id="reelsNavButton" type="button" onclick="document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('reels').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});">🎬 Reels</button>
 <button onclick="showTab('ai')">AI Photo Tools</button>
 <button onclick="showTab('passport')">Passport Maker</button>
 <button onclick="showTab('idcard')">ID Card Maker</button>
