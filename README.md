@@ -1,1 +1,1 @@
-# Sangram-AI-Photo-Studio-Pro
+AI-Photo-Studio-Pro
