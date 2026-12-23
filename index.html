@@ -96,6 +96,16 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .reels-note{font-size:12px;margin-top:12px}
 @media(max-width:650px){.reels-panel{padding:12px}.reels-feed{height:72vh;min-height:390px;border-radius:12px}.reel{height:72vh;min-height:390px}.reel-overlay{padding:40px 10px 12px}.reel-caption{font-size:13px}.reel-actions{gap:8px}.reel-actions button{min-width:44px;min-height:40px}}
 
+
+.reels-mode-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.reels-mode-tabs button{padding:11px 18px;border-radius:12px;border:1px solid #50617e;background:#17233b;color:#fff;font-weight:700;cursor:pointer}
+.reels-mode-tabs button.reels-mode-active{background:linear-gradient(120deg,#2563eb,#9333ea);border-color:#9ec5ff}
+.reels-config-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0}
+.reels-config-grid input,#publicReelsCaption{width:100%;padding:11px;border-radius:9px;border:1px solid #60708c;background:#0d172a;color:#fff;margin:5px 0}
+.public-reels-setup{max-width:700px;margin:16px auto;padding:14px;border:1px solid #33445f;border-radius:14px;background:#0c1528}
+#publicReelsPanel[hidden],#localReelsPanel[hidden]{display:none!important}
+.reel-public-meta{font-size:12px;color:#d5e2f5;margin-top:4px}
+
 </style>
 </head>
 <body>
@@ -314,13 +324,42 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <section id="reels" class="hidden">
   <div class="panel reels-panel">
     <h2>🎬 AI Photo Studio Reels</h2>
-    <p>Apne videos upload karke vertical Reels dekhein. Videos sirf is browser mein local rahenge.</p>
-    <label for="reelsUpload">Upload Videos (multiple select kar sakte hain)</label>
-    <input id="reelsUpload" type="file" accept="video/*" multiple>
-    <div id="reelsFeed" class="reels-feed" aria-label="Reels video feed">
-      <div class="reels-empty"><h2>🎬 Welcome to Reels</h2><p>Shuru karne ke liye apne videos upload karein.</p></div>
+    <p>Instagram/Facebook jaisa vertical Reels experience.</p>
+    <div class="reels-mode-tabs">
+      <button type="button" id="localReelsTab" class="reels-mode-active" onclick="switchReelsMode('local')">📱 Local Reels</button>
+      <button type="button" id="publicReelsTab" onclick="switchReelsMode('public')">🌍 Public Reels</button>
     </div>
-    <small class="reels-note">Note: Upload kiye gaye videos public feed par post nahi hote. Page refresh karne par dobara upload karne padenge.</small>
+    <div id="localReelsPanel">
+      <p>Apne device se videos upload karo. Ye videos sirf tumhare browser mein rahenge.</p>
+      <label for="reelsUpload">Upload Local Videos</label>
+      <input id="reelsUpload" type="file" accept="video/*" multiple>
+      <div id="reelsFeed" class="reels-feed" aria-label="Local Reels video feed">
+        <div class="reels-empty"><h2>🎬 Welcome to Local Reels</h2><p>Shuru karne ke liye apne videos upload karein.</p></div>
+      </div>
+    </div>
+    <div id="publicReelsPanel" hidden>
+      <div class="public-reels-setup">
+        <h3>🌍 Public Reels Setup</h3>
+        <p>Public videos sab users ko dikhane ke liye Firebase project connect karein. Ek baar project setup karke uski details yahan save karein.</p>
+        <div class="reels-config-grid">
+          <input id="fbApiKey" placeholder="Firebase API Key" autocomplete="off">
+          <input id="fbAuthDomain" placeholder="project.firebaseapp.com" autocomplete="off">
+          <input id="fbProjectId" placeholder="Firebase Project ID" autocomplete="off">
+          <input id="fbStorageBucket" placeholder="project.firebasestorage.app" autocomplete="off">
+          <input id="fbAppId" placeholder="Firebase App ID" autocomplete="off">
+        </div>
+        <button type="button" onclick="connectPublicReels()">Connect Public Reels</button>
+        <small id="publicReelsStatus" class="reels-note">Not connected. Firebase setup zaroori hai.</small>
+      </div>
+      <label for="publicReelsUpload">Upload Public Reel (MP4/WebM, max 100 MB)</label>
+      <input id="publicReelsUpload" type="file" accept="video/mp4,video/webm,video/quicktime">
+      <input id="publicReelsCaption" type="text" maxlength="180" placeholder="Write a caption...">
+      <button type="button" id="publishPublicReel" onclick="publishPublicReel()" disabled>⬆ Publish Reel</button>
+      <div id="publicReelsFeed" class="reels-feed" aria-label="Public Reels feed">
+        <div class="reels-empty"><h2>🌍 Public Reels</h2><p>Connect Firebase to load public videos.</p></div>
+      </div>
+      <small class="reels-note">Public feed internet par share hota hai. Sirf wahi video upload karein jiske rights aapke paas hain. Firebase Storage/Firestore usage par charges lag sakte hain.</small>
+    </div>
   </div>
 </section>
 
@@ -642,6 +681,10 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
 const E=id=>document.getElementById(id);
@@ -1331,7 +1374,7 @@ const checklistItems=['Applicant photo','Signature','Aadhaar / ID proof (if requ
 function renderDocChecklist(){const box=E('docChecklist');if(!box)return;box.innerHTML='';checklistItems.forEach((t,i)=>{const label=document.createElement('label');label.style.display='flex';label.style.alignItems='center';label.style.gap='9px';const cb=document.createElement('input');cb.type='checkbox';cb.style.width='auto';cb.onchange=()=>updateCheckStatus();label.append(cb,document.createTextNode(t));box.appendChild(label)});updateCheckStatus()}
 function updateCheckStatus(){const all=[...E('docChecklist').querySelectorAll('input')],done=all.filter(x=>x.checked).length;E('checkStatus').textContent=`${done} of ${all.length} checked. Only submit documents requested by the official service.`}
 function resetDocChecklist(){E('docChecklist').querySelectorAll('input').forEach(x=>x.checked=false);updateCheckStatus()}
-const toolNames=[['Photo Editor','photo'],['Video Editor','video'],['AI Tools','ai'],['Passport Maker','passport'],['ID Card Maker','idcard'],['Resume Maker','resume'],['Collage Maker','collage'],['PDF Tools','convert'],['QR Maker','qr'],['10 New Tools','moretools'],['Jobs & Scholarship Hub','growthtools']];
+const toolNames=[['Photo Editor','photo'],['Video Editor','video'],['Reels','reels'],['AI Tools','ai'],['Passport Maker','passport'],['ID Card Maker','idcard'],['Resume Maker','resume'],['Collage Maker','collage'],['PDF Tools','convert'],['QR Maker','qr'],['10 New Tools','moretools'],['Jobs & Scholarship Hub','growthtools']];
 function addRecentTool(id){let a=[];try{a=JSON.parse(localStorage.getItem('aiStudioRecent')||'[]')}catch(e){}a=[id,...a.filter(v=>v!==id)].slice(0,6);try{localStorage.setItem('aiStudioRecent',JSON.stringify(a))}catch(e){}renderRecent()}
 function renderRecent(){let a=[];try{a=JSON.parse(localStorage.getItem('aiStudioRecent')||'[]')}catch(e){}const box=E('recentTools');if(box)box.innerHTML='';a.forEach(id=>{const t=toolNames.find(z=>z[1]===id);if(t){const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>showTab(id);box.appendChild(b)}});const dash=E('studioDashboard');if(dash)dash.innerHTML=toolNames.slice(0,9).map(t=>`<button onclick="showTab('${t[1]}')">Open ${t[0]}</button>`).join('')}
 function clearRecentTools(){try{localStorage.removeItem('aiStudioRecent')}catch(e){}renderRecent()}
@@ -1411,6 +1454,72 @@ const reelsOriginalShowTab=showTab;
 showTab=function(id){reelsOriginalShowTab(id);if(id!=='reels')reelsPauseAll();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reelsPauseAll();});
 window.addEventListener('beforeunload',()=>{reelsObjectUrls.forEach(url=>URL.revokeObjectURL(url));});
+
+// Local + Firebase-backed public Reels
+let publicReelsApp=null, publicReelsDb=null, publicReelsStorage=null, publicReelsAuth=null;
+let publicReelsObserver=null, publicReelsUnsubscribe=null;
+function switchReelsMode(mode){
+  const local=mode==='local';
+  E('localReelsPanel').hidden=!local;E('publicReelsPanel').hidden=local;
+  E('localReelsTab').classList.toggle('reels-mode-active',local);
+  E('publicReelsTab').classList.toggle('reels-mode-active',!local);
+  if(local){if(publicReelsUnsubscribe){publicReelsUnsubscribe();publicReelsUnsubscribe=null;}reelsObserveVideos();}
+  else {reelsPauseAll();if(publicReelsDb)loadPublicReels();}
+}
+function publicReelsConfig(){return {apiKey:E('fbApiKey').value.trim(),authDomain:E('fbAuthDomain').value.trim(),projectId:E('fbProjectId').value.trim(),storageBucket:E('fbStorageBucket').value.trim(),appId:E('fbAppId').value.trim()};}
+function publicReelsStatus(msg){const el=E('publicReelsStatus');if(el)el.textContent=msg;}
+async function connectPublicReels(){
+  const cfg=publicReelsConfig();
+  if(Object.values(cfg).some(v=>!v)){publicReelsStatus('Sabhi Firebase config fields bharein.');return;}
+  if(!window.firebase){publicReelsStatus('Firebase SDK load nahi hua. Internet check karke refresh karein.');return;}
+  try{
+    localStorage.setItem('aiStudioFirebaseConfig',JSON.stringify(cfg));
+    publicReelsApp=window.firebase.apps.find(a=>a.name==='aiStudioPublicReels')||window.firebase.initializeApp(cfg,'aiStudioPublicReels');
+    publicReelsAuth=publicReelsApp.auth();publicReelsDb=publicReelsApp.firestore();publicReelsStorage=publicReelsApp.storage();
+    await publicReelsAuth.signInAnonymously();
+    E('publishPublicReel').disabled=false;
+    publicReelsStatus('✅ Connected! Public feed load ho raha hai.');
+    loadPublicReels();
+  }catch(e){publicReelsStatus('Connect error: '+(e.message||e)+' | Firebase Console mein Anonymous Auth enable karein.');}
+}
+function restorePublicReelsConfig(){try{const c=JSON.parse(localStorage.getItem('aiStudioFirebaseConfig')||'null');if(c){E('fbApiKey').value=c.apiKey||'';E('fbAuthDomain').value=c.authDomain||'';E('fbProjectId').value=c.projectId||'';E('fbStorageBucket').value=c.storageBucket||'';E('fbAppId').value=c.appId||'';}}catch(e){}}
+function observePublicReels(){
+ const root=E('publicReelsFeed');if(!root)return;
+ if(publicReelsObserver)publicReelsObserver.disconnect();
+ if(!('IntersectionObserver' in window)){root.querySelectorAll('video').forEach(v=>v.play().catch(()=>{}));return;}
+ publicReelsObserver=new IntersectionObserver(entries=>entries.forEach(en=>{const v=en.target;if(en.isIntersecting&&en.intersectionRatio>=.65){document.querySelectorAll('#publicReelsFeed video').forEach(other=>{if(other!==v)other.pause()});v.play().catch(()=>{});}else v.pause();}),{root,threshold:[0,.65,1]});
+ root.querySelectorAll('video').forEach(v=>publicReelsObserver.observe(v));
+}
+function loadPublicReels(){
+ if(!publicReelsDb)return;
+ const feed=E('publicReelsFeed');
+ if(publicReelsUnsubscribe)publicReelsUnsubscribe();
+ publicReelsUnsubscribe=publicReelsDb.collection('publicReels').orderBy('createdAt','desc').limit(50).onSnapshot(snap=>{
+   feed.innerHTML='';
+   if(snap.empty){feed.innerHTML='<div class="reels-empty"><h2>🌍 No public Reels yet</h2><p>Be the first to publish a video.</p></div>';return;}
+   snap.forEach(doc=>feed.appendChild(makePublicReelCard(doc.id,doc.data())));
+   observePublicReels();
+ },err=>{feed.innerHTML='<div class="reels-empty">Public feed error: '+String(err.message||err)+'</div>';});
+}
+function makePublicReelCard(id,data){
+ const card=document.createElement('article');card.className='reel';
+ const video=document.createElement('video');video.src=data.videoUrl;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';video.addEventListener('click',()=>{if(video.paused){document.querySelectorAll('#publicReelsFeed video').forEach(v=>{if(v!==video)v.pause()});video.play().catch(()=>{});}else video.pause();});
+ const overlay=document.createElement('div');overlay.className='reel-overlay';const caption=document.createElement('div');caption.className='reel-caption';const name=document.createElement('strong');name.textContent=data.caption||'Public Reel';const meta=document.createElement('div');meta.className='reel-public-meta';meta.textContent='@'+(data.username||'creator');caption.append(name,meta);
+ const actions=document.createElement('div');actions.className='reel-actions';
+ const like=document.createElement('button');like.type='button';like.textContent='❤️ '+(data.likes||0);like.title='Like';like.onclick=async()=>{if(!publicReelsDb)return;like.disabled=true;try{const ref=publicReelsDb.collection('publicReels').doc(id),uid=publicReelsAuth.currentUser.uid,likeRef=ref.collection('likes').doc(uid);await publicReelsDb.runTransaction(async tx=>{const l=await tx.get(likeRef);if(l.exists){tx.delete(likeRef);tx.update(ref,{likes:window.firebase.firestore.FieldValue.increment(-1)});}else{tx.set(likeRef,{createdAt:window.firebase.firestore.FieldValue.serverTimestamp()});tx.update(ref,{likes:window.firebase.firestore.FieldValue.increment(1)});}});}catch(e){alert('Like failed: '+e.message);}finally{like.disabled=false;}};
+ const comment=document.createElement('button');comment.type='button';comment.textContent='💬';comment.title='Comment';comment.onclick=async()=>{const val=prompt('Comment likhein:');if(!val||!val.trim())return;try{await publicReelsDb.collection('publicReels').doc(id).collection('comments').add({text:val.trim().slice(0,500),uid:publicReelsAuth.currentUser.uid,createdAt:window.firebase.firestore.FieldValue.serverTimestamp()});alert('Comment post ho gaya.');}catch(e){alert('Comment failed: '+e.message);}};
+ const sound=document.createElement('button');sound.type='button';sound.textContent='🔇';sound.onclick=()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇':'🔊';};
+ const share=document.createElement('button');share.type='button';share.textContent='↗';share.onclick=async()=>{try{await navigator.share({title:'AI Photo Studio Reel',text:data.caption||'Watch this Reel',url:location.href});}catch(e){if(e.name!=='AbortError'){try{await navigator.clipboard.writeText(location.href);alert('Link copied.');}catch(_){alert(location.href);}}}};
+ actions.append(like,comment,sound,share);overlay.append(caption,actions);card.append(video,overlay);return card;
+}
+async function publishPublicReel(){
+ if(!publicReelsAuth||!publicReelsDb||!publicReelsStorage){alert('Pehle Firebase connect karein.');return;}
+ const file=E('publicReelsUpload').files[0],caption=E('publicReelsCaption').value.trim();
+ if(!file){alert('Video select karein.');return;}if(!file.type.startsWith('video/')){alert('Valid video select karein.');return;}if(file.size>100*1024*1024){alert('Video 100 MB se chhota hona chahiye.');return;}
+ const btn=E('publishPublicReel');btn.disabled=true;btn.textContent='Uploading...';
+ try{const uid=publicReelsAuth.currentUser.uid,doc=publicReelsDb.collection('publicReels').doc(),path='publicReels/'+doc.id+'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),ref=publicReelsStorage.ref(path);await ref.put(file,{contentType:file.type});const videoUrl=await ref.getDownloadURL();await doc.set({videoUrl,storagePath:path,caption:caption.slice(0,180),uid,username:'creator',likes:0,createdAt:window.firebase.firestore.FieldValue.serverTimestamp()});E('publicReelsUpload').value='';E('publicReelsCaption').value='';publicReelsStatus('✅ Reel public feed par publish ho gaya.');E('publicReelsFeed').scrollTo({top:0,behavior:'smooth'});}catch(e){alert('Upload failed: '+e.message);publicReelsStatus('Upload failed: '+e.message);}finally{btn.disabled=false;btn.textContent='⬆ Publish Reel';}
+}
+restorePublicReelsConfig();
 
 renderRecent();
 renderDocChecklist();
