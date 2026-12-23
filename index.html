@@ -85,6 +85,9 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 
 
 
+/* Hide any legacy Reels bottom tab/panel if an older fragment is present */
+#reels,#reelsNavButton,.reels,.reels-panel,.reels-nav,.reels-bottom,
+[id*="reel" i],[class*="reel" i],[data-tab="reels"]{display:none!important}
 </style>
 </head>
 <body>
@@ -251,15 +254,16 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div id="videoTitle" class="video-title"></div>
 </div>
 <div class="panel">
-<h3>🎨 Video Backgrounds & Templates</h3>
-<p><small>Template video ke peeche stage/background aur export ke letterbox area par apply hota hai. Ye AI se video ke andar ka background remove nahi karta.</small></p>
+<h3>🎨 Video ke ANDAR Background Lagao</h3>
+<p><small>1) Neeche 10 backgrounds mein se ek select karo ya apni photo upload karo. 2) Video upload karo. 3) AI Background Remove & Export dabao. AI person ko alag karke naya background video ke andar lagayega. Normal Export WebM purana background remove nahi karta.</small></p>
 <div class="video-template-grid" id="videoTemplates"></div>
-<label>Upload Your Video Background</label><input id="videoBgUpload" type="file" accept="image/*">
+<label>Apni Background Photo Upload Karo</label><input id="videoBgUpload" type="file" accept="image/*">
 <button onclick="clearVideoBackground()">Reset Background</button>
 <div class="panel" style="margin-top:12px;border:1px solid #38bdf8">
 <h3>✂️ AI Video Background Removal (Free)</h3>
-<p><small>AI person ko video se alag karega aur selected template/photo ko video ke andar peeche lagayega. Processing browser mein hoti hai; internet se AI model load hoga. Export mein samay lag sakta hai.</small></p>
-<button onclick="exportVideoWithAIBackground()">✂️ Remove Background & Export WebM</button>
+<p><small>AI processing browser mein hoti hai. Internet se AI model load hoga. Video ki length aur PC ki speed ke hisaab se export mein samay lagega. Output WebM format mein download hoga.</small></p>
+<button onclick="exportVideoWithAIBackground()">✂️ AI se Background Hatao & New Background ke Saath Export</button>
+<div id="videoBgChoice" class="status">Selected background: Cinematic</div>
 <div id="aiVideoStatus" class="status">Pehle video upload karein aur background choose karein.</div>
 </div>
 </div>
@@ -964,11 +968,11 @@ const videoTemplateData=[
 ['💙 Blue Studio','linear-gradient(135deg,#0c1b4d,#1d4ed8 55%,#38bdf8)'],
 ['🌸 Pink Studio','linear-gradient(135deg,#831843,#ec4899 55%,#fbcfe8)']
 ];
-function applyVideoTemplate(name,gradient){videoBgCss=gradient;videoBgImage=null;const stage=document.querySelector('.video-stage');stage.style.backgroundImage=gradient;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));E('videoStatus').textContent=name+' template selected.';}
+function applyVideoTemplate(name,gradient){videoBgCss=gradient;videoBgImage=null;const stage=document.querySelector('.video-stage');stage.style.backgroundImage=gradient;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));E('videoStatus').textContent=name+' background selected.';if(E('videoBgChoice'))E('videoBgChoice').textContent='Selected background: '+name;}
 videoTemplateData.forEach(([name,gradient])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=gradient;b.onclick=()=>applyVideoTemplate(name,gradient);E('videoTemplates').appendChild(b)});
 applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
-E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom video background selected.'};im.src=URL.createObjectURL(f)};
-function clearVideoBackground(){videoBgImage=null;applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);}
+E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();const url=URL.createObjectURL(f);im.onload=()=>{videoBgImage=im;document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom video background selected.';if(E('videoBgChoice'))E('videoBgChoice').textContent='Selected background: Your uploaded photo'};im.onerror=()=>{URL.revokeObjectURL(url);alert('Background photo load nahi hui. Dusri image try karein.')};im.src=url};
+function clearVideoBackground(){videoBgImage=null;E('videoBgUpload').value='';applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);}
 
 
 E('videoUpload').onchange=e=>{
@@ -1135,10 +1139,15 @@ async function exportVideoWithAIBackground(){
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const finished=new Promise(resolve=>{rec.onstop=resolve});
  const bg=videoBgImage;
+ const selectedGradient=videoBgCss;
  const title=E('videoTitle').textContent;
  function paintBackground(){
-  if(bg){ox.drawImage(bg,0,0,out.width,out.height)}
-  else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
+  if(bg){ox.drawImage(bg,0,0,out.width,out.height);return}
+  const colours=(selectedGradient.match(/#[0-9a-f]{3,8}/gi)||['#172554','#0f172a','#312e81']);
+  const g=ox.createLinearGradient(0,0,out.width,out.height);
+  const stops=colours.slice(0,3);
+  stops.forEach((colour,index)=>g.addColorStop(index/Math.max(1,stops.length-1),colour));
+  ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height);
  }
  function paintFrame(results){
   paintBackground();
