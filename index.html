@@ -276,7 +276,13 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <p><small>Template video ke peeche stage/background aur export ke letterbox area par apply hota hai. Ye AI se video ke andar ka background remove nahi karta.</small></p>
 <div class="video-template-grid" id="videoTemplates"></div>
 <label>Upload Your Video Background</label><input id="videoBgUpload" type="file" accept="image/*">
-<button onclick="clearVideoBackground()">Remove Video Background</button>
+<button onclick="clearVideoBackground()">Reset Background</button>
+<div class="panel" style="margin-top:12px;border:1px solid #38bdf8">
+<h3>✂️ AI Video Background Removal (Free)</h3>
+<p><small>AI person ko video se alag karega aur selected template/photo ko video ke andar peeche lagayega. Processing browser mein hoti hai; internet se AI model load hoga. Export mein samay lag sakta hai.</small></p>
+<button onclick="exportVideoWithAIBackground()">✂️ Remove Background & Export WebM</button>
+<div id="aiVideoStatus" class="status">Pehle video upload karein aur background choose karein.</div>
+</div>
 </div>
 <div class="toolbar">
 <button onclick="playTimeline()">▶ Play Timeline</button>
@@ -1109,6 +1115,108 @@ render();
 });
 }
 recorder.stop();vp.pause();
+}
+
+/* FREE AI VIDEO BACKGROUND REMOVAL
+   MediaPipe Selfie Segmentation runs locally in the browser after its CDN model loads.
+   It creates a foreground mask for each video frame and composites that person over the chosen background. */
+let selfieSegmentation=null;
+let aiSegmentationLoading=null;
+function loadSelfieSegmentation(){
+ if(selfieSegmentation)return Promise.resolve(selfieSegmentation);
+ if(aiSegmentationLoading)return aiSegmentationLoading;
+ aiSegmentationLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js';
+  script.onload=()=>{
+   try{
+    const model=new SelfieSegmentation({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/${file}`});
+    model.setOptions({modelSelection:1});
+    model.onResults(results=>{window.__aiVideoSegmentationResults=results;});
+    model.initialize().then(()=>{selfieSegmentation=model;resolve(model)}).catch(reject);
+   }catch(err){reject(err)}
+  };
+  script.onerror=()=>reject(new Error('AI model download nahi hua. Internet/CDN check karein.'));
+  document.head.appendChild(script);
+ });
+ return aiSegmentationLoading;
+}
+function waitForVideoSeek(video,time){
+ return new Promise(resolve=>{
+  if(Math.abs(video.currentTime-time)<0.02){resolve();return}
+  const done=()=>{video.removeEventListener('seeked',done);resolve()};
+  video.addEventListener('seeked',done,{once:true});video.currentTime=time;
+ });
+}
+async function exportVideoWithAIBackground(){
+ if(!clips.length){alert('Pehle video upload karein.');return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){alert('Updated Chrome ya Edge browser use karein.');return}
+ const status=E('aiVideoStatus');
+ status.textContent='AI model load ho raha hai. Pehli baar thoda samay lagega...';
+ let model;
+ try{model=await loadSelfieSegmentation()}catch(err){status.textContent='AI model load nahi hua: '+err.message;return}
+ pauseTimeline();
+ const out=document.createElement('canvas');out.width=1280;out.height=720;
+ const ox=out.getContext('2d');
+ const person=document.createElement('canvas');person.width=out.width;person.height=out.height;
+ const px=person.getContext('2d');
+ const mask=document.createElement('canvas');mask.width=out.width;mask.height=out.height;
+ const mx=mask.getContext('2d');
+ const stream=out.captureStream(30);
+ const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ let rec;
+ try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(err){status.textContent='Recorder error: '+err.message;return}
+ const chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const finished=new Promise(resolve=>{rec.onstop=resolve});
+ const bg=videoBgImage;
+ const title=E('videoTitle').textContent;
+ function paintBackground(){
+  if(bg){ox.drawImage(bg,0,0,out.width,out.height)}
+  else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
+ }
+ function paintFrame(results){
+  paintBackground();
+  const vw=vp.videoWidth||16,vh=vp.videoHeight||9;
+  const scale=Math.min(out.width/vw,out.height/vh),w=vw*scale,h=vh*scale;
+  px.clearRect(0,0,out.width,out.height);
+  px.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);
+  mx.clearRect(0,0,out.width,out.height);
+  mx.drawImage(results.segmentationMask,0,0,out.width,out.height);
+  px.globalCompositeOperation='destination-in';
+  px.drawImage(mask,0,0);
+  px.globalCompositeOperation='source-over';
+  ox.drawImage(person,0,0);
+  if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
+ }
+ try{
+  rec.start();
+  for(let index=0;index<clips.length;index++){
+   const c=clips[index];selected=index;renderTimeline();
+   vp.pause();vp.src=c.url;vp.load();
+   await new Promise((resolve,reject)=>{vp.onloadedmetadata=resolve;vp.onerror=()=>reject(new Error('Video load nahi hua: '+c.name))});
+   await waitForVideoSeek(vp,c.start);
+   vp.playbackRate=Number(E('videoSpeed').value)||1;
+   await vp.play();
+   status.textContent=`AI background removal chal raha hai: ${index+1}/${clips.length} — ${c.name}`;
+   while(vp.currentTime<c.end&&!vp.ended){
+    window.__aiVideoSegmentationResults=null;
+    await model.send({image:vp});
+    const results=window.__aiVideoSegmentationResults;
+    if(results)paintFrame(results);
+    await new Promise(r=>setTimeout(r,33));
+   }
+   vp.pause();
+  }
+  rec.stop();await finished;
+  const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='AI-Photo-Studio-AI-Background-Video.webm';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status.textContent='Done! AI background replace karke WebM download ho gaya.';
+ }catch(err){
+  if(rec.state!=='inactive')rec.stop();
+  status.textContent='AI export error: '+err.message+'. Chhota video try karein ya browser refresh karein.';
+ }
 }
 
 /* PASSPORT */
