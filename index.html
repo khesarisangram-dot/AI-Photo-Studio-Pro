@@ -9,6 +9,10 @@
 <meta name="keywords" content="free photo editor, passport photo maker, photo resize KB, Odisha jobs, Odisha scholarship, typing test, PDF tools, logo maker, poster maker">
 <meta name="theme-color" content="#172554">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Photo Studio">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
@@ -39,8 +43,13 @@ canvas{max-width:100%;max-height:100%;touch-action:none}
 .timeline{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#080d18;border-radius:8px;min-height:70px}
 .clip{min-width:140px;padding:12px;background:#263d61;border:2px solid #48658c;border-radius:8px;cursor:pointer}
 .clip.selected{border-color:#55dfff;background:#087fae}
-.video-stage{background:#05080e;position:relative;min-height:260px;display:flex;align-items:center;justify-content:center}
-.video-stage video{width:100%;max-height:430px}
+.video-stage{background:#05080e;background-size:cover;background-position:center;position:relative;min-height:360px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;border:1px solid #40516e;transition:background .2s}
+.video-stage video{width:82%;max-width:100%;max-height:430px;object-fit:contain;background:#000;border-radius:8px;box-shadow:0 8px 28px #0009}
+.video-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:10px 0}
+.video-template-grid button{min-height:62px;background-size:cover;background-position:center;text-shadow:0 2px 5px #000;border:1px solid #9acaff}
+.video-template-grid button.active{outline:3px solid #55dfff;outline-offset:2px}
+.video-stage video{position:relative;z-index:1}
+.video-title{z-index:2}
 .video-title{position:absolute;top:15%;left:5%;right:5%;text-align:center;font-size:30px;font-weight:bold;text-shadow:2px 2px 5px black;pointer-events:none}
 footer{background:#111a30;text-align:center;padding:30px 15px;border-top:2px solid #55dfff;margin-top:30px}
 .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:20px}
@@ -75,6 +84,27 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 @media(max-width:800px){nav{position:relative}.template-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
+/* Instagram-style Reels */
+.reels-panel{max-width:900px;margin:18px auto}
+.reels-panel>h2{text-align:center}
+.reels-panel>p,.reels-note{display:block;text-align:center;color:#aebbd3}
+.reels-panel>input[type="file"]{display:block;width:100%;max-width:520px;margin:12px auto 18px;padding:12px;border:1px dashed #7184aa;border-radius:12px;background:#111a2d;color:#fff}
+.reels-feed{width:100%;max-width:560px;height:min(78vh,780px);min-height:420px;margin:0 auto;background:#05070d;border:1px solid #29344a;border-radius:18px;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:#64748b #101827}
+.reel{position:relative;width:100%;height:100%;min-height:420px;height:min(78vh,780px);background:#05070d;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.reel video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.reel-overlay{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:46px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none}
+.reel-caption{min-width:0;max-width:75%;color:#fff;font-size:14px;line-height:1.4;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
+.reel-caption strong{display:block;margin-bottom:5px}
+.reel-actions{display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:auto}
+.reel-actions button{min-width:48px;min-height:42px;padding:8px 10px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(12,18,32,.78);color:#fff;font-size:17px;cursor:pointer}
+.reel-actions button:active{transform:scale(.96)}
+.reel-actions small{font-size:11px;color:#fff}
+.reel-delete{position:absolute;top:12px;right:12px;z-index:2;pointer-events:auto;border:1px solid #ffffff55;border-radius:10px;background:#111a2dcc;color:#fff;padding:7px 10px;cursor:pointer}
+.reels-empty{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:#dbeafe}
+.reels-empty p{color:#aebbd3}
+.reels-note{font-size:12px;margin-top:12px}
+@media(max-width:650px){.reels-panel{padding:12px}.reels-feed{height:72vh;min-height:390px;border-radius:12px}.reel{height:72vh;min-height:390px}.reel-overlay{padding:40px 10px 12px}.reel-caption{font-size:13px}.reel-actions{gap:8px}.reel-actions button{min-width:44px;min-height:40px}}
+
 </style>
 </head>
 <body>
@@ -87,6 +117,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <nav>
 <button onclick="showTab('photo')">Photo Editor</button>
 <button onclick="showTab('video')">Video Editor</button>
+<button id="reelsNavButton" type="button" onclick="document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('reels').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});">🎬 Reels</button>
 <button onclick="showTab('ai')">AI Photo Tools</button>
 <button onclick="showTab('passport')">Passport Maker</button>
 <button onclick="showTab('idcard')">ID Card Maker</button>
@@ -212,7 +243,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 
 <div class="panel">
-<h3>Background Gallery</h3>
+<h3>🌄 Realistic Background Gallery</h3>
+<p class="template-note">Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
 <label>Upload Your Background</label>
@@ -238,6 +270,13 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="video-stage">
 <video id="videoPlayer" controls playsinline></video>
 <div id="videoTitle" class="video-title"></div>
+</div>
+<div class="panel">
+<h3>🎨 Video Backgrounds & Templates</h3>
+<p><small>Template video ke peeche stage/background aur export ke letterbox area par apply hota hai. Ye AI se video ke andar ka background remove nahi karta.</small></p>
+<div class="video-template-grid" id="videoTemplates"></div>
+<label>Upload Your Video Background</label><input id="videoBgUpload" type="file" accept="image/*">
+<button onclick="clearVideoBackground()">Remove Video Background</button>
 </div>
 <div class="toolbar">
 <button onclick="playTimeline()">▶ Play Timeline</button>
@@ -288,7 +327,19 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 </section>
 
-
+<!-- INSTAGRAM STYLE REELS -->
+<section id="reels" class="hidden">
+  <div class="panel reels-panel">
+    <h2>🎬 AI Photo Studio Reels</h2>
+    <p>Apne videos upload karke vertical Reels dekhein. Videos sirf is browser mein local rahenge.</p>
+    <label for="reelsUpload">Upload Videos (multiple select kar sakte hain)</label>
+    <input id="reelsUpload" type="file" accept="video/*" multiple>
+    <div id="reelsFeed" class="reels-feed" aria-label="Reels video feed">
+      <div class="reels-empty"><h2>🎬 Welcome to Reels</h2><p>Shuru karne ke liye apne videos upload karein.</p></div>
+    </div>
+    <small class="reels-note">Note: Upload kiye gaye videos public feed par post nahi hote. Page refresh karne par dobara upload karne padenge.</small>
+  </div>
+</section>
 
 <!-- AI TOOLS -->
 <section id="ai" class="hidden">
@@ -576,7 +627,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="panel"><h3>7. 🌐 Hindi-English-Odia Translator</h3><p>Google Translate ke through text translation. Language select karke translator kholein.</p><label>Translate from</label><select id="transFrom"><option value="auto">Detect language</option><option value="en">English</option><option value="hi">Hindi</option><option value="or">Odia</option></select><label>Translate to</label><select id="transTo"><option value="hi">Hindi</option><option value="en">English</option><option value="or">Odia</option></select><textarea id="transText" rows="4" placeholder="Text yahan likhein..."></textarea><button onclick="openTranslator()">Open Translation</button><button onclick="copyTranslatorText()">Copy Original Text</button><small>Translation external Google service par hota hai; sensitive personal details paste na karein.</small></div>
 <div class="panel"><h3>8. 📷 QR Code Scanner</h3><p>Camera se QR scan karein (supported browser aur HTTPS zaroori).</p><video id="qrVideo" playsinline class="preview" style="width:100%;max-height:260px;background:#05080e"></video><div class="tools"><button onclick="startQRScan()">Start Camera Scan</button><button onclick="stopQRScan()">Stop Camera</button></div><label>Or upload QR image</label><input id="qrImageFile" type="file" accept="image/*" onchange="scanQRImage()"><p id="qrScanResult" class="status">Scan result yahan dikhega.</p></div>
 <div class="panel"><h3>9. 🧾 Invoice & Bill Generator</h3><label>Business name</label><input id="invBusiness" value="My Business"><label>Invoice number</label><input id="invNumber" value="INV-001"><label>Customer name</label><input id="invCustomer" placeholder="Customer"><label>Item / Service</label><input id="invItem" value="Online Service"><label>Quantity</label><input id="invQty" type="number" min="1" value="1"><label>Rate (₹)</label><input id="invRate" type="number" min="0" value="100"><label>GST (%)</label><input id="invGST" type="number" min="0" value="0"><button onclick="previewInvoice()">Calculate Invoice</button><div id="invoicePreview" class="resume-paper">Invoice preview yahan dikhega.</div><button onclick="printInvoice()">Print / Save PDF</button><small>Tax invoice ke legal requirements business aur tax status ke hisaab se alag ho sakte hain.</small></div>
-<div class="panel"><h3>10. 📲 Install AI Photo Studio</h3><p>Compatible browser mein website ko app ki tarah install karein.</p><button id="installAppBtn" onclick="installStudioApp()">Install AI Photo Studio</button><p id="installStatus" class="status">Agar install button kaam na kare, browser menu mein “Install app” ya “Add to Home screen” dekhein.</p><small>Install option HTTPS website aur supported browser par hi dikhega. Offline support ke liye manifest.webmanifest aur sw.js files bhi saath upload karein.</small></div>
+<div class="panel"><h3>10. 📲 Install AI Photo Studio</h3><p>Android mobile aur iPhone dono par AI Photo Studio ko home screen par app ki tarah add karein.</p><button id="installAppBtn" onclick="installStudioApp()">📲 Install AI Photo Studio</button><p id="installStatus" class="status">Android: Chrome menu ⋮ → Install app / Add to Home screen. iPhone: Safari Share → Add to Home Screen.</p><small>Install ke liye website HTTPS par honi chahiye. iPhone par Safari se Add to Home Screen karein. App icon aur manifest included hain.</small></div>
 </div>
 </section>
 
@@ -630,9 +681,16 @@ function invoiceData(){const q=Math.max(0,Number(E('invQty').value)||0),rate=Mat
 function previewInvoice(){const d=invoiceData();E('invoicePreview').innerHTML=`<h2>${safeHTML(E('invBusiness').value||'Business')}</h2><p>Invoice: ${safeHTML(E('invNumber').value)}<br>Customer: ${safeHTML(E('invCustomer').value||'-')}<br>Date: ${new Date().toLocaleDateString('en-IN')}</p><hr><p>${safeHTML(E('invItem').value||'Service')} × ${d.q} @ ₹${d.rate.toFixed(2)}</p><p>Subtotal: ₹${d.sub.toFixed(2)}<br>GST (${d.gst}%): ₹${d.tax.toFixed(2)}</p><h2>Total: ₹${d.total.toFixed(2)}</h2>`}
 function safeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function printInvoice(){previewInvoice();const w=window.open('','_blank','width=800,height=800');if(!w)return alert('Print popup allow karein');w.document.write('<html><head><title>Invoice</title><style>body{font:16px Arial;padding:35px;color:#111}.paper{max-width:700px;margin:auto}</style></head><body><div class="paper">'+E('invoicePreview').innerHTML+'</div><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close()}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;E('installStatus').textContent='Install available. Button dabayein.'});
-async function installStudioApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;out('installStatus',choice.outcome==='accepted'?'Install request accepted.':'Install cancelled.');deferredInstallPrompt=null}else out('installStatus','Browser menu (⋮) kholein aur Install app / Add to Home screen select karein. HTTPS aur manifest/service worker required hain.')}
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const status=E('installStatus');if(status)status.textContent='Install ready. Button dabakar app install karein.'});
+window.addEventListener('appinstalled',()=>{const status=E('installStatus');if(status)status.textContent='AI Photo Studio successfully installed!'});
+async function installStudioApp(){
+ const status=E('installStatus');
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(status)status.textContent=choice.outcome==='accepted'?'Install request accepted.':'Install cancelled.';deferredInstallPrompt=null;return;}
+ const ua=navigator.userAgent||'';
+ if(/iphone|ipad|ipod/i.test(ua)){if(status)status.textContent='iPhone/iPad: Safari mein Share button dabayein → Add to Home Screen → Add.';return;}
+ if(status)status.textContent='Android: Chrome ke ⋮ menu mein Install app ya Add to Home screen chunein. Agar option na dikhe to website HTTPS par kholein aur page refresh karein.';
+}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>{const status=E('installStatus');if(status)status.textContent='Install setup: sw.js load nahi hua. GitHub par sw.js file bhi upload karein.'}));
 
 
 if(window.pdfjsLib){
@@ -722,7 +780,7 @@ if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x
 E('upload').onchange=e=>{
 let f=e.target.files[0];if(!f)return;
 loadImage(URL.createObjectURL(f),im=>{
-photo=im;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
+photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
 objects=[];ink=[];E('zoom').value=100;draw();snapshot();status('Photo uploaded.');
 });
 };
@@ -743,7 +801,7 @@ draw();
 }
 
 function resetPhoto(){
-photo=null;bg=null;objects=[];ink=[];scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
+photo=null;photoCutout=false;bg=null;objects=[];ink=[];scale=1;x=0;y=0;angle=0;fx=1;fy=1;frame=false;
 E('zoom').value=100;draw();status('Editor reset.');
 }
 
@@ -814,29 +872,33 @@ if(cropMode)status('Crop selected. Press Apply Crop.');
 else snapshot();
 });
 
+let photoCutout=false;
+async function makePhotoCutout(){
+if(!photo)return false;
+if(photoCutout)return true;
+status('AI background remove ho raha hai... internet par model load ho raha hai.');
+try{
+const {removeBackground:removeBgAI}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+const blob=await fetch(photo.src).then(r=>r.blob());
+const result=await removeBgAI(blob);
+const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=URL.createObjectURL(result)});
+photo=cutout;photoCutout=true;draw();snapshot();return true;
+}catch(e){status('AI removal failed. Internet connection check karein; original photo safe hai.');return false}
+}
 async function removeBackground(){
 if(!photo)return status('Upload a photo first.');
-status('Loading AI background removal model...');
-try{
-const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-let blob=await fetch(photo.src).then(r=>r.blob());
-let result=await removeBackground(blob);
-loadImage(URL.createObjectURL(result),im=>{photo=im;draw();snapshot();status('AI background removed.')});
-}catch(e){status('AI removal failed. Check internet and browser memory.')}
+const ok=await makePhotoCutout();if(ok)status('AI background removed. Ab gallery se naya background choose karein.');
+}
+async function setPhotoBackground(name,imageId,effect){
+const url=`https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1800&q=90`;
+if(photo&&!photoCutout){const ok=await makePhotoCutout();if(!ok)return;}
+loadImage(url,im=>{bg=im;if(effect)preset(effect);draw();snapshot();status(name+' background applied. Subject ko drag/zoom karke position set karein.')});
 }
 function applyStudioTemplate(name,imageId,effect){
 if(!photo){status('Pehle Upload Photo karein, phir template select karein.');return}
-const url=`https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1200&q=85`;
-loadImage(url,im=>{
-bg=im;
-preset(effect);
-frame=true;
-draw();
-snapshot();
-status(name+' template applied. Aap photo ko drag/zoom karke set kar sakte hain.');
-});
+setPhotoBackground(name,imageId,effect).then(()=>{frame=true;draw();snapshot()});
 }
-function clearBackground(){bg=null;draw();snapshot()}
+function clearBackground(){bg=null;draw();snapshot();status('Background removed.');}
 
 /* BACKGROUND GALLERY */
 const bgData=[
@@ -904,10 +966,11 @@ let url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
 let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
 b.textContent=name;
-b.onclick=()=>loadImage(url,im=>{bg=im;draw();snapshot();status(name+' selected.')});
+b.onclick=()=>setPhotoBackground(name,id,null);
 E('backgrounds').appendChild(b);
 });
 E('backgroundCount').textContent=bgData.length+' Background Options';
+draw();
 
 E('bgUpload').onchange=e=>{
 let f=e.target.files[0];if(!f)return;
@@ -917,6 +980,25 @@ loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom bac
 /* VIDEO EDITOR */
 const vp=E('videoPlayer');
 let clips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=null,recordParts=[];
+let videoBgImage=null,videoBgCss='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';
+const videoTemplateData=[
+['🌌 Cinematic','linear-gradient(135deg,#020617,#1e293b 55%,#7c2d12)'],
+['💍 Wedding','linear-gradient(135deg,#4c1d3d,#b45309 55%,#f5d0a9)'],
+['🎂 Birthday','linear-gradient(135deg,#7e22ce,#db2777 55%,#f59e0b)'],
+['🌿 Nature','linear-gradient(135deg,#052e16,#166534 55%,#a3e635)'],
+['🌊 Ocean','linear-gradient(135deg,#082f49,#0369a1 55%,#67e8f9)'],
+['🌇 Sunset','linear-gradient(135deg,#7c2d12,#ea580c 55%,#facc15)'],
+['🖤 Black Studio','linear-gradient(135deg,#020202,#27272a 55%,#52525b)'],
+['✨ Royal Gold','linear-gradient(135deg,#1c1917,#854d0e 55%,#facc15)'],
+['💙 Blue Studio','linear-gradient(135deg,#0c1b4d,#1d4ed8 55%,#38bdf8)'],
+['🌸 Pink Studio','linear-gradient(135deg,#831843,#ec4899 55%,#fbcfe8)']
+];
+function applyVideoTemplate(name,gradient){videoBgCss=gradient;videoBgImage=null;const stage=document.querySelector('.video-stage');stage.style.backgroundImage=gradient;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));E('videoStatus').textContent=name+' template selected.';}
+videoTemplateData.forEach(([name,gradient])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=gradient;b.onclick=()=>applyVideoTemplate(name,gradient);E('videoTemplates').appendChild(b)});
+applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
+E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom video background selected.'};im.src=URL.createObjectURL(f)};
+function clearVideoBackground(){videoBgImage=null;applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);}
+
 
 E('videoUpload').onchange=e=>{
 [...e.target.files].forEach(file=>clips.push({file,url:URL.createObjectURL(file),name:file.name,start:0,end:null,duration:0}));
@@ -1015,8 +1097,8 @@ vp.pause();vp.src=c.url;
 vp.onloadedmetadata=async()=>{
 vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);await vp.play().catch(()=>{});
 function render(){
-ox.fillStyle='#000';ox.fillRect(0,0,out.width,out.height);
-let vw=vp.videoWidth||16,vh=vp.videoHeight||9,s=Math.min(out.width/vw,out.height/vh),w=vw*s,h=vh*s;
+if(videoBgImage){ox.drawImage(videoBgImage,0,0,out.width,out.height)}else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
+let vw=vp.videoWidth||16,vh=vp.videoHeight||9,s=Math.min((out.width*.82)/vw,out.height/vh),w=vw*s,h=vh*s;
 ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);
 if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
 if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
@@ -1302,7 +1384,81 @@ function addRecentTool(id){let a=[];try{a=JSON.parse(localStorage.getItem('aiStu
 function renderRecent(){let a=[];try{a=JSON.parse(localStorage.getItem('aiStudioRecent')||'[]')}catch(e){}const box=E('recentTools');if(box)box.innerHTML='';a.forEach(id=>{const t=toolNames.find(z=>z[1]===id);if(t){const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>showTab(id);box.appendChild(b)}});const dash=E('studioDashboard');if(dash)dash.innerHTML=toolNames.slice(0,9).map(t=>`<button onclick="showTab('${t[1]}')">Open ${t[0]}</button>`).join('')}
 function clearRecentTools(){try{localStorage.removeItem('aiStudioRecent')}catch(e){}renderRecent()}
 const oldShowTab=showTab;showTab=function(id){oldShowTab(id);addRecentTool(id)};
-
+// Reels feed: local uploads, scroll-snap, playback focus and basic actions.
+const reelsUploadInput = E('reelsUpload');
+const reelsFeedBox = E('reelsFeed');
+const reelsObjectUrls = new Set();
+let reelsObserver = null;
+function reelsPauseAll(exceptVideo=null){
+  if(!reelsFeedBox)return;
+  reelsFeedBox.querySelectorAll('video').forEach(v=>{if(v!==exceptVideo)v.pause()});
+}
+function reelsObserveVideos(){
+  if(!reelsFeedBox)return;
+  if(reelsObserver)reelsObserver.disconnect();
+  if(!('IntersectionObserver' in window)){
+    reelsFeedBox.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{});});
+    return;
+  }
+  reelsObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      const v=entry.target;
+      if(entry.isIntersecting && entry.intersectionRatio>=0.65){
+        reelsPauseAll(v);
+        v.play().catch(()=>{});
+      }else{v.pause();}
+    });
+  },{root:reelsFeedBox,threshold:[0,0.35,0.65,0.9]});
+  reelsFeedBox.querySelectorAll('video').forEach(v=>reelsObserver.observe(v));
+}
+function reelsMakeCard(file,index){
+  const url=URL.createObjectURL(file);reelsObjectUrls.add(url);
+  const card=document.createElement('article');card.className='reel';
+  const video=document.createElement('video');video.src=url;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';video.setAttribute('aria-label','Uploaded reel video');
+  video.addEventListener('click',()=>{if(video.paused){reelsPauseAll(video);video.play().catch(()=>{});}else video.pause();});
+  const remove=document.createElement('button');remove.className='reel-delete';remove.type='button';remove.textContent='✕ Remove';remove.setAttribute('aria-label','Remove this video');
+  remove.addEventListener('click',()=>{video.pause();if(reelsObserver)reelsObserver.unobserve(video);card.remove();URL.revokeObjectURL(url);reelsObjectUrls.delete(url);if(!reelsFeedBox.querySelector('.reel')){reelsFeedBox.innerHTML='<div class="reels-empty"><h2>🎬 Reels</h2><p>Upload videos to start watching.</p></div>';}});
+  const overlay=document.createElement('div');overlay.className='reel-overlay';
+  const caption=document.createElement('div');caption.className='reel-caption';
+  const name=document.createElement('strong');name.textContent=file.name;
+  const detail=document.createElement('span');detail.textContent='Reel '+(index+1)+' · Tap video to play/pause';
+  caption.append(name,detail);
+  const actions=document.createElement('div');actions.className='reel-actions';
+  const like=document.createElement('button');like.type='button';like.textContent='♡';like.title='Like';
+  const likeCount=document.createElement('small');likeCount.textContent='0 likes';let liked=false;
+  like.addEventListener('click',()=>{liked=!liked;like.textContent=liked?'❤️':'♡';likeCount.textContent=liked?'1 like':'0 likes';});
+  const comment=document.createElement('button');comment.type='button';comment.textContent='💬';comment.title='Comment';
+  comment.addEventListener('click',()=>{const value=prompt('Comment likhein:');if(value&&value.trim()){const line=document.createElement('span');line.textContent='\n💬 '+value.trim();caption.appendChild(line);}});
+  const sound=document.createElement('button');sound.type='button';sound.textContent='🔇';sound.title='Sound on/off';
+  sound.addEventListener('click',()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇':'🔊';});
+  const share=document.createElement('button');share.type='button';share.textContent='↗';share.title='Share video';
+  share.addEventListener('click',async()=>{
+    try{
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({title:'AI Photo Studio Reel',files:[file]});
+      else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('Website link copy ho gaya. Video file alag se share karein.');}
+      else alert('Is browser mein direct sharing supported nahi hai.');
+    }catch(err){if(err.name!=='AbortError')alert('Share nahi ho paya.');}
+  });
+  actions.append(like,likeCount,comment,sound,share);
+  overlay.append(caption,actions);
+  card.append(video,remove,overlay);
+  return card;
+}
+if(reelsUploadInput && reelsFeedBox){
+  reelsUploadInput.addEventListener('change',()=>{
+    const files=Array.from(reelsUploadInput.files||[]).filter(f=>f.type.startsWith('video/'));
+    if(!files.length)return;
+    const empty=reelsFeedBox.querySelector('.reels-empty');if(empty)empty.remove();
+    const startIndex=reelsFeedBox.querySelectorAll('.reel').length;
+    files.forEach((file,i)=>reelsFeedBox.appendChild(reelsMakeCard(file,startIndex+i)));
+    reelsObserveVideos();
+    reelsUploadInput.value='';
+  });
+}
+const reelsOriginalShowTab=showTab;
+showTab=function(id){reelsOriginalShowTab(id);if(id!=='reels')reelsPauseAll();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reelsPauseAll();});
+window.addEventListener('beforeunload',()=>{reelsObjectUrls.forEach(url=>URL.revokeObjectURL(url));});
 
 renderRecent();
 renderDocChecklist();
