@@ -229,6 +229,23 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <p class="template-note">Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
+<div class="panel" style="margin-top:12px;border:1px solid #38bdf8">
+<h3>🎞️ Real Moving Background (Video)</h3>
+<p class="template-note">Pehle photo upload karein → AI se purana background remove karein → phir apna real moving background video upload karein. Preview mein movement dikhega. Final moving photo WebM video mein download hoga.</p>
+<label>Moving Background Video Upload (MP4 / WebM)</label>
+<input id="photoMovingBgUpload" type="file" accept="video/mp4,video/webm,video/*">
+<div class="toolbar">
+<button onclick="playPhotoMovingBg()">▶ Moving Background Play</button>
+<button onclick="pausePhotoMovingBg()">⏸ Pause</button>
+<button onclick="clearPhotoMovingBg()">Remove Moving Background</button>
+</div>
+<label>Export duration (seconds)</label>
+<input id="photoMovingDuration" type="number" min="3" max="60" value="10" step="1">
+<button onclick="exportPhotoWithMovingBg()">⬇ Download Moving Photo (WebM)</button>
+<div id="photoMovingStatus" class="status">Moving background video select karein.</div>
+<p class="template-note">Free real footage: <a href="https://www.pexels.com/video/waves-hitting-shore-853931/" target="_blank" rel="noopener">Ocean waves video</a> · <a href="https://www.pexels.com/video/fishes-swimming-in-the-water-5548179/" target="_blank" rel="noopener">Swimming fish video</a></p>
+<video id="photoMovingBgVideo" muted loop playsinline style="display:none"></video>
+</div>
 <label>Upload Your Background</label>
 <input id="bgUpload" type="file" accept="image/*">
 <button onclick="clearBackground()">Remove Background Image</button>
@@ -706,6 +723,7 @@ function basicCalculate(){let s=E('basicExpr').value.trim();if(!s||!/^[0-9+\-*/(
 /* PHOTO EDITOR */
 const canvas=E('canvas'),ctx=canvas.getContext('2d');
 let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
+let movingBgVideo=null,movingBgUrl=null,photoBgAnimation=0;
 let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
 let cropMode=false,cropStart=null,cropRect=null,frame=false;
 let history=[],future=[],last={x:0,y:0};
@@ -722,7 +740,9 @@ future=[];
 
 function draw(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
-if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+if(movingBgVideo && movingBgVideo.readyState>=2){
+ctx.drawImage(movingBgVideo,0,0,canvas.width,canvas.height);
+}else if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
 else{ctx.fillStyle='#dce4ed';ctx.fillRect(0,0,canvas.width,canvas.height)}
 
 if(photo){
@@ -874,6 +894,69 @@ if(!photo){status('Pehle Upload Photo karein, phir template select karein.');ret
 setPhotoBackground(name,imageId,effect).then(()=>{frame=true;draw();snapshot()});
 }
 function clearBackground(){bg=null;draw();snapshot();status('Background removed.');}
+
+/* REAL MOVING PHOTO BACKGROUNDS */
+const photoMovingVideo=E('photoMovingBgVideo');
+E('photoMovingBgUpload').onchange=e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(movingBgUrl)URL.revokeObjectURL(movingBgUrl);
+ movingBgUrl=URL.createObjectURL(file);
+ photoMovingVideo.src=movingBgUrl;
+ photoMovingVideo.load();
+ photoMovingVideo.onloadeddata=()=>{
+  movingBgVideo=photoMovingVideo;
+  photoMovingVideo.currentTime=0;
+  photoMovingVideo.play().then(()=>{
+   E('photoMovingStatus').textContent='Moving background chal raha hai. Person ko foreground mein dikhane ke liye AI Background Removal karein.';
+   cancelAnimationFrame(photoBgAnimation);animatePhotoMovingBg();
+  }).catch(()=>{E('photoMovingStatus').textContent='Play button dabakar background chalao.';draw()});
+ };
+};
+function animatePhotoMovingBg(){
+ if(!movingBgVideo||movingBgVideo.paused)return;
+ draw();photoBgAnimation=requestAnimationFrame(animatePhotoMovingBg);
+}
+function playPhotoMovingBg(){
+ if(!movingBgVideo)return E('photoMovingStatus').textContent='Pehle moving background video upload karein.';
+ movingBgVideo.play().then(()=>{animatePhotoMovingBg();E('photoMovingStatus').textContent='Moving background playing.'}).catch(()=>E('photoMovingStatus').textContent='Video play nahi hua. Dusri MP4/WebM file try karein.');
+}
+function pausePhotoMovingBg(){
+ if(movingBgVideo)movingBgVideo.pause();
+ cancelAnimationFrame(photoBgAnimation);draw();
+}
+function clearPhotoMovingBg(){
+ pausePhotoMovingBg();movingBgVideo=null;
+ if(movingBgUrl)URL.revokeObjectURL(movingBgUrl);
+ movingBgUrl=null;photoMovingVideo.removeAttribute('src');photoMovingVideo.load();
+ E('photoMovingBgUpload').value='';draw();
+ E('photoMovingStatus').textContent='Moving background removed.';
+}
+async function exportPhotoWithMovingBg(){
+ if(!photo)return E('photoMovingStatus').textContent='Pehle apni photo upload karein.';
+ if(!movingBgVideo)return E('photoMovingStatus').textContent='Pehle moving background video upload karein.';
+ if(!photoCutout)return E('photoMovingStatus').textContent='Pehle “Remove Background with AI” dabakar person ka background remove karein.';
+ if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder)return E('photoMovingStatus').textContent='Updated Chrome ya Edge browser mein kholein.';
+ const seconds=Math.max(3,Math.min(60,Number(E('photoMovingDuration').value)||10));
+ const stream=canvas.captureStream(30);
+ const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(err){E('photoMovingStatus').textContent='WebM export available nahi hai.';return}
+ const chunks=[];
+ recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+ recorder.onstop=()=>{
+  const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='ai-photo-moving-background.webm';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  E('photoMovingStatus').textContent='Moving photo WebM download ho gaya.';
+ };
+ E('photoMovingStatus').textContent='Recording shuru... '+seconds+' seconds. Browser tab open rakhein.';
+ movingBgVideo.currentTime=0;
+ await movingBgVideo.play();
+ cancelAnimationFrame(photoBgAnimation);animatePhotoMovingBg();
+ recorder.start(250);
+ setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();pausePhotoMovingBg();},seconds*1000);
+}
+
 
 /* BACKGROUND GALLERY */
 const bgData=[
