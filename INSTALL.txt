@@ -1,0 +1,44 @@
+AI PHOTO STUDIO UPGRADE FILES
+
+This package adds installability (PWA) and a local Reels feature.
+It does not contain a replacement for your existing index.html; keep your current
+index.html and all its existing editor code.
+
+1) Put manifest.json, service-worker.js and app-icon.svg in the SAME GitHub
+   repository folder as index.html.
+
+2) In index.html, inside <head>, add:
+   <link rel="manifest" href="./manifest.json">
+   <meta name="theme-color" content="#151f3a">
+   <link rel="apple-touch-icon" href="./app-icon.svg">
+
+3) Add the Reels navigation button inside <nav>:
+   <button onclick="showTab('reels')">🎬 Reels</button>
+
+4) Add reels-section.html contents (the <section id="reels">...</section>)
+   immediately before the ABOUT section.
+
+5) Add reels.css contents inside the existing <style> tag.
+
+6) Add reels.js contents inside the existing last <script> tag, before </script>.
+
+7) Before </body>, add this service-worker registration:
+   <script>
+   if ("serviceWorker" in navigator) {
+     window.addEventListener("load", () => {
+       navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+     });
+   }
+   </script>
+
+8) Commit/upload all files to GitHub Pages. Open the HTTPS website.
+   On supported browsers use the browser's Install App option or the site's
+   install prompt. On Android, use Chrome menu > Install app / Add to Home screen.
+
+IMPORTANT:
+- PWA installation requires HTTPS (GitHub Pages provides HTTPS).
+- Offline mode caches the app shell. Your external PDF/AI libraries, Unsplash
+  backgrounds and other third-party services may still need internet.
+- Reels uploaded in this version are local to this browser session. They are
+  not a public shared feed; likes/comments are not synced between users.
+- If you use a custom domain/subfolder, keep all paths relative as shown.
