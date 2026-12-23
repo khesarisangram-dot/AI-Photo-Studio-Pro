@@ -84,26 +84,6 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 @media(max-width:800px){nav{position:relative}.template-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Instagram-style Reels */
-.reels-panel{max-width:900px;margin:18px auto}
-.reels-panel>h2{text-align:center}
-.reels-panel>p,.reels-note{display:block;text-align:center;color:#aebbd3}
-.reels-panel>input[type="file"]{display:block;width:100%;max-width:520px;margin:12px auto 18px;padding:12px;border:1px dashed #7184aa;border-radius:12px;background:#111a2d;color:#fff}
-.reels-feed{width:100%;max-width:560px;height:min(78vh,780px);min-height:420px;margin:0 auto;background:#05070d;border:1px solid #29344a;border-radius:18px;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:#64748b #101827}
-.reel{position:relative;width:100%;height:100%;min-height:420px;height:min(78vh,780px);background:#05070d;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.reel video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.reel-overlay{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:46px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.78));pointer-events:none}
-.reel-caption{min-width:0;max-width:75%;color:#fff;font-size:14px;line-height:1.4;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
-.reel-caption strong{display:block;margin-bottom:5px}
-.reel-actions{display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:auto}
-.reel-actions button{min-width:48px;min-height:42px;padding:8px 10px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(12,18,32,.78);color:#fff;font-size:17px;cursor:pointer}
-.reel-actions button:active{transform:scale(.96)}
-.reel-actions small{font-size:11px;color:#fff}
-.reel-delete{position:absolute;top:12px;right:12px;z-index:2;pointer-events:auto;border:1px solid #ffffff55;border-radius:10px;background:#111a2dcc;color:#fff;padding:7px 10px;cursor:pointer}
-.reels-empty{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:#dbeafe}
-.reels-empty p{color:#aebbd3}
-.reels-note{font-size:12px;margin-top:12px}
-@media(max-width:650px){.reels-panel{padding:12px}.reels-feed{height:72vh;min-height:390px;border-radius:12px}.reel{height:72vh;min-height:390px}.reel-overlay{padding:40px 10px 12px}.reel-caption{font-size:13px}.reel-actions{gap:8px}.reel-actions button{min-width:44px;min-height:40px}}
 
 </style>
 </head>
@@ -117,7 +97,6 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <nav>
 <button onclick="showTab('photo')">Photo Editor</button>
 <button onclick="showTab('video')">Video Editor</button>
-<button id="reelsNavButton" type="button" onclick="document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('reels').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});">🎬 Reels</button>
 <button onclick="showTab('ai')">AI Photo Tools</button>
 <button onclick="showTab('passport')">Passport Maker</button>
 <button onclick="showTab('idcard')">ID Card Maker</button>
@@ -331,20 +310,6 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div id="videoStatus" class="status">WebM export supported in compatible browsers.</div>
 <small>MP4 export ke liye additional rendering backend chahiye.</small>
 </div>
-</section>
-
-<!-- INSTAGRAM STYLE REELS -->
-<section id="reels" class="hidden">
-  <div class="panel reels-panel">
-    <h2>🎬 AI Photo Studio Reels</h2>
-    <p>Apne videos upload karke vertical Reels dekhein. Videos sirf is browser mein local rahenge.</p>
-    <label for="reelsUpload">Upload Videos (multiple select kar sakte hain)</label>
-    <input id="reelsUpload" type="file" accept="video/*" multiple>
-    <div id="reelsFeed" class="reels-feed" aria-label="Reels video feed">
-      <div class="reels-empty"><h2>🎬 Welcome to Reels</h2><p>Shuru karne ke liye apne videos upload karein.</p></div>
-    </div>
-    <small class="reels-note">Note: Upload kiye gaye videos public feed par post nahi hote. Page refresh karne par dobara upload karne padenge.</small>
-  </div>
 </section>
 
 <!-- AI TOOLS -->
@@ -1492,82 +1457,6 @@ function addRecentTool(id){let a=[];try{a=JSON.parse(localStorage.getItem('aiStu
 function renderRecent(){let a=[];try{a=JSON.parse(localStorage.getItem('aiStudioRecent')||'[]')}catch(e){}const box=E('recentTools');if(box)box.innerHTML='';a.forEach(id=>{const t=toolNames.find(z=>z[1]===id);if(t){const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>showTab(id);box.appendChild(b)}});const dash=E('studioDashboard');if(dash)dash.innerHTML=toolNames.slice(0,9).map(t=>`<button onclick="showTab('${t[1]}')">Open ${t[0]}</button>`).join('')}
 function clearRecentTools(){try{localStorage.removeItem('aiStudioRecent')}catch(e){}renderRecent()}
 const oldShowTab=showTab;showTab=function(id){oldShowTab(id);addRecentTool(id)};
-// Reels feed: local uploads, scroll-snap, playback focus and basic actions.
-const reelsUploadInput = E('reelsUpload');
-const reelsFeedBox = E('reelsFeed');
-const reelsObjectUrls = new Set();
-let reelsObserver = null;
-function reelsPauseAll(exceptVideo=null){
-  if(!reelsFeedBox)return;
-  reelsFeedBox.querySelectorAll('video').forEach(v=>{if(v!==exceptVideo)v.pause()});
-}
-function reelsObserveVideos(){
-  if(!reelsFeedBox)return;
-  if(reelsObserver)reelsObserver.disconnect();
-  if(!('IntersectionObserver' in window)){
-    reelsFeedBox.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{});});
-    return;
-  }
-  reelsObserver=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{
-      const v=entry.target;
-      if(entry.isIntersecting && entry.intersectionRatio>=0.65){
-        reelsPauseAll(v);
-        v.play().catch(()=>{});
-      }else{v.pause();}
-    });
-  },{root:reelsFeedBox,threshold:[0,0.35,0.65,0.9]});
-  reelsFeedBox.querySelectorAll('video').forEach(v=>reelsObserver.observe(v));
-}
-function reelsMakeCard(file,index){
-  const url=URL.createObjectURL(file);reelsObjectUrls.add(url);
-  const card=document.createElement('article');card.className='reel';
-  const video=document.createElement('video');video.src=url;video.playsInline=true;video.loop=true;video.muted=true;video.preload='metadata';video.setAttribute('aria-label','Uploaded reel video');
-  video.addEventListener('click',()=>{if(video.paused){reelsPauseAll(video);video.play().catch(()=>{});}else video.pause();});
-  const remove=document.createElement('button');remove.className='reel-delete';remove.type='button';remove.textContent='✕ Remove';remove.setAttribute('aria-label','Remove this video');
-  remove.addEventListener('click',()=>{video.pause();if(reelsObserver)reelsObserver.unobserve(video);card.remove();URL.revokeObjectURL(url);reelsObjectUrls.delete(url);if(!reelsFeedBox.querySelector('.reel')){reelsFeedBox.innerHTML='<div class="reels-empty"><h2>🎬 Reels</h2><p>Upload videos to start watching.</p></div>';}});
-  const overlay=document.createElement('div');overlay.className='reel-overlay';
-  const caption=document.createElement('div');caption.className='reel-caption';
-  const name=document.createElement('strong');name.textContent=file.name;
-  const detail=document.createElement('span');detail.textContent='Reel '+(index+1)+' · Tap video to play/pause';
-  caption.append(name,detail);
-  const actions=document.createElement('div');actions.className='reel-actions';
-  const like=document.createElement('button');like.type='button';like.textContent='♡';like.title='Like';
-  const likeCount=document.createElement('small');likeCount.textContent='0 likes';let liked=false;
-  like.addEventListener('click',()=>{liked=!liked;like.textContent=liked?'❤️':'♡';likeCount.textContent=liked?'1 like':'0 likes';});
-  const comment=document.createElement('button');comment.type='button';comment.textContent='💬';comment.title='Comment';
-  comment.addEventListener('click',()=>{const value=prompt('Comment likhein:');if(value&&value.trim()){const line=document.createElement('span');line.textContent='\n💬 '+value.trim();caption.appendChild(line);}});
-  const sound=document.createElement('button');sound.type='button';sound.textContent='🔇';sound.title='Sound on/off';
-  sound.addEventListener('click',()=>{video.muted=!video.muted;sound.textContent=video.muted?'🔇':'🔊';});
-  const share=document.createElement('button');share.type='button';share.textContent='↗';share.title='Share video';
-  share.addEventListener('click',async()=>{
-    try{
-      if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({title:'AI Photo Studio Reel',files:[file]});
-      else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('Website link copy ho gaya. Video file alag se share karein.');}
-      else alert('Is browser mein direct sharing supported nahi hai.');
-    }catch(err){if(err.name!=='AbortError')alert('Share nahi ho paya.');}
-  });
-  actions.append(like,likeCount,comment,sound,share);
-  overlay.append(caption,actions);
-  card.append(video,remove,overlay);
-  return card;
-}
-if(reelsUploadInput && reelsFeedBox){
-  reelsUploadInput.addEventListener('change',()=>{
-    const files=Array.from(reelsUploadInput.files||[]).filter(f=>f.type.startsWith('video/'));
-    if(!files.length)return;
-    const empty=reelsFeedBox.querySelector('.reels-empty');if(empty)empty.remove();
-    const startIndex=reelsFeedBox.querySelectorAll('.reel').length;
-    files.forEach((file,i)=>reelsFeedBox.appendChild(reelsMakeCard(file,startIndex+i)));
-    reelsObserveVideos();
-    reelsUploadInput.value='';
-  });
-}
-const reelsOriginalShowTab=showTab;
-showTab=function(id){reelsOriginalShowTab(id);if(id!=='reels')reelsPauseAll();};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)reelsPauseAll();});
-window.addEventListener('beforeunload',()=>{reelsObjectUrls.forEach(url=>URL.revokeObjectURL(url));});
-
 renderRecent();
 renderDocChecklist();
 if(E('logoCanvas'))drawLogo();if(E('posterCanvas'))drawPoster();
