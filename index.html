@@ -920,8 +920,9 @@ for(let i=0;i<18;i++){g.beginPath();g.fillStyle='rgba(255,255,255,.10)';g.arc((i
 return c;
 }
 async function setPhotoBackground(name,imageId,effect){
+// Background selection must not depend on the AI cutout service.
+// Apply the chosen background immediately; the user can run AI removal separately.
 let cutoutDone=photoCutout;
-if(photo&&!photoCutout){cutoutDone=await makePhotoCutout();}
 const url = imageId.startsWith('data:image/') || /^https?:\/\//i.test(imageId)
   ? imageId
   : `https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1800&q=90`;
@@ -1034,7 +1035,7 @@ let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)?id:`https://image
 let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
 b.textContent=name;
-b.onclick=()=>setPhotoBackground(name,id,null);
+b.onclick=()=>{b.disabled=true;status(name+' background load ho raha hai...');setPhotoBackground(name,id,null).catch(err=>{console.error('Background load failed:',name,err);status(name+' load nahi hua. Internet/image link check karein.');}).finally(()=>{b.disabled=false;});};
 E('backgrounds').appendChild(b);
 });
 E('backgroundCount').textContent=bgData.length+' Background Options';
