@@ -257,9 +257,9 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button type="button" class="template-card" onclick="applyStudioTemplate('Garden Princess',studioScene('waterlily'),'vivid')">🪷 Garden Princess</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Traditional Saree',studioScene('temple'),'vivid')">🛕 Traditional Saree</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Romantic Portrait',studioScene('rose'),'vintage')">💗 Romantic Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding',studioScene('wedding'),'vivid')">💒 Royal Wedding</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding','https://www.bigdayplanners.in/images/wedding.webp','vivid')">💒 Royal Wedding</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Water Lily Portrait',studioScene('waterlily'),'vivid')">🪷 Water Lily Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden',studioScene('rose'),'vivid')">🌹 Rose Garden</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','https://d1uzk9o9cg136f.cloudfront.net/f/16783489/rc/2026/04/29/08c67e9f004bba7b083c0656184fec1cdcb38c18_xlarge.jpg','vivid')">🌹 Rose Garden</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Beach Sunset','photo-1472120435266-53107fd0c44a','vivid')">🌅 Beach Sunset</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Temple Garden',studioScene('temple'),'vivid')">🛕 Temple Garden</button>
 </div>
@@ -922,15 +922,20 @@ return c;
 async function setPhotoBackground(name,imageId,effect){
 let cutoutDone=photoCutout;
 if(photo&&!photoCutout){cutoutDone=await makePhotoCutout();}
-const url=imageId.startsWith('data:image/')?imageId:`https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1800&q=90`;
+const url = imageId.startsWith('data:image/') || /^https?:\/\//i.test(imageId)
+  ? imageId
+  : `https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1800&q=90`;
+let loaded = false;
 await new Promise(resolve=>{
- const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>{bg=im;resolve()};
- im.onerror=()=>{bg=makeTemplateFallback(name);resolve()};
+ const im=new Image();
+ im.crossOrigin='anonymous';
+ im.onload=()=>{bg=im;loaded=true;resolve()};
+ im.onerror=()=>resolve();
  im.src=url;
 });
+if(!loaded){status(name+' photo background load nahi hua. Internet check karein; purana background safe hai.');return;}
 if(effect)preset(effect);frame=true;draw();snapshot();
-status(cutoutDone?name+' template applied. Photo ko drag/zoom karke set karein.':name+' template effect/frame applied. Background replace karne ke liye AI Remove Background ko dobara try karein.');
+status(cutoutDone?name+' real photo template applied. Photo ko drag/zoom karke set karein.':name+' real photo template applied. Foreground cutout ke liye AI Remove Background use karein.');
 }
 function applyStudioTemplate(name,imageId,effect){
 if(!photo){status('Pehle Upload Photo karein, phir template select karein.');return}
@@ -940,15 +945,16 @@ function clearBackground(){bg=null;draw();snapshot();status('Background removed.
 
 /* ORIGINAL BUILT-IN PHOTO STUDIO SCENES */
 function studioScene(kind){
- const common=`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">`;
  const scenes={
- moon:`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#06133d"/><stop offset=".62" stop-color="#142b62"/><stop offset="1" stop-color="#251b45"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff6bd" stop-opacity=".8"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient><linearGradient id="moon" x2=".8" y2="1"><stop stop-color="#fffde0"/><stop offset="1" stop-color="#e9b85b"/></linearGradient></defs><rect width="1600" height="1100" fill="url(#sky)"/><circle cx="800" cy="420" r="330" fill="url(#glow)"/><path d="M850 145 C530 90 400 520 635 740 C820 915 1110 765 1155 555 C1000 700 760 640 700 455 C650 300 740 190 850 145Z" fill="url(#moon)" stroke="#fff4c5" stroke-width="10"/><g fill="#fff8d6">${Array.from({length:34},(_,i)=>{let x=(i*197+83)%1540+30,y=(i*113+37)%650+30,r=[4,6,8,3][i%4];return `<circle cx="${x}" cy="${y}" r="${r}"/>`}).join('')}</g><g fill="#ffd77c"><path d="M250 190l12 34 34 12-34 12-12 34-12-34-34-12 34-12z"/><path d="M1320 250l10 28 28 10-28 10-10 28-10-28-28-10 28-10z"/><path d="M1190 80l8 22 22 8-22 8-8 22-8-22-22-8 22-8z"/><path d="M470 95l9 25 25 9-25 9-9 25-9-25-25-9 25-9z"/><path d="M1040 330l11 30 30 11-30 11-11 30-11-30-30-11 30-11z"/><path d="M300 480l8 22 22 8-22 8-8 22-8-22-22-8 22-8z"/></g><path d="M0 850 Q350 790 700 870 T1600 830 V1100 H0Z" fill="#102c37"/><path d="M0 930 Q400 860 800 930 T1600 900 V1100 H0Z" fill="#071d2c"/><g fill="#d5a7a2"><circle cx="110" cy="930" r="25"/><circle cx="1490" cy="900" r="30"/></g><g stroke="#4c8065" stroke-width="15" fill="none"><path d="M110 1100Q90 900 200 820M1490 1100Q1510 900 1400 820"/></g><g fill="#e7a8bb"><circle cx="200" cy="820" r="24"/><circle cx="1400" cy="820" r="24"/><circle cx="250" cy="900" r="18"/><circle cx="1350" cy="900" r="18"/></g>`,
- waterlily:`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b8d9e7"/><stop offset=".55" stop-color="#e4edcf"/><stop offset="1" stop-color="#9fc2a0"/></linearGradient><linearGradient id="pond" x2="0" y2="1"><stop stop-color="#4c8d78"/><stop offset="1" stop-color="#173f45"/></linearGradient></defs><rect width="1600" height="1100" fill="url(#sky)"/><path d="M0 400 Q300 300 600 390 T1200 370 T1600 400 V660 H0Z" fill="#47734e"/><g fill="#315d3e"><circle cx="120" cy="360" r="160"/><circle cx="340" cy="340" r="190"/><circle cx="1250" cy="350" r="190"/><circle cx="1490" cy="360" r="170"/></g><path d="M0 570 Q400 510 800 580 T1600 550 V1100 H0Z" fill="url(#pond)"/><g stroke="#9bc8c4" stroke-width="7" opacity=".55"><path d="M0 700Q400 660 800 700T1600 690M0 870Q400 830 800 870T1600 860M0 1010Q400 980 800 1010T1600 1000" fill="none"/></g>${[180,430,720,1030,1320].map((x,i)=>`<ellipse cx="${x}" cy="${760+(i%2)*150}" rx="120" ry="38" fill="#367e4d" transform="rotate(-8 ${x} ${760+(i%2)*150})"/><path d="M${x} ${760+(i%2)*150}l0 -42" stroke="#c4a978" stroke-width="6"/><g transform="translate(${x},${720+(i%2)*150})"><ellipse rx="55" ry="18" fill="#fff2ed"/><ellipse rx="20" ry="58" fill="#f7b7d0"/><ellipse rx="20" ry="58" fill="#ffe7ef" transform="rotate(45)"/><ellipse rx="20" ry="58" fill="#f7b7d0" transform="rotate(90)"/><circle r="16" fill="#e8bd52"/></g>`).join('')}`,
- rose:`<defs><linearGradient id="garden" x2="0" y2="1"><stop stop-color="#b8d7b1"/><stop offset="1" stop-color="#315b3d"/></linearGradient></defs><rect width="1600" height="1100" fill="url(#garden)"/><path d="M0 0H1600V300Q1200 240 800 320T0 300Z" fill="#e4e8d2" opacity=".35"/><path d="M0 1100L520 470H1080L1600 1100Z" fill="#c7a77b"/><path d="M0 1100L620 520H980L1600 1100" fill="#7e634e" opacity=".45"/><g fill="none" stroke="#28633f" stroke-width="34"><path d="M0 0Q180 80 300 340T560 700M1600 0Q1420 80 1300 340T1040 700"/><path d="M0 200Q350 100 560 420M1600 200Q1250 100 1040 420"/></g>${Array.from({length:100},(_,i)=>{let x=(i*137)%1600,y=(i*83)%620,r=13+(i%4)*5;return `<g transform="translate(${x},${y})"><circle r="${r+9}" fill="#287246"/><circle r="${r}" fill="${['#d52d58','#f07b9c','#fff0e8','#b51e4b'][i%4]}"/><circle r="${r/3}" fill="#f8d36c"/></g>`}).join('')}`,
- wedding:`<defs><linearGradient id="hall" x2="0" y2="1"><stop stop-color="#fff0d8"/><stop offset="1" stop-color="#9e4c32"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#c92338"/><stop offset="1" stop-color="#5d1025"/></linearGradient></defs><rect width="1600" height="1100" fill="url(#hall)"/><path d="M180 0V760Q800 980 1420 760V0" fill="#fff9ee" stroke="#c58c52" stroke-width="22"/><path d="M260 0V620Q800 820 1340 620V0" fill="#f5d9bd"/><g fill="#b11d3d"><path d="M180 0Q250 220 500 250Q350 420 180 360Z"/><path d="M1420 0Q1350 220 1100 250Q1250 420 1420 360Z"/></g><path d="M420 600H1180V930H420Z" fill="url(#red)"/><path d="M300 900H1300L1450 1100H150Z" fill="#a51d32"/><rect x="560" y="680" width="480" height="220" rx="30" fill="#f6e6ca" stroke="#bd8a4b" stroke-width="18"/><g fill="#d52c52">${Array.from({length:45},(_,i)=>`<circle cx="${100+(i*173)%1400}" cy="${40+(i*67)%250}" r="${12+i%4*4}"/>`).join('')}</g><g fill="#f7d77d"><circle cx="800" cy="140" r="35"/><circle cx="350" cy="250" r="22"/><circle cx="1250" cy="250" r="22"/></g>` ,
- temple:`<defs><linearGradient id="templesky" x2="0" y2="1"><stop stop-color="#8cc9ec"/><stop offset="1" stop-color="#f8e2b3"/></linearGradient></defs><rect width="1600" height="1100" fill="url(#templesky)"/><g fill="#3c7843"><circle cx="120" cy="500" r="190"/><circle cx="1480" cy="500" r="190"/><circle cx="300" cy="390" r="130"/><circle cx="1300" cy="390" r="130"/></g><path d="M200 1100L500 650H1100L1400 1100Z" fill="#d6b27c"/><g fill="#f1dfc0" stroke="#a77a4d" stroke-width="16"><rect x="500" y="500" width="600" height="420"/><path d="M420 520L800 150L1180 520Z"/><path d="M620 300L800 60L980 300Z"/><path d="M710 170L800 0L890 170Z"/></g><g fill="#a44b35"><rect x="730" y="690" width="140" height="230" rx="65"/><rect x="550" y="610" width="90" height="310"/><rect x="960" y="610" width="90" height="310"/></g><g fill="#f2c65e"><circle cx="800" cy="340" r="35"/><circle cx="600" cy="520" r="18"/><circle cx="1000" cy="520" r="18"/></g>`
+  moon:'https://static.wixstatic.com/media/e89147_843e87a5dc1648f2844e7637a2a34aba~mv2.png/v1/fill/w_1600,h_1100,al_c,q_90/e89147_843e87a5dc1648f2844e7637a2a34aba~mv2.png',
+  waterlily:'https://www.bobart-store.com/wp-content/uploads/2024/11/Transformer_votre_jardin_en_oasis__le_pouvoir_des_nenuphars_pour_votre_bassin.webp',
+  rose:'https://images.squarespace-cdn.com/content/v1/5c5fab8ab91449401e305b8e/1598582824096-OGL2SD7LCMLO1XGKUVC5/roses-2245612_1920.jpg',
+  wedding:'https://7xweddings.com/uploads/malvika_anuj_blog/image30.JPG',
+  temple:'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1800&q=90',
+  butterfly:'https://irp-cdn.multiscreensite.com/5fd3d38c/dms3rep/multi/desktop/15_Butterflies-bf67277f.jpg',
+  lavender:'https://www.julianelliottphotography.com/wp-content/uploads/2024/04/plateau-de-valensole-morning-provence-photography-tour-france-julian-elliott.jpg'
  };
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(common+(scenes[kind]||scenes.rose)+'</svg>');
+ return scenes[kind]||scenes.rose;
 }
 
 /* BACKGROUND GALLERY */
@@ -966,15 +972,15 @@ const bgData=[
 ['Autumn Forest','photo-1473448912268-2022ce9509d8'],
 ['Green Woods','photo-1511497584788-876760111969'],
 ['Rainforest','photo-1441974231531-c6227db76b6e'],
-['Rose Garden','photo-1518895949257-7621c3c786d7'],
+['Rose Garden',studioScene('rose')],
 ['Pink Flowers','photo-1490750967868-88aa4486c946'],
 ['Flower Field','photo-1499002238440-d264edd596ec'],
 ['Cherry Blossom','photo-1522383225653-ed111181a951'],
 ['Purple Flowers','photo-1462275646964-a0e3386b89fa'],
 ['White Flowers','photo-1494972308805-463bc619d34e'],
 ['Tulip Garden','photo-1520763185298-1b434c919102'],
-['Lavender Garden','photo-1497250681960-ef046c08a56e'],
-['Butterfly Garden','photo-1501004318641-b39e6451bec6'],
+['Lavender Garden',studioScene('lavender')],
+['Butterfly Garden',studioScene('butterfly')],
 ['Sunset Beach','photo-1472120435266-53107fd0c44a'],
 ['Orange Sunset','photo-1500530855697-b586d89ba3ee'],
 ['Golden Sunrise','photo-1470252649378-9c29740c9fa8'],
@@ -984,8 +990,8 @@ const bgData=[
 ['Lake Mountain','photo-1501785888041-af3ef285b470'],
 ['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
 ['Green Hills','photo-1470770841072-f978cf4d019e'],
-['Wedding Mandap','photo-1519741497674-611481863552'],
-['Royal Wedding','photo-1511285560929-80b456fea0bc'],
+['Wedding Mandap',studioScene('wedding')],
+['Royal Wedding','https://www.bigdayplanners.in/images/wedding.webp'],
 ['Outdoor Wedding','photo-1464366400600-7168b8af9bc3'],
 ['Garden Wedding','photo-1519225421980-888cb4f2f5c9'],
 ['Palace Wedding','photo-1519167758481-83f550bb49b3'],
@@ -1020,7 +1026,7 @@ const bgData=[
 ];
 
 bgData.forEach(([name,id])=>{
-let url=id.startsWith('data:image/')?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
+let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
 let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
 b.textContent=name;
