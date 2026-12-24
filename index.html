@@ -207,8 +207,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 
 <div class="panel">
 <h3>AI Background Removal</h3>
-<button onclick="removeBackground()">✂ Remove Background with AI</button>
-<small>Internet required. AI model load hone mein samay lag sakta hai.</small>
+<button onclick="removeBackground()">✂ Remove Background Again</button>
+<small>Auto AI removal: photo upload karte hi background remove hona shuru hoga. Pehli baar model internet se load hoga; baad mein browser cache ki wajah se tez ho sakta hai.</small>
 </div>
 
 <div class="panel">
@@ -226,7 +226,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 
 <div class="panel">
 <h3>🌄 Realistic Background Gallery</h3>
-<p class="template-note">Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
+<p class="template-note">100 realistic photo backgrounds: moon, sky, park, garden, forest, beach, mountain, waterfall aur sunset. Ye online Unsplash photos hain, isliye internet chahiye. Best result: photo upload → AI se background remove → background choose. Transparent cutout ke bina purana background replace nahi hota.</p>
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
 <div class="panel" style="margin-top:12px;border:1px solid #38bdf8">
@@ -786,9 +786,12 @@ if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x
 
 E('upload').onchange=e=>{
 let f=e.target.files[0];if(!f)return;
-loadImage(URL.createObjectURL(f),im=>{
-photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
-objects=[];ink=[];E('zoom').value=100;draw();snapshot();status('Photo uploaded.');
+loadImage(URL.createObjectURL(f),async im=>{
+photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;bg=null;
+objects=[];ink=[];E('zoom').value=100;draw();snapshot();
+status('Photo upload ho gayi. AI background automatic remove ho raha hai...');
+await makePhotoCutout();
+if(photoCutout)status('Background automatically remove ho gaya! Ab 100 backgrounds mein se choose karein.');
 });
 };
 
@@ -883,11 +886,15 @@ let photoCutout=false;
 async function makePhotoCutout(){
 if(!photo)return false;
 if(photoCutout)return true;
-status('AI background remove ho raha hai... internet par model load ho raha hai.');
+status('Fast AI model load ho raha hai. Pehli baar thoda samay lag sakta hai...');
 try{
 const {removeBackground:removeBgAI}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
 const blob=await fetch(photo.src).then(r=>r.blob());
-const result=await removeBgAI(blob);
+const result=await removeBgAI(blob,{
+model:'isnet_fp16',
+output:{format:'image/png',quality:0.8},
+progress:(key,current,total)=>{if(total>0){const pct=Math.round(current/total*100);status('AI background remove ho raha hai... '+pct+'%');}}
+});
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=URL.createObjectURL(result)});
 photo=cutout;photoCutout=true;draw();snapshot();return true;
 }catch(e){status('AI removal failed. Internet connection check karein; original photo safe hai.');return false}
@@ -1083,6 +1090,50 @@ const bgData=[
 ['Red Rose Garden','photo-1518895949257-7621c3c786d7'],
 ['Flower Arch','photo-1464366400600-7168b8af9bc3'],
 ['Golden Sunset','photo-1472120435266-53107fd0c44a']
+
+['Moonlit Night','photo-1534447677768-be436bb09401'],
+['Milky Way','photo-1462331940025-496dfbfc7564'],
+['Starry Sky','photo-1475274047050-1d0c0975c63e'],
+['Blue Cloud Sky','photo-1534088568595-a066f410bcda'],
+['Sunrise Sky','photo-1470252649378-9c29740c9fa8'],
+['Cloudy Mountain Sky','photo-1464822759023-fed622ff2c3b'],
+['Night Sky','photo-1519681393784-d120267933ba'],
+['Green City Park','photo-1519331379826-f10be5486c6f'],
+['Park Walking Path','photo-1441974231531-c6227db76b6e'],
+['Japanese Garden','photo-1493976040374-85c8e12f0c0e'],
+['Botanical Garden','photo-1416879595882-3373a0480b5b'],
+['Lush Green Park','photo-1501004318641-b39e6451bec6'],
+['Forest Road','photo-1448375240586-882707db888b'],
+['Pine Tree Park','photo-1511497584788-876760111969'],
+['Autumn Park','photo-1507371341162-763b5e419408'],
+['Cherry Blossom Park','photo-1522383225653-ed111181a951'],
+['Flower Park','photo-1490750967868-88aa4486c946'],
+['Lavender Field','photo-1499002238440-d264edd596ec'],
+['Sunflower Field','photo-1470252649378-9c29740c9fa8'],
+['Rose Garden Path','photo-1518895949257-7621c3c786d7'],
+['Green Meadow','photo-1500382017468-9049fed747ef'],
+['Misty Forest','photo-1511497584788-876760111969'],
+['Mountain Lake','photo-1501785888041-af3ef285b470'],
+['Snow Forest','photo-1418985991508-e47386d96a71'],
+['Snowy Mountains','photo-1454496522488-7a8e488e8606'],
+['River Forest','photo-1437482078695-73f5ca6c96e2'],
+['Waterfall Forest','photo-1432405972618-c60b0225b8f9'],
+['Tropical Rainforest','photo-1441974231531-c6227db76b6e'],
+['Palm Tree Beach','photo-1519046904884-53103b34b206'],
+['White Sand Beach','photo-1507525428034-b723cf961d3e'],
+['Turquoise Ocean','photo-1500375592092-40eb2168fd21'],
+['Golden Desert','photo-1509316785289-025f5b846b35'],
+['Red Rock Canyon','photo-1474044159687-1ee9f3a51722'],
+['City Night Lights','photo-1519608487953-e999c86e7455'],
+['City Skyline Sunset','photo-1477959858617-67f85cf4f1df'],
+['Modern City Park','photo-1518005020951-eccb494ad742'],
+['Royal Palace Garden','photo-1518709268805-4e9042af9f23'],
+['Peaceful Lake','photo-1501785888041-af3ef285b470'],
+['Dramatic Storm Sky','photo-1500530855697-b586d89ba3ee'],
+['Ocean Cliff View','photo-1469474968028-56623f02e42e'],
+['Golden Sunrise Hills','photo-1470770841072-f978cf4d019e'],
+['Forest Water Stream','photo-1437482078695-73f5ca6c96e2'],
+['Tropical Green Garden','photo-1497250681960-ef046c08a56e'],
 ];
 
 bgData.forEach(([name,id])=>{
