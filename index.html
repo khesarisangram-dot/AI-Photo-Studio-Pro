@@ -245,12 +245,12 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <h3>✨ Ready-made Photo Templates</h3>
 <p class="template-note">Photo upload karne ke baad template choose karein. Ye preset background, colour effect aur frame lagata hai. Kapde/face ko AI se badalne ke liye alag AI image-editing service ki zaroorat hogi.</p>
 <div class="template-gallery">
-<button class="template-card" onclick="applyStudioTemplate('Bridal','photo-1519741497674-611481863552','vivid')">👰 Bridal Wedding</button>
-<button class="template-card" onclick="applyStudioTemplate('Groom','photo-1511285560929-80b456fea0bc','vivid')">🤵 Groom Royal</button>
-<button class="template-card" onclick="applyStudioTemplate('Pre-Wedding','photo-1464366400600-7168b8af9bc3','vintage')">💑 Pre-Wedding</button>
-<button class="template-card" onclick="applyStudioTemplate('Birthday','photo-1530103862676-de8c9de06c','vivid')">🎂 Birthday</button>
-<button class="template-card" onclick="applyStudioTemplate('Professional','photo-1497366754035-f200968a6e72','normal')">💼 Professional</button>
-<button class="template-card" onclick="applyStudioTemplate('Portrait','photo-1506794778202-cad84cf45f1d','vivid')">📸 Portrait</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Bridal','photo-1519741497674-611481863552','vivid')">👰 Bridal Wedding</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Groom','photo-1511285560929-80b456fea0bc','vivid')">🤵 Groom Royal</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Pre-Wedding','photo-1464366400600-7168b8af9bc3','vintage')">💑 Pre-Wedding</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Birthday','photo-1530103862676-de8c9de06c','vivid')">🎂 Birthday</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Professional','photo-1497366754035-f200968a6e72','normal')">💼 Professional</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Portrait','photo-1506794778202-cad84cf45f1d','vivid')">📸 Portrait</button>
 </div>
 </div>
 
@@ -901,14 +901,29 @@ async function removeBackground(){
 if(!photo)return status('Upload a photo first.');
 const ok=await makePhotoCutout();if(ok)status('AI background removed. Ab gallery se naya background choose karein.');
 }
+function makeTemplateFallback(name){
+const c=document.createElement('canvas');c.width=1200;c.height=800;const g=c.getContext('2d');
+const palettes={Bridal:['#3b071c','#b51f45','#f4c76b'],Groom:['#071b3b','#174d79','#d8b66a'],'Pre-Wedding':['#54233f','#c87985','#f5d5b8'],Birthday:['#3c1769','#b83e9c','#ffd45e'],Professional:['#182b43','#526b82','#d9e5ef'],Portrait:['#24202c','#66516b','#d9b7a0']};
+const a=palettes[name]||palettes.Portrait;const grad=g.createLinearGradient(0,0,1200,800);grad.addColorStop(0,a[0]);grad.addColorStop(.58,a[1]);grad.addColorStop(1,a[2]);g.fillStyle=grad;g.fillRect(0,0,1200,800);
+for(let i=0;i<18;i++){g.beginPath();g.fillStyle='rgba(255,255,255,.10)';g.arc((i*173)%1200,(i*97)%800,18+(i%4)*12,0,Math.PI*2);g.fill()}
+return c;
+}
 async function setPhotoBackground(name,imageId,effect){
+let cutoutDone=photoCutout;
+if(photo&&!photoCutout){cutoutDone=await makePhotoCutout();}
 const url=imageId.startsWith('data:image/')?imageId:`https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1800&q=90`;
-if(photo&&!photoCutout){const ok=await makePhotoCutout();if(!ok)return;}
-loadImage(url,im=>{bg=im;if(effect)preset(effect);draw();snapshot();status(name+' background applied. Subject ko drag/zoom karke position set karein.')});
+await new Promise(resolve=>{
+ const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>{bg=im;resolve()};
+ im.onerror=()=>{bg=makeTemplateFallback(name);resolve()};
+ im.src=url;
+});
+if(effect)preset(effect);frame=true;draw();snapshot();
+status(cutoutDone?name+' template applied. Photo ko drag/zoom karke set karein.':name+' template effect/frame applied. Background replace karne ke liye AI Remove Background ko dobara try karein.');
 }
 function applyStudioTemplate(name,imageId,effect){
 if(!photo){status('Pehle Upload Photo karein, phir template select karein.');return}
-setPhotoBackground(name,imageId,effect).then(()=>{frame=true;draw();snapshot()});
+setPhotoBackground(name,imageId,effect).catch(e=>{frame=true;draw();status(name+' template applied with basic effect.');});
 }
 function clearBackground(){bg=null;draw();snapshot();status('Background removed.');}
 
