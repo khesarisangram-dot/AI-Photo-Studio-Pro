@@ -1038,24 +1038,31 @@ loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom bac
 /* VIDEO EDITOR */
 const vp=E('videoPlayer');
 let clips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=null,recordParts=[];
-let videoBgImage=null,videoBgCss='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';
+let videoBgImage=null,videoBgCss='';
 const videoTemplateData=[
-['🌌 Cinematic','linear-gradient(135deg,#020617,#1e293b 55%,#7c2d12)'],
-['💍 Wedding','linear-gradient(135deg,#4c1d3d,#b45309 55%,#f5d0a9)'],
-['🎂 Birthday','linear-gradient(135deg,#7e22ce,#db2777 55%,#f59e0b)'],
-['🌿 Nature','linear-gradient(135deg,#052e16,#166534 55%,#a3e635)'],
-['🌊 Ocean','linear-gradient(135deg,#082f49,#0369a1 55%,#67e8f9)'],
-['🌇 Sunset','linear-gradient(135deg,#7c2d12,#ea580c 55%,#facc15)'],
-['🖤 Black Studio','linear-gradient(135deg,#020202,#27272a 55%,#52525b)'],
-['✨ Royal Gold','linear-gradient(135deg,#1c1917,#854d0e 55%,#facc15)'],
-['💙 Blue Studio','linear-gradient(135deg,#0c1b4d,#1d4ed8 55%,#38bdf8)'],
-['🌸 Pink Studio','linear-gradient(135deg,#831843,#ec4899 55%,#fbcfe8)']
+['🌌 Cinematic','https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85'],
+['💍 Wedding','https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85'],
+['🎂 Birthday','https://images.unsplash.com/photo-1530103862676-de8c9de034e0?auto=format&fit=crop&w=1600&q=85'],
+['🌿 Nature','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=85'],
+['🌊 Ocean','https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85'],
+['🌇 Sunset','https://images.unsplash.com/photo-1472120435266-53107fd0c44a?auto=format&fit=crop&w=1600&q=85'],
+['🖤 Black Studio','https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=85'],
+['✨ Royal Gold','https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=85'],
+['💙 Blue Studio','https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85'],
+['🌸 Pink Studio','https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1600&q=85']
 ];
-function applyVideoTemplate(name,gradient){videoBgCss=gradient;videoBgImage=null;const stage=document.querySelector('.video-stage');stage.style.backgroundImage=gradient;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));E('videoStatus').textContent=name+' template selected.';}
-videoTemplateData.forEach(([name,gradient])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=gradient;b.onclick=()=>applyVideoTemplate(name,gradient);E('videoTemplates').appendChild(b)});
+function applyVideoTemplate(name,imageUrl){
+ const stage=document.querySelector('.video-stage');
+ E('videoStatus').textContent='Real background load ho raha hai...';
+ const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>{videoBgImage=im;videoBgCss=`url("${imageUrl}")`;stage.style.backgroundImage=videoBgCss;stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));E('videoStatus').textContent=name+' real photo background selected. Export mein bhi apply hoga.';};
+ im.onerror=()=>{E('videoStatus').textContent='Background load nahi hua. Internet check karein ya apni background photo upload karein.';};
+ im.src=imageUrl;
+}
+videoTemplateData.forEach(([name,imageUrl])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=`linear-gradient(#0005,#0005),url("${imageUrl}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center';b.onclick=()=>applyVideoTemplate(name,imageUrl);E('videoTemplates').appendChild(b)});
 applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
-E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom video background selected.'};im.src=URL.createObjectURL(f)};
-function clearVideoBackground(){videoBgImage=null;applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);}
+E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelector('.video-stage').style.backgroundSize='cover';document.querySelector('.video-stage').style.backgroundPosition='center';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom real photo background selected. Export mein bhi apply hoga.'};im.src=URL.createObjectURL(f)};
+function clearVideoBackground(){videoBgImage=null;videoBgCss='';document.querySelector('.video-stage').style.backgroundImage='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Background cleared.';}
 
 
 E('videoUpload').onchange=e=>{
