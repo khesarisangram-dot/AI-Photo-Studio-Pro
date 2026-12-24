@@ -251,15 +251,15 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button type="button" class="template-card" onclick="applyStudioTemplate('Birthday','photo-1530103862676-de8c9de06c','vivid')">🎂 Birthday</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Professional','photo-1497366754035-f200968a6e72','normal')">💼 Professional</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Portrait','photo-1506794778202-cad84cf45f1d','vivid')">📸 Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Bridal Royal','photo-1519741497674-611481863552','vivid')">👑 Bridal Royal</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Red Rose Romantic','photo-1518895949257-7621c3c786d7','vivid')">🌹 Red Rose</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Bridal Royal',studioScene('wedding'),'vivid')">👑 Bridal Royal</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Red Rose Romantic',studioScene('rose'),'vivid')">🌹 Red Rose</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Moon Sitting',studioScene('moon'),'vivid')">🌙 Moon Sitting</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Garden Princess','https://www.bobart-store.com/wp-content/uploads/2024/11/Transformer_votre_jardin_en_oasis__le_pouvoir_des_nenuphars_pour_votre_bassin.webp','vivid')">🪷 Garden Princess</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Traditional Saree','photo-1564507592333-c60657eea523','vivid')">🛕 Traditional Saree</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Romantic Portrait','photo-1518895949257-7621c3c786d7','vintage')">💗 Romantic Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding','photo-1519167758481-83f550bb49b3','vivid')">💒 Royal Wedding</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Water Lily Portrait','https://www.bobart-store.com/wp-content/uploads/2024/11/Transformer_votre_jardin_en_oasis__le_pouvoir_des_nenuphars_pour_votre_bassin.webp','vivid')">🪷 Water Lily Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','photo-1518895949257-7621c3c786d7','vivid')">🌹 Rose Garden</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Garden Princess',studioScene('waterlily'),'vivid')">🪷 Garden Princess</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Traditional Saree',studioScene('temple'),'vivid')">🛕 Traditional Saree</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Romantic Portrait',studioScene('rose'),'vintage')">💗 Romantic Portrait</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding','https://www.bigdayplanners.in/images/wedding.webp','vivid')">💒 Royal Wedding</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Water Lily Portrait',studioScene('waterlily'),'vivid')">🪷 Water Lily Portrait</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','https://d1uzk9o9cg136f.cloudfront.net/f/16783489/rc/2026/04/29/08c67e9f004bba7b083c0656184fec1cdcb38c18_xlarge.jpg','vivid')">🌹 Rose Garden</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Beach Sunset','photo-1472120435266-53107fd0c44a','vivid')">🌅 Beach Sunset</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Temple Garden',studioScene('temple'),'vivid')">🛕 Temple Garden</button>
 </div>
@@ -267,7 +267,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 
 <div class="panel">
 <h3>🌄 Realistic Background Gallery</h3>
-<p class="template-note">Ye real photo backgrounds hain (internet zaroori hai). Cartoon/illustration backgrounds nahi. Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
+<p class="template-note">Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
 <label>Upload Your Background</label>
@@ -948,11 +948,11 @@ function studioScene(kind){
  const scenes={
   moon:'https://static.wixstatic.com/media/e89147_843e87a5dc1648f2844e7637a2a34aba~mv2.png/v1/fill/w_1600,h_1100,al_c,q_90/e89147_843e87a5dc1648f2844e7637a2a34aba~mv2.png',
   waterlily:'https://www.bobart-store.com/wp-content/uploads/2024/11/Transformer_votre_jardin_en_oasis__le_pouvoir_des_nenuphars_pour_votre_bassin.webp',
-  rose:'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=1800&q=90',
-  wedding:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=90',
+  rose:'https://images.squarespace-cdn.com/content/v1/5c5fab8ab91449401e305b8e/1598582824096-OGL2SD7LCMLO1XGKUVC5/roses-2245612_1920.jpg',
+  wedding:'https://7xweddings.com/uploads/malvika_anuj_blog/image30.JPG',
   temple:'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1800&q=90',
-  butterfly:'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=1800&q=90',
-  lavender:'https://images.unsplash.com/photo-1462275646964-a0e3386b89fa?auto=format&fit=crop&w=1800&q=90'
+  butterfly:'https://irp-cdn.multiscreensite.com/5fd3d38c/dms3rep/multi/desktop/15_Butterflies-bf67277f.jpg',
+  lavender:'https://www.julianelliottphotography.com/wp-content/uploads/2024/04/plateau-de-valensole-morning-provence-photography-tour-france-julian-elliott.jpg'
  };
  return scenes[kind]||scenes.rose;
 }
@@ -972,16 +972,15 @@ const bgData=[
 ['Autumn Forest','photo-1473448912268-2022ce9509d8'],
 ['Green Woods','photo-1511497584788-876760111969'],
 ['Rainforest','photo-1441974231531-c6227db76b6e'],
-['Rose Garden','photo-1518895949257-7621c3c786d7'],
-['Water Lily Pond','https://www.bobart-store.com/wp-content/uploads/2024/11/Transformer_votre_jardin_en_oasis__le_pouvoir_des_nenuphars_pour_votre_bassin.webp'],
+['Rose Garden',studioScene('rose')],
 ['Pink Flowers','photo-1490750967868-88aa4486c946'],
 ['Flower Field','photo-1499002238440-d264edd596ec'],
 ['Cherry Blossom','photo-1522383225653-ed111181a951'],
 ['Purple Flowers','photo-1462275646964-a0e3386b89fa'],
-['White Flowers','photo-1490750967868-88aa4486c946'],
+['White Flowers','photo-1494972308805-463bc619d34e'],
 ['Tulip Garden','photo-1520763185298-1b434c919102'],
-['Lavender Garden','photo-1462275646964-a0e3386b89fa'],
-['Butterfly Garden','photo-1499002238440-d264edd596ec'],
+['Lavender Garden',studioScene('lavender')],
+['Butterfly Garden',studioScene('butterfly')],
 ['Sunset Beach','photo-1472120435266-53107fd0c44a'],
 ['Orange Sunset','photo-1500530855697-b586d89ba3ee'],
 ['Golden Sunrise','photo-1470252649378-9c29740c9fa8'],
@@ -991,10 +990,10 @@ const bgData=[
 ['Lake Mountain','photo-1501785888041-af3ef285b470'],
 ['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
 ['Green Hills','photo-1470770841072-f978cf4d019e'],
-['Wedding Mandap','photo-1519741497674-611481863552'],
-['Royal Wedding','photo-1519167758481-83f550bb49b3'],
+['Wedding Mandap',studioScene('wedding')],
+['Royal Wedding','https://www.bigdayplanners.in/images/wedding.webp'],
 ['Outdoor Wedding','photo-1464366400600-7168b8af9bc3'],
-['Garden Wedding','photo-1464366400600-7168b8af9bc3'],
+['Garden Wedding','photo-1519225421980-888cb4f2f5c9'],
 ['Palace Wedding','photo-1519167758481-83f550bb49b3'],
 ['Modern Building','photo-1487958449943-2429e8be8625'],
 ['Luxury Hotel','photo-1566073771259-6a8506099945'],
@@ -1007,7 +1006,7 @@ const bgData=[
 ['Night City','photo-1519608487953-e999c86e7455'],
 ['Starry Night','photo-1475274047050-1d0c0975c63e'],
 ['Wheat Field','photo-1500382017468-9049fed747ef'],
-['Tea Garden','photo-1500382017468-9049fed747ef'],
+['Tea Garden','photo-1515586000433-45406d8e6662'],
 ['Green Farm','photo-1500382017468-9049fed747ef'],
 ['Countryside','photo-1500530855697-b586d89ba3ee'],
 ['Wooden Cabin','photo-1449158743715-0a90ebb6d2d8'],
@@ -1018,8 +1017,11 @@ const bgData=[
 ['Red Rose Garden','photo-1518895949257-7621c3c786d7'],
 ['Flower Arch','photo-1464366400600-7168b8af9bc3'],
 ['Golden Sunset','photo-1472120435266-53107fd0c44a']
-,['Half Moon & 6 Stars',studioScene('moon')]
-,['Temple Garden',studioScene('temple')]
+,['Half Moon & 6 Stars (Original)',studioScene('moon')]
+,['Water Lily Lotus Pond (Original)',studioScene('waterlily')]
+,['Rose Garden (Original)',studioScene('rose')]
+,['Royal Wedding Stage (Original)',studioScene('wedding')]
+,['Temple Garden (Original)',studioScene('temple')]
 
 ];
 
