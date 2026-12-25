@@ -971,9 +971,26 @@ for(const url of urls){
  });
  if(loaded)break;
 }
-if(!loaded){status(name+' photo background load nahi hua. Internet/image host check karein; purana background safe hai.');return;}
-if(effect)preset(effect);frame=true;draw();snapshot();
-status(cutoutDone?name+' real photo background applied. Photo ko drag/zoom karke set karein.':name+' real photo background applied. Person ko alag dikhane ke liye AI Remove Background use karein.');
+if(!loaded){
+ // Offline-safe illustrated fallback: a failed photo host must never make a scene button do nothing.
+ const c=document.createElement('canvas');c.width=1200;c.height=800;const g=c.getContext('2d');
+ const n=name.toLowerCase();let top='#163b36',bottom='#82b9a0';
+ if(n.includes('rose')){top='#42152a';bottom='#d85b78'}
+ else if(n.includes('water lily')||n.includes('lily')){top='#164b55';bottom='#70b8a5'}
+ else if(n.includes('butterfly')){top='#315b37';bottom='#b3c879'}
+ else if(n.includes('moon')){top='#101a43';bottom='#394b75'}
+ else if(n.includes('ocean')||n.includes('rocky')){top='#16466b';bottom='#72b5c4'}
+ else if(n.includes('lavender')||n.includes('purple')){top='#45345f';bottom='#c0a2d7'}
+ else if(n.includes('cherry')){top='#72506c';bottom='#f0b6cb'}
+ const grad=g.createLinearGradient(0,0,0,800);grad.addColorStop(0,top);grad.addColorStop(1,bottom);g.fillStyle=grad;g.fillRect(0,0,1200,800);
+ if(n.includes('water lily')||n.includes('lily')){g.fillStyle='#1c625b';g.fillRect(0,420,1200,380);for(let j=0;j<14;j++){let x=(j*137+60)%1200,y=490+(j%4)*68;g.fillStyle='#4e9b70';g.beginPath();g.ellipse(x,y,54,23,j*.2,0,Math.PI*2);g.fill();g.fillStyle='#f4a8c7';for(let k=0;k<8;k++){let a=k*Math.PI/4;g.beginPath();g.ellipse(x+Math.cos(a)*13,y+Math.sin(a)*13,10,23,a,0,Math.PI*2);g.fill()}g.fillStyle='#ffd45c';g.beginPath();g.arc(x,y,9,0,Math.PI*2);g.fill()}} 
+ else if(n.includes('moon')){g.fillStyle='#f7e8b0';g.beginPath();g.arc(850,210,125,0,Math.PI*2);g.fill();g.fillStyle=top;g.beginPath();g.arc(910,165,115,0,Math.PI*2);g.fill();for(let j=0;j<100;j++){g.fillStyle='#fff';g.beginPath();g.arc((j*97)%1200,(j*53)%430,1+(j%3),0,Math.PI*2);g.fill()}}
+ else if(n.includes('ocean')||n.includes('rocky')){g.fillStyle='#48535d';for(let j=0;j<9;j++){let x=j*145-30,y=480+(j%3)*50;g.beginPath();g.ellipse(x,y,100,55,0,0,Math.PI*2);g.fill()}}
+ else {for(let j=0;j<22;j++){let x=(j*173+70)%1200,y=400+(j%5)*65;let petal=n.includes('rose')?'#e52e59':n.includes('lavender')||n.includes('purple')?'#c7a0f0':n.includes('cherry')?'#ffc4dc':'#f5d8a0';for(let k=0;k<7;k++){let a=k*Math.PI*2/7;g.fillStyle=petal;g.beginPath();g.ellipse(x+Math.cos(a)*17,y+Math.sin(a)*17,13,27,a,0,Math.PI*2);g.fill()}g.fillStyle='#ffd34e';g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill()}}
+ bg=c;loaded=true;status(name+' illustrated background applied (offline fallback).');
+ }
+ if(effect)preset(effect);frame=true;draw();snapshot();
+status(cutoutDone?name+' background applied. Photo ko drag/zoom karke set karein.':name+' background applied. Person ko alag dikhane ke liye AI Remove Background use karein.');
 }
 function applyStudioTemplate(name,imageId,effect){
 if(!photo){status('Pehle Upload Photo karein, phir template select karein.');return}
