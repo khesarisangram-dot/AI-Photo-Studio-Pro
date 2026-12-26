@@ -237,8 +237,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 
 <div class="panel">
 <h3>AI Background Removal</h3>
-<button onclick="removeBackground()">✂ Remove Background with AI</button>
-<small>Internet required. AI model load hone mein samay lag sakta hai.</small>
+<button onclick="removeBackground()">✂ Remove Background Again</button>
+<small>Photo upload karte hi AI background automatic remove hota hai. Internet required; pehli baar AI model download hoga.</small>
 </div>
 
 <div class="panel">
@@ -800,11 +800,19 @@ if(frame){ctx.strokeStyle='#e8c56b';ctx.lineWidth=20;ctx.strokeRect(10,10,canvas
 if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h)}
 }
 
+let uploadAutoRemoveToken=0;
 E('upload').onchange=e=>{
 let f=e.target.files[0];if(!f)return;
-loadImage(URL.createObjectURL(f),im=>{
+const thisUpload=++uploadAutoRemoveToken;
+status('Photo load ho rahi hai...');
+loadImage(URL.createObjectURL(f),async im=>{
+if(thisUpload!==uploadAutoRemoveToken)return;
 photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
-objects=[];ink=[];E('zoom').value=100;draw();snapshot();status('Photo uploaded.');
+objects=[];ink=[];E('zoom').value=100;draw();snapshot();
+status('Photo upload ho gayi. AI background automatic remove ho raha hai...');
+const ok=await makePhotoCutout();
+if(thisUpload!==uploadAutoRemoveToken)return;
+if(ok)status('AI background automatically remove ho gaya. Ab background gallery se choose karein.');
 });
 };
 
