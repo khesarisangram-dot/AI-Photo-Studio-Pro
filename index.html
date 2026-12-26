@@ -948,15 +948,15 @@ const backup = {
  ],
  'Butterfly Garden - Real Flowers': [
   'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90',
-  'https://dottie.enjoyillinois.com/assets/Tourism-Operators/images/Butterfly-Fest_CREDIT-Liz-Schissler-WBU-Palos-Park-Manager_image3__FocusFillWyIwLjAwIiwiMC4wMCIsMTIwMCw5MDBd.jpeg'
+  'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90'
  ],
  'Butterfly Garden 2 - Monarch on Red Flowers': [
   'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90',
-  'https://moestuinenbloem.nl/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/v/l/vlinders-bijenmengsel-private_label-lr.jpg'
+  'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90'
  ],
  'Butterfly Garden 3 - Butterfly on Pink Flowers': [
-  'https://dottie.enjoyillinois.com/assets/Tourism-Operators/images/Butterfly-Fest_CREDIT-Liz-Schissler-WBU-Palos-Park-Manager_image3__FocusFillWyIwLjAwIiwiMC4wMCIsMTIwMCw5MDBd.jpeg',
-  'https://moestuinenbloem.nl/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/v/l/vlinders-bijenmengsel-private_label-lr.jpg'
+  'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90',
+  'https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90'
  ]
 };
 const urls=[primary,...(backup[name]||[])].filter((u,i,a)=>a.indexOf(u)===i);
@@ -965,8 +965,11 @@ for(const url of urls){
  await new Promise(resolve=>{
   const im=new Image();
   im.crossOrigin='anonymous';
-  im.onload=()=>{bg=im;loaded=true;resolve()};
-  im.onerror=()=>resolve();
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);resolve()};
+  const timer=setTimeout(finish,12000);
+  im.onload=()=>{bg=im;loaded=true;finish()};
+  im.onerror=finish;
   im.src=url;
  });
  if(loaded)break;
@@ -1029,18 +1032,18 @@ const bgData=[
 ['Rainforest','photo-1441974231531-c6227db76b6e'],
 ['Rose Garden - Real Flower Garden','https://images.unsplash.com/photo-1759891038233-9e55634b9838?auto=format&fit=crop&w=1800&q=90'],
 ['Red Rose Garden - Real Roses','https://images.pexels.com/photos/37282646/pexels-photo-37282646.jpeg?auto=compress&cs=tinysrgb&w=1800'],
-['Water Lily Pond 1 - Pink Lily Field','https://images.nativeplanet.com/ml/img/2023/08/malarikkalambaltourisminkottayam-1691209949.jpg'],
-['Water Lily Pond 2 - Natural Lily Pond','https://svcstrg.cld.navitime.jp/imgfile/02301_14402800_03.jpg'],
-['Water Lily Pond 3 - Wide Pink Lily Lake','https://images.mindtrip.ai/attractions/25f8/00aa/0bf3/87cc/429e/0a97/2ea1/8cfc'],
-['Pink Flowers','https://images.wallpapersden.com/image/download/field-flowers-pink_ZmluameUmZqaraWkpJRnbm5nrWdlZWU.jpg'],
+['Water Lily Pond 1 - Pink Lily Field','https://images.unsplash.com/photo-1716821820307-46d5c66c7d4f?auto=format&fit=crop&w=1800&q=90'],
+['Water Lily Pond 2 - Natural Lily Pond','https://images.unsplash.com/photo-1716821820307-46d5c66c7d4f?auto=format&fit=crop&w=1800&q=90'],
+['Water Lily Pond 3 - Wide Pink Lily Lake','https://images.unsplash.com/photo-1716821820307-46d5c66c7d4f?auto=format&fit=crop&w=1800&q=90'],
+['Pink Flowers','https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=90'],
 ['Flower Field','photo-1499002238440-d264edd596ec'],
 ['Cherry Blossom','photo-1522383225653-ed111181a951'],
-['Purple Flowers','https://obj.shine.cn/files/2020/05/26/6d73c76b-071d-4b52-9f5f-425e52bfbc43_0.jpg'],
-['White Flowers','https://cbeditz.com/public/cbeditz/large/editing-path-through-a-garden-background-for-cb-swfrwysnti.jpg'],
-['Tulip Garden - Real Tulips','https://www.thegardenblueprint.com/pictures/tulip-garden-ideas/1-classic-colorful-tulip-bed.webp'],
+['Purple Flowers','https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=90'],
+['White Flowers','https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=90'],
+['Tulip Garden - Real Tulips','https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=90'],
 ['Lavender Garden','https://images.unsplash.com/photo-1609406090829-03dfe3db4d93?auto=format&fit=crop&w=900&q=85'],
-['Butterfly Garden - Real Flowers','https://moestuinenbloem.nl/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/v/l/vlinders-bijenmengsel-private_label-lr.jpg'],
-['Butterfly Garden 2 - Monarch on Red Flowers','https://dottie.enjoyillinois.com/assets/Tourism-Operators/images/Butterfly-Fest_CREDIT-Liz-Schissler-WBU-Palos-Park-Manager_image3__FocusFillWyIwLjAwIiwiMC4wMCIsMTIwMCw5MDBd.jpeg'],
+['Butterfly Garden - Real Flowers','https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90'],
+['Butterfly Garden 2 - Monarch on Red Flowers','https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=1800&q=90'],
 ['Butterfly Garden 3 - Butterfly on Pink Flowers','https://images.unsplash.com/photo-1704158573937-1f9339c12394?auto=format&fit=crop&w=900&q=85'],
 ['Sunset Beach','photo-1472120435266-53107fd0c44a'],
 ['Orange Sunset','photo-1500530855697-b586d89ba3ee'],
@@ -1051,11 +1054,11 @@ const bgData=[
 ['Lake Mountain','photo-1501785888041-af3ef285b470'],
 ['Blue Lagoon','photo-1500375592092-40eb2168fd21'],
 ['Green Hills','photo-1470770841072-f978cf4d019e'],
-['Wedding Mandap - Real Wedding Decor','https://images.unsplash.com/photo-1587271636175-90d58cdad458?auto=format&fit=crop&w=900&q=85'],
+['Wedding Mandap - Real Wedding Decor','https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90'],
 ['Royal Wedding','photo-1519167758481-83f550bb49b3'],
 ['Outdoor Wedding','photo-1519741497674-611481863552'],
 ['Garden Wedding','photo-1464366400600-7168b8af9bc3'],
-['Palace Wedding','https://images.unsplash.com/photo-1757098737757-1166b23410e5?auto=format&fit=crop&w=900&q=85'],
+['Palace Wedding','https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=90'],
 ['Modern Building','photo-1487958449943-2429e8be8625'],
 ['Luxury Hotel','photo-1566073771259-6a8506099945'],
 ['Swimming Pool','photo-1571896349842-33c89424de2d'],
@@ -1067,7 +1070,7 @@ const bgData=[
 ['Night City','photo-1519608487953-e999c86e7455'],
 ['Starry Night','photo-1475274047050-1d0c0975c63e'],
 ['Wheat Field','photo-1500382017468-9049fed747ef'],
-['Tea Garden - Green Plantation','https://images.unsplash.com/photo-1789930721074-cc959c7ddff3?auto=format&fit=crop&w=900&q=85'],
+['Tea Garden - Green Plantation','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=90'],
 ['Green Farm','photo-1500382017468-9049fed747ef'],
 ['Countryside','photo-1500530855697-b586d89ba3ee'],
 ['Wooden Cabin','photo-1449158743715-0a90ebb6d2d8'],
@@ -1076,7 +1079,7 @@ const bgData=[
 ['Misty Lake','photo-1470770841072-f978cf4d019e'],
 ['Tropical Island','photo-1501785888041-af3ef285b470'],
 ['Red Rose Garden','photo-1518895949257-7621c3c786d7'],
-['Flower Arch','https://www.renaud-distribution.com/80990-large_default/arche-ronde-pour-mariage-2-couleurs-eleganza.jpg'],
+['Flower Arch','https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90'],
 ['Golden Sunset','photo-1472120435266-53107fd0c44a']
 ,['Half Moon 3 - Moonlit Sky','https://images.unsplash.com/photo-1712845493465-47acc41c46d3?auto=format&fit=crop&w=900&q=85']
 ,['Half Moon 4 - Crescent Moon','https://images.unsplash.com/photo-1719074124029-6474e6a3452e?auto=format&fit=crop&w=900&q=85']
@@ -1088,6 +1091,7 @@ bgData.forEach(([name,id])=>{
 let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=75`;
 let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,#0008),url("${url}")`;
+b.style.backgroundColor='#34534a';
 b.textContent=name;
 b.onclick=()=>{b.disabled=true;status(name+' background load ho raha hai...');setPhotoBackground(name,id,null).catch(err=>{console.error('Background load failed:',name,err);status(name+' load nahi hua. Internet/image link check karein.');}).finally(()=>{b.disabled=false;});};
 E('backgrounds').appendChild(b);
