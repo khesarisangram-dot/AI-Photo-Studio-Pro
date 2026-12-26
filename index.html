@@ -136,6 +136,64 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .bubble-controls input{flex:1;min-width:180px;font-size:20px;text-align:center;padding:12px;border-radius:10px}
 @media(max-width:650px){.bubble-arena{height:390px;min-height:300px}.typing-scorebar{justify-content:flex-start;gap:8px}.typing-scorebar span{width:46%;font-size:12px}.typing-levels button{flex:1 1 42%}.game-bubble{width:48px;height:48px;font-size:20px}}
 
+
+/* PROFESSIONAL READY-MADE TEMPLATE GALLERY */
+.template-gallery{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+.template-card{
+  position:relative;
+  min-height:104px;
+  padding:18px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:8px;
+  border:1px solid rgba(148,190,255,.30);
+  border-radius:15px;
+  color:#f7fbff;
+  background:linear-gradient(145deg,#1c3154,#101b32 72%);
+  box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08);
+  font-size:14px;
+  font-weight:700;
+  line-height:1.35;
+  cursor:pointer;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.template-card:nth-child(4n+1){background:linear-gradient(145deg,#50304e,#202442 78%)}
+.template-card:nth-child(4n+2){background:linear-gradient(145deg,#254b58,#17283d 78%)}
+.template-card:nth-child(4n+3){background:linear-gradient(145deg,#51452c,#29243a 78%)}
+.template-card:nth-child(4n){background:linear-gradient(145deg,#3e3766,#202642 78%)}
+.template-card:hover{
+  transform:translateY(-3px);
+  border-color:#80d9ff;
+  box-shadow:0 12px 24px rgba(0,0,0,.32),0 0 0 1px rgba(128,217,255,.16);
+}
+.template-card:focus-visible{outline:3px solid #80d9ff;outline-offset:3px}
+.template-card:active{transform:scale(.98)}
+.template-note{
+  font-size:13px;
+  line-height:1.65;
+  color:#d9e6f7;
+  background:linear-gradient(120deg,rgba(24,43,72,.96),rgba(16,27,48,.96));
+  padding:13px 15px;
+  border-radius:12px;
+  border:1px solid rgba(135,177,230,.20);
+  border-left:4px solid #62c8ef;
+}
+.panel h3{letter-spacing:.2px}
+@media(max-width:800px){
+  .template-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .template-card{min-height:92px;padding:14px 8px;font-size:13px}
+}
+@media(max-width:360px){
+  .template-gallery{grid-template-columns:1fr 1fr;gap:7px}
+  .template-card{min-height:84px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -262,8 +320,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 
 <div class="panel">
-<h3>✨ Ready-made Photo Templates</h3>
-<p class="template-note">Photo upload karne ke baad template choose karein. Ye preset background, colour effect aur frame lagata hai. Kapde/face ko AI se badalne ke liye alag AI image-editing service ki zaroorat hogi.</p>
+<h3>✨ Ready-Made Photo Templates</h3>
+<p class="template-note">Apni photo upload karein, phir ek design select karein. Har template preset background, colour effect aur frame apply karta hai. Kapde/face ko AI se badalne ke liye alag AI image-editing service ki zaroorat hogi.</p>
 <div class="template-gallery">
 <button type="button" class="template-card" onclick="applyStudioTemplate('Bridal','photo-1519741497674-611481863552','vivid')">👰 Bridal Wedding</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Groom','photo-1511285560929-80b456fea0bc','vivid')">🤵 Groom Royal</button>
