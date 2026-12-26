@@ -1,1 +1,3 @@
-AI Photo Studio - Background Refresh\n\nUpload index.html and the complete background-assets folder to the same GitHub Pages directory. Keep the relative folder path exactly as background-assets. Replace old files only after making a backup.\n
+AI Photo Studio - Fixed Backgrounds and Refresh
+
+Upload index.html, sw.js, and the complete background-assets folder to the GitHub Pages repository root. Keep the folder name exactly background-assets. Replace the existing index.html and sw.js after downloading backups. This update uses network-first loading for pages to reduce stale-page problems; static assets remain cached.

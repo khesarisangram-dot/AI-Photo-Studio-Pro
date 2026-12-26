@@ -1,84 +1,32 @@
+const CACHE_NAME = "ai-photo-studio-pwa-v3";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"];
 
-const CACHE_NAME = "ai-photo-studio-pwa-v2";
-
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./app-icon.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
-];
-
-// Install service worker
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(async cache => {
-        for (const file of APP_SHELL) {
-          try {
-            await cache.add(file);
-          } catch (error) {
-            console.warn("Cache file skipped:", file, error);
-          }
-        }
-      })
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(path => new Request(path, {cache: "reload"}))).catch(() => {})).then(() => self.skipWaiting()));
 });
 
-// Activate service worker
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 
-// Fetch files
 self.addEventListener("fetch", event => {
   const request = event.request;
-
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
-
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+  // Always check the network first for pages so GitHub Pages updates appear without Ctrl+F5.
+  if (request.mode === "navigate" || request.destination === "document" || url.pathname.endsWith(".html")) {
+    event.respondWith(fetch(request, {cache: "no-store"}).then(response => {
+      if (response && response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html"))));
+    return;
+  }
 
-      return fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy));
-          }
-
-          return response;
-        })
-        .catch(() => {
-          if (request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-
-          return new Response("Offline - file not available", {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain"
-            }
-          });
-        });
-    })
-  );
+  // Static assets: use cache when available, otherwise fetch and save.
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response && response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }
+    return response;
+  })));
 });
