@@ -895,18 +895,36 @@ if(cropMode)status('Crop selected. Press Apply Crop.');
 else snapshot();
 });
 
+// Shared AI remover: load the smaller quantized model once and reuse it.
+let backgroundRemoverModulePromise=null;
+async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
+ if(!backgroundRemoverModulePromise){
+  backgroundRemoverModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+ }
+ const {removeBackground}=await backgroundRemoverModulePromise;
+ const config={
+  model:'isnet_quint8',
+  device:'cpu',
+  output:{format:'image/png',type:'foreground'},
+  progress:(key,current,total)=>{
+   if(total>0)onProgress(Math.max(0,Math.min(100,Math.round(current/total*100))),key);
+  }
+ };
+ return await removeBackground(inputBlob,config);
+}
 let photoCutout=false;
 async function makePhotoCutout(){
 if(!photo)return false;
 if(photoCutout)return true;
-status('AI background remove ho raha hai... internet par model load ho raha hai.');
+status('AI model taiyar ho raha hai... pehli baar download mein thoda samay lag sakta hai.');
 try{
-const {removeBackground:removeBgAI}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
 const blob=await fetch(photo.src).then(r=>r.blob());
-const result=await removeBgAI(blob);
-const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=URL.createObjectURL(result)});
-photo=cutout;photoCutout=true;draw();snapshot();return true;
-}catch(e){status('AI removal failed. Internet connection check karein; original photo safe hai.');return false}
+const result=await runFastBackgroundRemoval(blob,(pct)=>status('AI model download: '+pct+'%'));
+status('Photo ka background remove ho raha hai...');
+const cutoutUrl=URL.createObjectURL(result);
+const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
+photo=cutout;photoCutout=true;draw();snapshot();URL.revokeObjectURL(cutoutUrl);return true;
+}catch(e){console.error(e);status('AI removal fail hua. Internet check karein; original photo safe hai.');return false}
 }
 async function removeBackground(){
 if(!photo)return status('Upload a photo first.');
@@ -1515,9 +1533,10 @@ async function applyWeddingTemplate(){
  const btn=document.querySelector('button[onclick="applyWeddingTemplate()"]');
  btn.disabled=true;statusEl.textContent='AI model load ho raha hai. Internet chalu rakhein...';
  try{
-  const {removeBackground:removeBgAI}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
-  statusEl.textContent='AI aapki photo ka background remove kar raha hai...';
-  const cutoutBlob=await removeBgAI(f);const cutoutUrl=URL.createObjectURL(cutoutBlob);
+  statusEl.textContent='AI model taiyar ho raha hai... pehli baar download mein thoda samay lag sakta hai.';
+  const cutoutBlob=await runFastBackgroundRemoval(f,(pct)=>{statusEl.textContent='AI model download: '+pct+'%';});
+  statusEl.textContent='Photo ka background remove ho raha hai...';
+  const cutoutUrl=URL.createObjectURL(cutoutBlob);
   weddingPersonImage=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl;});
   const stageIndex=Number(E('weddingStyle').value)||0;
   const stageSrc=WEDDING_STAGE_IMAGES[stageIndex]||WEDDING_STAGE_IMAGES[0];
