@@ -194,6 +194,14 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
   .template-gallery{grid-template-columns:1fr 1fr;gap:7px}
   .template-card{min-height:84px;font-size:12px}
 }
+
+.video-clip-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:12px 0}
+.video-clip-card{background:linear-gradient(145deg,#182746,#24204b);border:1px solid #5577aa;border-radius:12px;overflow:hidden;padding:8px;min-width:0}
+.video-clip-card video{display:block;width:100%;height:105px;object-fit:cover;border-radius:8px;background:#05080e}
+.video-clip-card strong{display:block;font-size:13px;margin:7px 2px;min-height:32px}
+.video-clip-card button{width:100%;min-height:38px;background:linear-gradient(120deg,#1769c2,#683bb4);border:1px solid #8fcaff}
+@media(max-width:520px){.video-clip-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.video-clip-card video{height:86px}}
+
 </style>
 </head>
 <body>
@@ -378,6 +386,11 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="video-template-grid" id="videoTemplates"></div>
 <label>Upload Your Video Background</label><input id="videoBgUpload" type="file" accept="image/*">
 <button onclick="clearVideoBackground()">Remove Video Background</button>
+</div>
+<div class="panel">
+<h3>🎞️ Ready-made Video Templates</h3>
+<p><small>Preview dekhein aur “Add to Timeline” dabayein. Selected clip Video Timeline mein aa jayega; phir trim, title aur music laga sakte hain.</small></p>
+<div id="videoClipTemplates" class="video-clip-gallery"></div>
 </div>
 <div class="toolbar">
 <button onclick="playTimeline()">▶ Play Timeline</button>
@@ -1280,6 +1293,31 @@ function applyVideoTemplate(name,imageUrl){
  im.src=imageUrl;
 }
 videoTemplateData.forEach(([name,imageUrl])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=`linear-gradient(#0005,#0005),url("${imageUrl}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center';b.onclick=()=>applyVideoTemplate(name,imageUrl);E('videoTemplates').appendChild(b)});
+// Ready-made MP4 clips supplied for the studio template library.
+const videoClipTemplateData=[
+ ['Rocky Ocean Waves','./video-templates/rocky-ocean-waves.mp4'],
+ ['Red Poppy Flower Field','./video-templates/red-poppy-field.mp4'],
+ ['Butterfly Garden 1','./video-templates/butterfly-garden-1.mp4'],
+ ['Ocean Waves on Rocks','./video-templates/ocean-waves-rocks.mp4'],
+ ['Turquoise Ocean Surf','./video-templates/turquoise-ocean-surf.mp4'],
+ ['Butterfly Garden 2','./video-templates/butterfly-garden-2.mp4'],
+ ['Yellow Flower Meadow','./video-templates/yellow-flower-meadow.mp4'],
+ ['Green Flower Field','./video-templates/green-flower-field.mp4']
+];
+async function addVideoClipTemplate(name,path,button){
+ if(button.disabled)return;button.disabled=true;button.textContent='Loading...';
+ try{const response=await fetch(path);if(!response.ok)throw new Error('Template file not found');const blob=await response.blob();const file=new File([blob],name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp4',{type:'video/mp4'});
+ clips.push({file,url:URL.createObjectURL(file),name,start:0,end:null,duration:0});renderTimeline();selectClip(clips.length-1);E('videoStatus').textContent=name+' timeline mein add ho gaya. Ab edit kar sakte hain.';
+ }catch(err){console.error(err);E('videoStatus').textContent='Template load nahi hua. Site par video-templates folder upload hua hai ya nahi check karein.';}finally{button.disabled=false;button.textContent='＋ Add to Timeline';}
+}
+videoClipTemplateData.forEach(([name,path])=>{
+ const card=document.createElement('div');card.className='video-clip-card';
+ const preview=document.createElement('video');preview.src=path;preview.muted=true;preview.loop=true;preview.autoplay=true;preview.playsInline=true;preview.preload='metadata';
+ const title=document.createElement('strong');title.textContent=name;
+ const button=document.createElement('button');button.textContent='＋ Add to Timeline';button.onclick=()=>addVideoClipTemplate(name,path,button);
+ card.append(preview,title,button);E('videoClipTemplates').appendChild(card);
+});
+
 applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
 E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelector('.video-stage').style.backgroundSize='cover';document.querySelector('.video-stage').style.backgroundPosition='center';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom real photo background selected. Export mein bhi apply hoga.'};im.src=URL.createObjectURL(f)};
 function clearVideoBackground(){videoBgImage=null;videoBgCss='';document.querySelector('.video-stage').style.backgroundImage='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Background cleared.';}
