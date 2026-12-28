@@ -202,6 +202,14 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .video-clip-card button{width:100%;min-height:38px;background:linear-gradient(120deg,#1769c2,#683bb4);border:1px solid #8fcaff}
 @media(max-width:520px){.video-clip-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.video-clip-card video{height:86px}}
 
+
+
+/* VIDEO EDITOR: keep the preview/canvas visible while editor controls scroll */
+#video .video-stage{position:sticky;top:72px;z-index:20;min-height:clamp(220px,42vh,430px);max-height:46vh;margin:10px 0 14px;background:#05080e;box-shadow:0 8px 24px #0009}
+#video .video-stage video{max-height:42vh}
+#video .panel{scroll-margin-top:80px}
+@media(max-width:800px){#video .video-stage{top:6px;min-height:30vh;max-height:34vh;margin:8px 0 12px}#video .video-stage video{max-height:31vh}}
+
 </style>
 </head>
 <body>
@@ -356,8 +364,12 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <p class="template-note">Ye real photo backgrounds hain (internet zaroori hai). Cartoon/illustration backgrounds nahi. Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
 <div id="backgroundCount" class="status"></div>
 <div class="backgrounds" id="backgrounds"></div>
-<label>Upload Your Background</label>
-<input id="bgUpload" type="file" accept="image/*">
+<h4>🎞️ Moving Video Backgrounds</h4>
+<p class="template-note">Photo ka background remove karne ke baad MP4 select karein. Insaan saamne rahega aur video peeche chalega.</p>
+<div class="backgrounds" id="photoVideoBackgrounds"></div>
+<label>Upload Your Background (Photo ya MP4 Video)</label>
+<input id="bgUpload" type="file" accept="image/*,video/mp4,video/webm,video/*">
+<button type="button" onclick="clearPhotoVideoBackground()">Remove Moving Background</button> <button type="button" onclick="exportPhotoMovingVideo()">⬇ Export Moving Video (10 sec)</button>
 <button onclick="clearBackground()">Remove Background Image</button>
 </div>
 </aside>
@@ -413,7 +425,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <label>Trim End (seconds)</label><input id="videoEnd" type="number" value="0" min="0" step="0.1">
 <div class="toolbar">
 <button onclick="applyTrim()">Apply Trim</button>
-<button onclick="splitClip()">Split Clip</button>
+<button onclick="splitClip()">✂ Cut Selected Clip</button>
 <button onclick="moveClip(-1)">Move Left</button>
 <button onclick="moveClip(1)">Move Right</button>
 <button onclick="removeClip()">Remove Clip</button>
@@ -886,7 +898,7 @@ function basicCalculate(){let s=E('basicExpr').value.trim();if(!s||!/^[0-9+\-*/(
 
 /* PHOTO EDITOR */
 const canvas=E('canvas'),ctx=canvas.getContext('2d');
-let photo=null,bg=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
+let photo=null,bg=null,photoBgVideo=null,photoBgVideoUrl=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
 let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
 let cropMode=false,cropStart=null,cropRect=null,frame=false;
 let history=[],future=[],last={x:0,y:0};
@@ -903,7 +915,8 @@ future=[];
 
 function draw(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
-if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+if(photoBgVideo&&photoBgVideo.readyState>=2){try{ctx.drawImage(photoBgVideo,0,0,canvas.width,canvas.height)}catch(e){}}
+else if(bg)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
 else{ctx.fillStyle='#dce4ed';ctx.fillRect(0,0,canvas.width,canvas.height)}
 
 if(photo){
@@ -1269,9 +1282,40 @@ E('backgrounds').appendChild(b);
 E('backgroundCount').textContent=bgData.length+' Background Options';
 draw();
 
+const photoVideoBackgroundData=[
+ ['🌊 Rocky Ocean Waves','./video-templates/rocky-ocean-waves.mp4'],
+ ['🌊 Ocean Waves on Rocks','./video-templates/ocean-waves-rocks.mp4'],
+ ['🌊 Turquoise Ocean Surf','./video-templates/turquoise-ocean-surf.mp4'],
+ ['🦋 Butterfly Garden 1','./video-templates/butterfly-garden-1.mp4'],
+ ['🦋 Butterfly Garden 2','./video-templates/butterfly-garden-2.mp4'],
+ ['🌺 Red Poppy Field','./video-templates/red-poppy-field.mp4'],
+ ['🌼 Yellow Flower Meadow','./video-templates/yellow-flower-meadow.mp4'],
+ ['🌿 Green Flower Field','./video-templates/green-flower-field.mp4']
+];
+function setPhotoVideoBackground(label,src){
+ if(photoBgVideo){photoBgVideo.pause();}const v=document.createElement('video');v.src=src;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';
+ v.onloadeddata=()=>{photoBgVideo=v;bg=null;v.play().catch(()=>{});draw();snapshot();status(label+' moving background applied. AI Remove Background ke baad person saamne dikhega.');photoVideoFrameLoop();};
+ v.onerror=()=>status(label+' video load nahi hua.');v.load();
+}
+let photoVideoFrameRunning=false;
+function photoVideoFrameLoop(){if(photoVideoFrameRunning)return;photoVideoFrameRunning=true;const tick=()=>{if(photoBgVideo&&!photoBgVideo.paused){draw();requestAnimationFrame(tick)}else photoVideoFrameRunning=false};requestAnimationFrame(tick)}
+photoVideoBackgroundData.forEach(([name,src])=>{const b=document.createElement('button');b.type='button';b.className='bg';b.textContent=name;b.style.backgroundImage='linear-gradient(135deg,#123b52,#287b68)';b.onclick=()=>setPhotoVideoBackground(name,src);E('photoVideoBackgrounds').appendChild(b)});
+function clearPhotoVideoBackground(){if(photoBgVideo){photoBgVideo.pause();photoBgVideo.removeAttribute('src');photoBgVideo.load();photoBgVideo=null;}if(photoBgVideoUrl){URL.revokeObjectURL(photoBgVideoUrl);photoBgVideoUrl=null;}draw();snapshot();status('Moving video background removed.');}
+async function exportPhotoMovingVideo(){
+ if(!photoBgVideo){status('Pehle moving video background select karein.');return;}
+ if(!canvas.captureStream||!window.MediaRecorder){status('Is browser mein video recording supported nahi hai.');return;}
+ const stream=canvas.captureStream(30);let mime='video/webm';
+ if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';
+ else if(MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))mime='video/webm;codecs=vp9';
+ let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime});}catch(e){status('Video export start nahi hua: '+e.message);return;}
+ const parts=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ recorder.onstop=()=>{const blob=new Blob(parts,{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=mime==='video/mp4'?'photo-moving-background.mp4':'photo-moving-background.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);stream.getTracks().forEach(t=>t.stop());status('Moving background video export complete.');};
+ photoBgVideo.play().catch(()=>{});recorder.start();status('10-second moving video record ho raha hai...');setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop()},10000);
+}
 E('bgUpload').onchange=e=>{
 let f=e.target.files[0];if(!f)return;
-loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom background added.')});
+if(f.type.startsWith('video/')){photoBgVideoUrl=URL.createObjectURL(f);setPhotoVideoBackground(f.name,photoBgVideoUrl);return;}
+clearPhotoVideoBackground();loadImage(URL.createObjectURL(f),im=>{bg=im;draw();snapshot();status('Custom background added.')});
 };
 
 /* VIDEO EDITOR */
@@ -1313,7 +1357,7 @@ const videoClipTemplateData=[
 async function addVideoClipTemplate(name,path,button){
  if(button.disabled)return;button.disabled=true;button.textContent='Loading...';
  try{const response=await fetch(path);if(!response.ok)throw new Error('Template file not found');const blob=await response.blob();const file=new File([blob],name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp4',{type:'video/mp4'});
- clips.push({file,url:URL.createObjectURL(file),name,type:'video',start:0,end:null,duration:0});renderTimeline();selectClip(clips.length-1);E('videoStatus').textContent=name+' timeline mein add ho gaya. Ab edit kar sakte hain.';
+ insertMediaFiles([file]);E('videoStatus').textContent=name+' selected clip ke baad timeline mein insert ho gaya.';
  }catch(err){console.error(err);E('videoStatus').textContent='Template load nahi hua. Site par video-templates folder upload hua hai ya nahi check karein.';}finally{button.disabled=false;button.textContent='＋ Add to Timeline';}
 }
 videoClipTemplateData.forEach(([name,path])=>{
@@ -1371,6 +1415,7 @@ function selectClip(i){
   vp.style.display='';vp.src=c.url;vp.load();
   vp.onloadedmetadata=()=>{
    c.duration=vp.duration;if(c.end===null)c.end=vp.duration;
+   vp.currentTime=Math.min(c.start,Math.max(0,vp.duration-0.05));
    E('videoStart').value=c.start;E('videoEnd').value=c.end;renderTimeline();
   };
  }
@@ -1384,10 +1429,18 @@ if(c.type==='image'&&s!==0)return alert('Photo clip ka start 0 rakhein; duration
 c.start=s;c.end=e;if(c.type!=='image')vp.currentTime=s;renderTimeline();
 }
 function splitClip(){
-if(selected<0)return;
-let c=clips[selected],t=c.type==='image'?Number(prompt('Photo ko kitne seconds par split karna hai?',String((c.end-c.start)/2))):vp.currentTime;
-if(!Number.isFinite(t)||t<=c.start+.1||t>=c.end-.1)return alert('Clip ke beech ka valid time dein.');
-let second={...c,start:t};c.end=t;clips.splice(selected+1,0,second);renderTimeline();
+ if(selected<0)return alert('Pehle timeline mein clip select karein.');
+ const c=clips[selected];
+ const t=c.type==='image'
+  ? Number(prompt('Photo ko kitne seconds par cut karna hai?',String(((c.end||c.duration)-c.start)/2)))
+  : vp.currentTime;
+ const end=Number(c.end??c.duration);
+ if(!Number.isFinite(t)||t<=c.start+.1||t>=end-.1)return alert('Playhead ko clip ke beech mein rakhein, phir Cut dabayein.');
+ const second={...c,start:t,end:end};
+ c.end=t;
+ clips.splice(selected+1,0,second);
+ renderTimeline();
+ E('videoStatus').textContent='Clip cut ho gaya. Ab timeline mein do alag clips hain.';
 }
 function moveClip(dir){
 if(selected<0)return;let n=selected+dir;if(n<0||n>=clips.length)return;
