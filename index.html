@@ -376,6 +376,12 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <h2>🎬 Video Editor</h2>
 <label>Upload Multiple Videos</label>
 <input id="videoUpload" type="file" accept="video/*" multiple>
+<div class="toolbar" style="margin-top:10px">
+<label style="margin:0">＋ Insert Photo <input id="photoInsertUpload" type="file" accept="image/*" multiple></label>
+<label style="margin:0">＋ Insert Video <input id="videoInsertUpload" type="file" accept="video/*" multiple></label>
+</div>
+<label>Photo Duration (seconds)</label><input id="photoDuration" type="number" min="1" max="60" step="0.5" value="3">
+<small>Selected clip ke baad photo/video insert hoga. Timeline mein clip select karke position badal sakte hain.</small>
 <div class="video-stage">
 <video id="videoPlayer" controls playsinline></video>
 <div id="videoTitle" class="video-title"></div>
@@ -1307,7 +1313,7 @@ const videoClipTemplateData=[
 async function addVideoClipTemplate(name,path,button){
  if(button.disabled)return;button.disabled=true;button.textContent='Loading...';
  try{const response=await fetch(path);if(!response.ok)throw new Error('Template file not found');const blob=await response.blob();const file=new File([blob],name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.mp4',{type:'video/mp4'});
- clips.push({file,url:URL.createObjectURL(file),name,start:0,end:null,duration:0});renderTimeline();selectClip(clips.length-1);E('videoStatus').textContent=name+' timeline mein add ho gaya. Ab edit kar sakte hain.';
+ clips.push({file,url:URL.createObjectURL(file),name,type:'video',start:0,end:null,duration:0});renderTimeline();selectClip(clips.length-1);E('videoStatus').textContent=name+' timeline mein add ho gaya. Ab edit kar sakte hain.';
  }catch(err){console.error(err);E('videoStatus').textContent='Template load nahi hua. Site par video-templates folder upload hua hai ya nahi check karein.';}finally{button.disabled=false;button.textContent='＋ Add to Timeline';}
 }
 videoClipTemplateData.forEach(([name,path])=>{
@@ -1323,38 +1329,64 @@ E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=
 function clearVideoBackground(){videoBgImage=null;videoBgCss='';document.querySelector('.video-stage').style.backgroundImage='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Background cleared.';}
 
 
+function makeMediaClip(file){
+ const isImage=file.type.startsWith('image/');
+ return {file,url:URL.createObjectURL(file),name:file.name,type:isImage?'image':'video',
+ start:0,end:isImage?Number(E('photoDuration')?.value||3):null,duration:isImage?Number(E('photoDuration')?.value||3):0};
+}
+function insertMediaFiles(files){
+ const list=[...files];if(!list.length)return;
+ const items=list.map(makeMediaClip);
+ const at=selected>=0?selected+1:clips.length;
+ clips.splice(at,0,...items);renderTimeline();selectClip(at);
+ E('videoStatus').textContent=items.length+' media clip timeline mein insert hue.';
+}
 E('videoUpload').onchange=e=>{
-[...e.target.files].forEach(file=>clips.push({file,url:URL.createObjectURL(file),name:file.name,start:0,end:null,duration:0}));
-renderTimeline();
-if(selected<0&&clips.length)selectClip(0);
+ const items=[...e.target.files].map(makeMediaClip);
+ clips.push(...items);renderTimeline();if(selected<0&&clips.length)selectClip(0);
 };
+E('photoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
+E('videoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
 function renderTimeline(){
-let box=E('videoTimeline');box.innerHTML='';
-if(!clips.length){box.textContent='Upload videos to start.';return}
-clips.forEach((c,i)=>{
-let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');
-d.textContent=(i+1)+'. '+c.name;d.onclick=()=>selectClip(i);box.appendChild(d);
-});
+ let box=E('videoTimeline');box.innerHTML='';
+ if(!clips.length){box.textContent='Upload videos or insert photos to start.';return}
+ clips.forEach((c,i)=>{
+  let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');
+  d.textContent=(i+1)+'. '+(c.type==='image'?'🖼 PHOTO: ':'🎬 VIDEO: ')+c.name;
+  d.title='Click to select this timeline clip';d.onclick=()=>selectClip(i);box.appendChild(d);
+ });
 }
 function selectClip(i){
-if(i<0||i>=clips.length)return;
-selected=i;let c=clips[i];vp.pause();vp.src=c.url;vp.load();
-vp.onloadedmetadata=()=>{
-c.duration=vp.duration;if(c.end===null)c.end=vp.duration;
-E('videoStart').value=c.start;E('videoEnd').value=c.end;renderTimeline();
-};
-renderTimeline();
+ if(i<0||i>=clips.length)return;
+ selected=i;let c=clips[i];vp.pause();
+ let oldImg=E('videoStill');if(oldImg)oldImg.remove();
+ if(c.type==='image'){
+  vp.style.display='none';
+  const im=document.createElement('img');im.id='videoStill';im.src=c.url;im.alt=c.name;
+  im.style.cssText='display:block;max-width:100%;max-height:420px;margin:auto;object-fit:contain';
+  vp.parentNode.insertBefore(im,vp.nextSibling);
+  c.duration=Number(c.duration||E('photoDuration').value||3);if(c.end===null)c.end=c.duration;
+  E('videoStart').value=c.start||0;E('videoEnd').value=c.end;renderTimeline();
+ }else{
+  vp.style.display='';vp.src=c.url;vp.load();
+  vp.onloadedmetadata=()=>{
+   c.duration=vp.duration;if(c.end===null)c.end=vp.duration;
+   E('videoStart').value=c.start;E('videoEnd').value=c.end;renderTimeline();
+  };
+ }
+ renderTimeline();
 }
 function applyTrim(){
 if(selected<0)return alert('Select a clip first.');
 let c=clips[selected],s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
 if(s<0||e<=s||e>c.duration)return alert('Trim times check karein.');
-c.start=s;c.end=e;vp.currentTime=s;renderTimeline();
+if(c.type==='image'&&s!==0)return alert('Photo clip ka start 0 rakhein; duration ko Trim End se set karein.');
+c.start=s;c.end=e;if(c.type!=='image')vp.currentTime=s;renderTimeline();
 }
 function splitClip(){
 if(selected<0)return;
-let c=clips[selected],t=vp.currentTime;
-if(t<=c.start+.1||t>=c.end-.1)return alert('Playhead ko clip ke beech mein rakhein.');
+let c=clips[selected],t=c.type==='image'?Number(prompt('Photo ko kitne seconds par split karna hai?',String((c.end-c.start)/2))):vp.currentTime;
+if(!Number.isFinite(t)||t<=c.start+.1||t>=c.end-.1)return alert('Clip ke beech ka valid time dein.');
 let second={...c,start:t};c.end=t;clips.splice(selected+1,0,second);renderTimeline();
 }
 function moveClip(dir){
@@ -1374,22 +1406,30 @@ vp.removeAttribute('src');vp.load();renderTimeline();
 }
 function pauseTimeline(){playing=false;playToken++;vp.pause();E('musicPlayer').pause()}
 async function playTimeline(){
-if(!clips.length)return alert('Upload videos first.');
-playing=true;let token=++playToken;
-for(let i=Math.max(0,selected);i<clips.length&&playing&&token===playToken;i++){
-selected=i;renderTimeline();let c=clips[i];
-await new Promise(resolve=>{
-vp.pause();vp.src=c.url;
-vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
-if(musicEnabled&&E('musicPlayer').src){E('musicPlayer').currentTime=0;E('musicPlayer').play().catch(()=>{})}
-await vp.play().catch(()=>{});
-vp.ontimeupdate=()=>{if(vp.currentTime>=c.end){vp.pause();resolve()}};
-vp.onended=resolve;
-};
-});
-}
-playing=false;E('musicPlayer').pause();
+ if(!clips.length)return alert('Upload videos or photos first.');
+ playing=true;let token=++playToken;
+ for(let i=Math.max(0,selected);i<clips.length&&playing&&token===playToken;i++){
+  selected=i;renderTimeline();let c=clips[i];
+  await new Promise(resolve=>{
+   vp.pause();const still=E('videoStill');if(still)still.remove();
+   if(c.type==='image'){
+    vp.style.display='none';const im=document.createElement('img');im.id='videoStill';im.src=c.url;
+    im.style.cssText='display:block;max-width:100%;max-height:420px;margin:auto;object-fit:contain';vp.parentNode.insertBefore(im,vp.nextSibling);
+    const duration=Math.max(.2,(c.end-c.start)/Number(E('videoSpeed').value||1))*1000;
+    setTimeout(()=>{im.remove();resolve()},duration);
+   }else{
+    vp.style.display='';vp.src=c.url;
+    vp.onloadedmetadata=async()=>{
+     vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
+     if(musicEnabled&&E('musicPlayer').src){E('musicPlayer').play().catch(()=>{})}
+     await vp.play().catch(()=>{});
+     vp.ontimeupdate=()=>{if(vp.currentTime>=c.end){vp.pause();resolve()}};
+     vp.onended=resolve;
+    };
+   }
+  });
+ }
+ playing=false;E('musicPlayer').pause();
 }
 E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
 E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f)E('musicPlayer').src=URL.createObjectURL(f)};
@@ -1415,21 +1455,39 @@ E('videoStatus').textContent='WebM export completed.';
 };
 recorder.start();let title=E('videoTitle').textContent;
 for(let c of clips){
-await new Promise(resolve=>{
-vp.pause();vp.src=c.url;
-vp.onloadedmetadata=async()=>{
-vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);await vp.play().catch(()=>{});
-function render(){
-if(videoBgImage){ox.drawImage(videoBgImage,0,0,out.width,out.height)}else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
-let vw=vp.videoWidth||16,vh=vp.videoHeight||9,s=Math.min((out.width*.82)/vw,out.height/vh),w=vw*s,h=vh*s;
-ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);
-if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
-if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
-requestAnimationFrame(render);
-}
-render();
-};
-});
+ await new Promise(resolve=>{
+  vp.pause();
+  const drawBackground=()=>{
+   if(videoBgImage)ox.drawImage(videoBgImage,0,0,out.width,out.height);
+   else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
+  };
+  const drawTitle=()=>{
+   if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
+  };
+  if(c.type==='image'){
+   const im=new Image();im.onload=()=>{
+    const duration=Math.max(.2,(c.end-c.start)/Number(E('videoSpeed').value||1));
+    const began=performance.now();
+    function renderStill(){
+     drawBackground();const scale=Math.min((out.width*.82)/im.width,out.height/im.height),w=im.width*scale,h=im.height*scale;
+     ox.drawImage(im,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle();
+     if(performance.now()-began>=duration*1000){resolve();return}
+     requestAnimationFrame(renderStill);
+    }renderStill();
+   };im.onerror=resolve;im.src=c.url;
+  }else{
+   vp.style.display='';vp.src=c.url;
+   vp.onloadedmetadata=async()=>{
+    vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);await vp.play().catch(()=>{});
+    function render(){
+     drawBackground();let vw=vp.videoWidth||16,vh=vp.videoHeight||9,scale=Math.min((out.width*.82)/vw,out.height/vh),w=vw*scale,h=vh*scale;
+     ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle();
+     if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
+     requestAnimationFrame(render);
+    }render();
+   };
+  }
+ });
 }
 recorder.stop();vp.pause();
 }
