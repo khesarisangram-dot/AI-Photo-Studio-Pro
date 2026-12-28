@@ -849,14 +849,41 @@ function invoiceData(){const q=Math.max(0,Number(E('invQty').value)||0),rate=Mat
 function previewInvoice(){const d=invoiceData();E('invoicePreview').innerHTML=`<h2>${safeHTML(E('invBusiness').value||'Business')}</h2><p>Invoice: ${safeHTML(E('invNumber').value)}<br>Customer: ${safeHTML(E('invCustomer').value||'-')}<br>Date: ${new Date().toLocaleDateString('en-IN')}</p><hr><p>${safeHTML(E('invItem').value||'Service')} × ${d.q} @ ₹${d.rate.toFixed(2)}</p><p>Subtotal: ₹${d.sub.toFixed(2)}<br>GST (${d.gst}%): ₹${d.tax.toFixed(2)}</p><h2>Total: ₹${d.total.toFixed(2)}</h2>`}
 function safeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function printInvoice(){previewInvoice();const w=window.open('','_blank','width=800,height=800');if(!w)return alert('Print popup allow karein');w.document.write('<html><head><title>Invoice</title><style>body{font:16px Arial;padding:35px;color:#111}.paper{max-width:700px;margin:auto}</style></head><body><div class="paper">'+E('invoicePreview').innerHTML+'</div><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close()}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const status=E('installStatus');if(status)status.textContent='Install ready. Button dabakar app install karein.'});
-window.addEventListener('appinstalled',()=>{const status=E('installStatus');if(status)status.textContent='AI Photo Studio successfully installed!'});
-async function installStudioApp(){
- const status=E('installStatus');
- if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(status)status.textContent=choice.outcome==='accepted'?'Install request accepted.':'Install cancelled.';deferredInstallPrompt=null;return;}
- const ua=navigator.userAgent||'';
- if(/iphone|ipad|ipod/i.test(ua)){if(status)status.textContent='iPhone/iPad: Safari mein Share button dabayein → Add to Home Screen → Add.';return;}
- if(status)status.textContent='Android: Chrome ke ⋮ menu mein Install app ya Add to Home screen chunein. Agar option na dikhe to website HTTPS par kholein aur page refresh karein.';
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const status = document.getElementById('installStatus');
+  if (status) status.textContent = 'Install available hai. Button dabakar app install karein.';
+});
+window.addEventListener('appinstalled', () => {
+  const status = document.getElementById('installStatus');
+  if (status) status.textContent = 'AI Photo Studio install ho gaya!';
+  deferredInstallPrompt = null;
+});
+async function installStudioApp() {
+  const status = document.getElementById('installStatus');
+  const ua = navigator.userAgent || '';
+  if (/iphone|ipad|ipod/i.test(ua)) {
+    if (status) status.textContent = 'iPhone: Safari mein website kholein → Share button → Add to Home Screen → Add.';
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (status) status.textContent = choice.outcome === 'accepted'
+      ? 'Install accept hua. Home screen par app dekhein.'
+      : 'Install cancel hua. Aap baad mein dobara try kar sakte hain.';
+    deferredInstallPrompt = null;
+    return;
+  }
+  if (status) {
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      status.textContent = 'AI Photo Studio pehle se installed hai.';
+    } else {
+      status.textContent = 'Install prompt abhi available nahi hai. Android Chrome mein HTTPS website kholein, page refresh karein, phir Chrome ⋮ → Install app / Add to Home screen chunein.';
+    }
+  }
 }
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>{const status=E('installStatus');if(status)status.textContent='Install setup: sw.js load nahi hua. GitHub par sw.js file bhi upload karein.'}));
 

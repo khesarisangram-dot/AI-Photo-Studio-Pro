@@ -1,5 +1,5 @@
-const CACHE_NAME = "ai-photo-studio-pwa-v4";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE_NAME = "ai-photo-studio-pwa-v5";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL.map(path => new Request(path, {cache: "reload"}))).catch(() => {})).then(() => self.skipWaiting()));
