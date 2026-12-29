@@ -941,10 +941,11 @@ function status(t){E('status').textContent=t}
 
 function snapshot(){
 try{
-history.push(canvas.toDataURL());
-if(history.length>15)history.shift();
+// Compact undo snapshots to avoid retaining many large PNG data URLs on phones.
+history.push(canvas.toDataURL('image/jpeg',0.72));
+if(history.length>5)history.shift();
 future=[];
-}catch(e){}
+}catch(e){console.warn('Undo snapshot skipped to protect device memory.',e)}
 }
 
 function draw(){
@@ -981,19 +982,51 @@ if(cropRect){ctx.strokeStyle='#00e5ff';ctx.lineWidth=3;ctx.strokeRect(cropRect.x
 }
 
 let uploadAutoRemoveToken=0;
-E('upload').onchange=e=>{
-let f=e.target.files[0];if(!f)return;
+E('upload').onchange=async e=>{
+const f=e.target.files&&e.target.files[0];if(!f)return;
 const thisUpload=++uploadAutoRemoveToken;
 status('Photo load ho rahi hai...');
-loadImage(URL.createObjectURL(f),async im=>{
-if(thisUpload!==uploadAutoRemoveToken)return;
-photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
-objects=[];ink=[];E('zoom').value=100;draw();snapshot();
-status('Photo upload ho gayi. AI background automatic remove ho raha hai...');
-const ok=await makePhotoCutout();
-if(thisUpload!==uploadAutoRemoveToken)return;
-if(ok)status('AI background automatically remove ho gaya. Ab background gallery se choose karein.');
-});
+try{
+ // Decode off the main image path and cap the editor preview dimensions on phones.
+ const isSmallScreen=window.matchMedia('(max-width: 700px)').matches;
+ const maxSide=isSmallScreen?640:1600;
+ let bmp;
+ // Ask the browser decoder to downscale during decode where supported, avoiding
+ // a full-resolution bitmap allocation on low-memory phones.
+ try{
+  bmp=await createImageBitmap(f,{resizeWidth:maxSide,resizeHeight:maxSide,resizeQuality:'high',imageOrientation:'from-image'});
+ }catch(decodeOptionError){
+  bmp=await createImageBitmap(f);
+ }
+ let previewBlob=f;
+ if(Math.max(bmp.width,bmp.height)>maxSide){
+  const ratio=maxSide/Math.max(bmp.width,bmp.height);
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(bmp.width*ratio));cv.height=Math.max(1,Math.round(bmp.height*ratio));
+  const cctx=cv.getContext('2d',{alpha:false});
+  if(!cctx)throw new Error('Mobile image canvas available nahi hai');
+  cctx.drawImage(bmp,0,0,cv.width,cv.height);
+  previewBlob=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('Photo resize nahi ho paya')),'image/jpeg',0.84));
+ }
+ bmp.close();
+ const previewUrl=URL.createObjectURL(previewBlob);
+ loadImage(previewUrl,im=>{
+  if(thisUpload!==uploadAutoRemoveToken){URL.revokeObjectURL(previewUrl);return;}
+  if(photo&&photo.src&&photo.src.startsWith('blob:'))URL.revokeObjectURL(photo.src);
+  photo=im;photoCutout=false;scale=1;x=0;y=0;angle=0;fx=1;fy=1;
+  objects=[];ink=[];E('zoom').value=100;draw();snapshot();
+  // Keep the preview URL alive while it is displayed on the editor canvas.
+  photo._studioPreviewUrl=previewUrl;
+  status('Photo upload ho gayi. AI background automatically remove ho raha hai...');
+  // Start only after the preview is decoded and installed; avoid overlapping uploads.
+  requestAnimationFrame(()=>setTimeout(async()=>{
+   if(thisUpload!==uploadAutoRemoveToken||!photo)return;
+   const ok=await makePhotoCutout();
+   if(thisUpload!==uploadAutoRemoveToken)return;
+   if(ok)status('AI background removed. Ab naya background choose kar sakte hain.');
+  },80));
+ });
+}catch(err){console.error(err);status('Photo load nahi hui. Chhoti JPG/PNG photo try karein.');}
 };
 
 function move(dx,dy){x+=dx;y+=dy;draw()}
@@ -1097,8 +1130,13 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
   backgroundRemoverModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
  }
  const {removeBackground}=await backgroundRemoverModulePromise;
+ let lastProgress=0;
  const progress=(key,current,total)=>{
-  if(total>0)onProgress(Math.max(0,Math.min(100,Math.round(current/total*100))),key);
+  if(total>0){
+   const raw=Math.max(0,Math.min(99,Math.round(current/total*100)));
+   lastProgress=Math.max(lastProgress,raw);
+   onProgress(lastProgress,key);
+  }
  };
  const base={model:'isnet_quint8',output:{format:'image/png',type:'foreground'},progress};
  const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.matchMedia('(max-width: 700px)').matches;
@@ -1136,7 +1174,12 @@ try{
  }
  sourceBitmap.close();
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
-const result=await runFastBackgroundRemoval(blob,(pct,stage)=>status(pct<0?(stage==='gpu'?'AI GPU start ho raha hai...':'AI CPU fallback start ho raha hai...'):'AI model download: '+pct+'%'));
+let shownProgress=0;
+const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
+ if(pct<0){status(stage==='gpu'?'AI engine start ho raha hai...':'AI fallback start ho raha hai...');return;}
+ shownProgress=Math.max(shownProgress,pct);
+ status('AI preparation: '+shownProgress+'%');
+});
 status('AI photo ke edges aur hair detail process kar raha hai...');
 const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
@@ -1895,7 +1938,7 @@ async function applyWeddingTemplate(){
    bmp.close();
   }catch(resizeError){console.warn('Wedding photo resize skipped',resizeError);}
   statusEl.textContent='AI model load ho raha hai...';
-  const cutoutBlob=await runFastBackgroundRemoval(aiInput,(pct,stage)=>{statusEl.textContent=pct<0?'AI GPU start ho raha hai...':'AI model download: '+pct+'%';});
+  const cutoutBlob=await runFastBackgroundRemoval(aiInput,(pct,stage)=>{statusEl.textContent=pct<0?'AI GPU start ho raha hai...':'AI model loading: '+pct+'%';});
   statusEl.textContent='AI hair aur edges process ho rahe hain...';
   const cutoutUrl=URL.createObjectURL(cutoutBlob);
   weddingPersonImage=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl;});
