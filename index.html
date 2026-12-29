@@ -1100,7 +1100,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  const progress=(key,current,total)=>{
   if(total>0)onProgress(Math.max(0,Math.min(100,Math.round(current/total*100))),key);
  };
- const base={model:'isnet_fp16',output:{format:'image/png',type:'foreground'},progress};
+ const base={model:'isnet_quint8',output:{format:'image/png',type:'foreground'},progress};
  try{
   onProgress(-1,'gpu');
   return await removeBackground(inputBlob,{...base,device:'gpu'});
@@ -1111,7 +1111,10 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  }
 }
 let photoCutout=false;
+let photoCutoutPromise=null;
 async function makePhotoCutout(){
+if(photoCutoutPromise)return photoCutoutPromise;
+photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
 status('Higher-quality AI model taiyar ho raha hai... pehli baar lagbhag 80 MB download ho sakta hai.');
@@ -1120,7 +1123,7 @@ let blob=await fetch(photo.src).then(r=>r.blob());
 // Mobile-friendly preprocessing reduces memory pressure; retain more detail on desktop.
 try{
  const sourceBitmap=await createImageBitmap(blob);
- const maxSide=window.matchMedia('(max-width: 700px)').matches?960:1800;
+ const maxSide=window.matchMedia('(max-width: 700px)').matches?640:1600;
  if(Math.max(sourceBitmap.width,sourceBitmap.height)>maxSide){
   const scale=maxSide/Math.max(sourceBitmap.width,sourceBitmap.height);
   const workCanvas=document.createElement('canvas');workCanvas.width=Math.round(sourceBitmap.width*scale);workCanvas.height=Math.round(sourceBitmap.height*scale);
@@ -1135,6 +1138,8 @@ const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
 photo=cutout;photoCutout=true;draw();snapshot();URL.revokeObjectURL(cutoutUrl);return true;
 }catch(e){console.error(e);status('AI removal fail hua. Internet check karein; original photo safe hai.');return false}
+})();
+try{return await photoCutoutPromise;}finally{photoCutoutPromise=null;}
 }
 async function removeBackground(){
 if(!photo)return status('Upload a photo first.');
