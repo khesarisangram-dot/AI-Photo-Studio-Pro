@@ -1210,7 +1210,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
   if(confidence>maxConfidence)maxConfidence=confidence;
   // More forgiving foreground threshold: the previous strict threshold
   // could erase the entire person on lower-confidence mobile inference.
-  const v=Math.max(0,Math.min(1,(confidence-0.18)/0.42));
+  const v=Math.max(0,Math.min(1,(confidence-0.24)/0.44));
   const alpha=v*v*(3-2*v);
   fg[i]=alpha;
   if(alpha>0.12)visiblePixels++;
@@ -1234,6 +1234,9 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
  const ctx=out.getContext('2d',{alpha:true});if(!ctx){source.close();throw new Error('Output canvas unavailable.');}ctx.drawImage(source,0,0,out.width,out.height);source.close();
  const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
  const sctx=scaledMask.getContext('2d');if(!sctx)throw new Error('Mask resize canvas unavailable.');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
+ // Lightly soften only the mask boundary to reduce jagged pixels without blurring the person.
+ const featherCanvas=document.createElement('canvas');featherCanvas.width=out.width;featherCanvas.height=out.height;
+ const fctx=featherCanvas.getContext('2d');if(fctx){fctx.filter='blur(0.65px)';fctx.drawImage(scaledMask,0,0);sctx.clearRect(0,0,out.width,out.height);sctx.drawImage(featherCanvas,0,0);featherCanvas.width=featherCanvas.height=1;}
  ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
  maskCanvas.width=maskCanvas.height=1;scaledMask.width=scaledMask.height=1;inputCanvas.width=inputCanvas.height=1;
  onProgress(95,'export');
@@ -1260,7 +1263,7 @@ const originalPhotoBlob=blob;
 // AI inference uses a small copy; final PNG is composited from the original photo.
 try{
  const sourceBitmap=await createImageBitmap(blob);
- const maxSide=window.matchMedia('(max-width: 700px)').matches?512:1600;
+ const maxSide=window.matchMedia('(max-width: 700px)').matches?768:1600;
  if(Math.max(sourceBitmap.width,sourceBitmap.height)>maxSide){
   const scale=maxSide/Math.max(sourceBitmap.width,sourceBitmap.height);
   const workCanvas=document.createElement('canvas');workCanvas.width=Math.round(sourceBitmap.width*scale);workCanvas.height=Math.round(sourceBitmap.height*scale);
