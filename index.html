@@ -1101,11 +1101,15 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
   if(total>0)onProgress(Math.max(0,Math.min(100,Math.round(current/total*100))),key);
  };
  const base={model:'isnet_quint8',output:{format:'image/png',type:'foreground'},progress};
+ const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.matchMedia('(max-width: 700px)').matches;
+ onProgress(-1,'gpu');
  try{
-  onProgress(-1,'gpu');
   return await removeBackground(inputBlob,{...base,device:'gpu'});
  }catch(gpuError){
-  console.warn('GPU background removal unavailable; retrying with CPU.',gpuError);
+  console.warn('GPU background removal unavailable.',gpuError);
+  if(isMobile){
+   throw new Error('Is mobile browser par AI GPU support available nahi hai. Phone ko freeze hone se bachane ke liye heavy CPU fallback roka gaya. Chrome/Edge update karke dobara try karein.');
+  }
   onProgress(-1,'cpu');
   return await removeBackground(inputBlob,{...base,device:'cpu'});
  }
@@ -1137,7 +1141,7 @@ status('AI photo ke edges aur hair detail process kar raha hai...');
 const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
 photo=cutout;photoCutout=true;draw();snapshot();URL.revokeObjectURL(cutoutUrl);return true;
-}catch(e){console.error(e);status('AI removal fail hua. Internet check karein; original photo safe hai.');return false}
+}catch(e){console.error(e);status(e&&e.message?e.message:'AI removal fail hua. Internet check karein; original photo safe hai.');return false}
 })();
 try{return await photoCutoutPromise;}finally{photoCutoutPromise=null;}
 }
@@ -1877,8 +1881,21 @@ async function applyWeddingTemplate(){
  const btn=document.querySelector('button[onclick="applyWeddingTemplate()"]');
  btn.disabled=true;statusEl.textContent='AI model load ho raha hai. Internet chalu rakhein...';
  try{
-  statusEl.textContent='Higher-quality AI model taiyar ho raha hai... pehli baar lagbhag 80 MB download ho sakta hai.';
-  const cutoutBlob=await runFastBackgroundRemoval(f,(pct,stage)=>{statusEl.textContent=pct<0?(stage==='gpu'?'AI GPU start ho raha hai...':'AI CPU fallback start ho raha hai...'):'AI model download: '+pct+'%';});
+  statusEl.textContent='Photo mobile ke liye prepare ho raha hai...';
+  let aiInput=f;
+  try{
+   const bmp=await createImageBitmap(f);
+   const maxSide=window.matchMedia('(max-width: 700px)').matches?640:1400;
+   if(Math.max(bmp.width,bmp.height)>maxSide){
+    const scale=maxSide/Math.max(bmp.width,bmp.height),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));
+    cv.getContext('2d',{alpha:false}).drawImage(bmp,0,0,cv.width,cv.height);
+    aiInput=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('Photo resize nahi ho paya')),'image/jpeg',0.88));
+   }
+   bmp.close();
+  }catch(resizeError){console.warn('Wedding photo resize skipped',resizeError);}
+  statusEl.textContent='AI model load ho raha hai...';
+  const cutoutBlob=await runFastBackgroundRemoval(aiInput,(pct,stage)=>{statusEl.textContent=pct<0?'AI GPU start ho raha hai...':'AI model download: '+pct+'%';});
   statusEl.textContent='AI hair aur edges process ho rahe hain...';
   const cutoutUrl=URL.createObjectURL(cutoutBlob);
   weddingPersonImage=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl;});
