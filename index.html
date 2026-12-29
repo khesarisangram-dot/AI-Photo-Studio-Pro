@@ -1158,8 +1158,16 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  const segmenter=await getMediaPipeSegmenter();
  onProgress(25,'segment');
  const bitmap=await createImageBitmap(inputBlob);
- let result;
- try{result=segmenter.segment(bitmap);}finally{bitmap.close();}
+ // MediaPipe Tasks Vision ImageSegmenter expects a canvas/image source.
+ // Convert ImageBitmap to a real HTMLCanvasElement before calling segment().
+ const inputCanvas=document.createElement('canvas');
+ inputCanvas.width=bitmap.width;
+ inputCanvas.height=bitmap.height;
+ const inputCtx=inputCanvas.getContext('2d');
+ if(!inputCtx){bitmap.close();throw new Error('AI input canvas create nahi hua.');}
+ inputCtx.drawImage(bitmap,0,0);
+ bitmap.close();
+ const result=segmenter.segment(inputCanvas);
  const masks=result&&result.confidenceMasks;
  if(!masks||masks.length<2)throw new Error('MediaPipe mask nahi mila.');
  const width=masks[0].width,height=masks[0].height;
@@ -1172,14 +1180,14 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  }
  onProgress(65,'mask');
  const maskCanvas=document.createElement('canvas');maskCanvas.width=width;maskCanvas.height=height;
- const mctx=maskCanvas.getContext('2d');const imageData=mctx.createImageData(width,height);
+ const mctx=maskCanvas.getContext('2d');if(!mctx)throw new Error('AI mask canvas unavailable.');const imageData=mctx.createImageData(width,height);
  for(let i=0;i<fg.length;i++){const v=Math.round(fg[i]*255),p=i*4;imageData.data[p]=255;imageData.data[p+1]=255;imageData.data[p+2]=255;imageData.data[p+3]=v;}
  mctx.putImageData(imageData,0,0);
  const source=await createImageBitmap(inputBlob);
  const out=document.createElement('canvas');out.width=source.width;out.height=source.height;
- const ctx=out.getContext('2d',{alpha:true});ctx.drawImage(source,0,0);source.close();
+ const ctx=out.getContext('2d',{alpha:true});if(!ctx){source.close();throw new Error('Output canvas unavailable.');}ctx.drawImage(source,0,0);source.close();
  const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
- const sctx=scaledMask.getContext('2d');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
+ const sctx=scaledMask.getContext('2d');if(!sctx)throw new Error('Mask resize canvas unavailable.');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
  ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
  onProgress(95,'export');
  const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('PNG export fail hua.')),'image/png'));
