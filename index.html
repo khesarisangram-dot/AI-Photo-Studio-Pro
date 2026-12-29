@@ -1143,17 +1143,19 @@ let backgroundRemoverRunQueue=Promise.resolve();
 async function getMediaPipeSegmenter(){
  if(!mediaPipeModulePromise) mediaPipeModulePromise=import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/vision_bundle.mjs');
  const mp=await mediaPipeModulePromise;
+ if(!window.__aiPhotoVisionFilesetPromise){
+  window.__aiPhotoVisionFilesetPromise=mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm');
+ }
+ const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
   const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite';
   mediaPipeSegmenterPromise=(async()=>{
-   // GPU delegate requires an explicit canvas in Tasks Vision options.
-   const gpuCanvas=document.createElement('canvas');
-   const options={baseOptions:{modelAssetPath,delegate:'GPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true,canvas:gpuCanvas};
-   try{return await mp.ImageSegmenter.createFromOptions(options);}
-   catch(gpuError){
+   const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
+   try{
+    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:'GPU'}});
+   }catch(gpuError){
     console.warn('MediaPipe GPU unavailable; trying CPU.',gpuError);
-    // CPU mode does not need the GPU-bound canvas.
-    return await mp.ImageSegmenter.createFromOptions({baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});
+    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:'CPU'}});
    }
   })().catch(err=>{mediaPipeSegmenterPromise=null;throw err;});
  }
