@@ -210,6 +210,14 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 #video .panel{scroll-margin-top:80px}
 @media(max-width:800px){#video .video-stage{top:6px;min-height:30vh;max-height:34vh;margin:8px 0 12px}#video .video-stage video{max-height:31vh}}
 
+
+/* Mobile performance and readable background cards */
+@media (max-width:700px){
+ .bg{height:112px;min-height:112px;font-size:12px;background-position:center center}
+ .video-stage{min-height:230px}
+ .video-stage video{max-height:260px}
+ .canvasWrap{height:min(62vh,420px)}
+}
 </style>
 </head>
 <body>
@@ -1078,8 +1086,13 @@ else snapshot();
 // Higher-quality shared AI remover. Prefer hardware acceleration where supported;
 // retry on CPU if WebGPU is unavailable or the device cannot run it.
 let backgroundRemoverModulePromise=null;
-let backgroundRemoverRunPromise=null;
+let backgroundRemoverRunQueue=Promise.resolve();
 async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
+ const job=backgroundRemoverRunQueue.then(()=>runFastBackgroundRemovalNow(inputBlob,onProgress));
+ backgroundRemoverRunQueue=job.catch(()=>{});
+ return job;
+}
+async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  if(!backgroundRemoverModulePromise){
   backgroundRemoverModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
  }
@@ -1107,7 +1120,7 @@ let blob=await fetch(photo.src).then(r=>r.blob());
 // Mobile-friendly preprocessing reduces memory pressure; retain more detail on desktop.
 try{
  const sourceBitmap=await createImageBitmap(blob);
- const maxSide=window.matchMedia('(max-width: 700px)').matches?1280:2000;
+ const maxSide=window.matchMedia('(max-width: 700px)').matches?960:1800;
  if(Math.max(sourceBitmap.width,sourceBitmap.height)>maxSide){
   const scale=maxSide/Math.max(sourceBitmap.width,sourceBitmap.height);
   const workCanvas=document.createElement('canvas');workCanvas.width=Math.round(sourceBitmap.width*scale);workCanvas.height=Math.round(sourceBitmap.height*scale);
