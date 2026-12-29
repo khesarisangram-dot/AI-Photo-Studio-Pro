@@ -987,25 +987,43 @@ const f=e.target.files&&e.target.files[0];if(!f)return;
 const thisUpload=++uploadAutoRemoveToken;
 status('Photo load ho rahi hai...');
 try{
- // Decode off the main image path and cap the editor preview dimensions on phones.
+ // Decode at a bounded size on phones. Keep the original aspect ratio.
  const isSmallScreen=window.matchMedia('(max-width: 700px)').matches;
- const maxSide=isSmallScreen?640:1600;
- let bmp;
- // Ask the browser decoder to downscale during decode where supported, avoiding
- // a full-resolution bitmap allocation on low-memory phones.
+ const maxSide=isSmallScreen?512:1600;
+ let bmp, previewBlob=f;
+ const probeUrl=URL.createObjectURL(f);
  try{
-  bmp=await createImageBitmap(f,{resizeWidth:maxSide,resizeHeight:maxSide,resizeQuality:'high',imageOrientation:'from-image'});
- }catch(decodeOptionError){
-  bmp=await createImageBitmap(f);
+  const probe=new Image();
+  probe.src=probeUrl;
+  if(probe.decode) await probe.decode();
+  else await new Promise((resolve,reject)=>{probe.onload=resolve;probe.onerror=reject;});
+  const sourceW=probe.naturalWidth||probe.width;
+  const sourceH=probe.naturalHeight||probe.height;
+  const ratio=Math.min(1,maxSide/Math.max(sourceW,sourceH));
+  const targetW=Math.max(1,Math.round(sourceW*ratio));
+  const targetH=Math.max(1,Math.round(sourceH*ratio));
+  try{
+   bmp=await createImageBitmap(f,{resizeWidth:targetW,resizeHeight:targetH,resizeQuality:'high',imageOrientation:'from-image'});
+  }catch(decodeOptionError){
+   bmp=await createImageBitmap(f);
+  }
+ } finally {
+  URL.revokeObjectURL(probeUrl);
  }
- let previewBlob=f;
- if(Math.max(bmp.width,bmp.height)>maxSide){
-  const ratio=maxSide/Math.max(bmp.width,bmp.height);
+ if(!bmp) throw new Error('Photo decode nahi ho paya');
+ if(bmp.width>maxSide||bmp.height>maxSide){
+  const ratio=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
   const cv=document.createElement('canvas');
   cv.width=Math.max(1,Math.round(bmp.width*ratio));cv.height=Math.max(1,Math.round(bmp.height*ratio));
   const cctx=cv.getContext('2d',{alpha:false});
-  if(!cctx)throw new Error('Mobile image canvas available nahi hai');
+  if(!cctx){bmp.close();throw new Error('Mobile image canvas available nahi hai');}
   cctx.drawImage(bmp,0,0,cv.width,cv.height);
+  previewBlob=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('Photo resize nahi ho paya')),'image/jpeg',0.84));
+ } else if(isSmallScreen) {
+  const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height;
+  const cctx=cv.getContext('2d',{alpha:false});
+  if(!cctx){bmp.close();throw new Error('Mobile image canvas available nahi hai');}
+  cctx.drawImage(bmp,0,0);
   previewBlob=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('Photo resize nahi ho paya')),'image/jpeg',0.84));
  }
  bmp.close();
@@ -1165,7 +1183,7 @@ let blob=await fetch(photo.src).then(r=>r.blob());
 // Mobile-friendly preprocessing reduces memory pressure; retain more detail on desktop.
 try{
  const sourceBitmap=await createImageBitmap(blob);
- const maxSide=window.matchMedia('(max-width: 700px)').matches?640:1600;
+ const maxSide=window.matchMedia('(max-width: 700px)').matches?512:1600;
  if(Math.max(sourceBitmap.width,sourceBitmap.height)>maxSide){
   const scale=maxSide/Math.max(sourceBitmap.width,sourceBitmap.height);
   const workCanvas=document.createElement('canvas');workCanvas.width=Math.round(sourceBitmap.width*scale);workCanvas.height=Math.round(sourceBitmap.height*scale);
@@ -1928,7 +1946,7 @@ async function applyWeddingTemplate(){
   let aiInput=f;
   try{
    const bmp=await createImageBitmap(f);
-   const maxSide=window.matchMedia('(max-width: 700px)').matches?640:1400;
+   const maxSide=window.matchMedia('(max-width: 700px)').matches?512:1400;
    if(Math.max(bmp.width,bmp.height)>maxSide){
     const scale=maxSide/Math.max(bmp.width,bmp.height),cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(bmp.width*scale));cv.height=Math.max(1,Math.round(bmp.height*scale));
