@@ -1202,8 +1202,9 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  }
  const fg=new Float32Array(foreground.length);
  for(let i=0;i<fg.length;i++){
-  // Smooth probability transition preserves softer hair and clothing edges.
-  const v=Math.max(0,Math.min(1,(foreground[i]-0.22)/0.56));
+  // Suppress low-confidence background haze while keeping a soft transition
+  // for hair strands and clothing edges.
+  const v=Math.max(0,Math.min(1,(foreground[i]-0.30)/0.50));
   fg[i]=v*v*(3-2*v);
  }
  onProgress(65,'mask');
@@ -1217,6 +1218,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
  const sctx=scaledMask.getContext('2d');if(!sctx)throw new Error('Mask resize canvas unavailable.');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
  ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
+ maskCanvas.width=maskCanvas.height=1;scaledMask.width=scaledMask.height=1;inputCanvas.width=inputCanvas.height=1;
  onProgress(95,'export');
  const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('PNG export fail hua.')),'image/png'));
  for(const mask of masks){try{mask.close();}catch(e){}}
