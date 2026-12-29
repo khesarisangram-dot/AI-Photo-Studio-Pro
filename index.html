@@ -1151,11 +1151,14 @@ async function getMediaPipeSegmenter(){
   const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
+   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+   const preferred=isMobile?'CPU':'GPU';
+   const fallback=isMobile?'GPU':'CPU';
    try{
-    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:'GPU'}});
-   }catch(gpuError){
-    console.warn('MediaPipe GPU unavailable; trying CPU.',gpuError);
-    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:'CPU'}});
+    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:preferred}});
+   }catch(preferredError){
+    console.warn('MediaPipe '+preferred+' delegate unavailable; trying '+fallback+'.',preferredError);
+    return await mp.ImageSegmenter.createFromOptions(vision,{...common,baseOptions:{modelAssetPath,delegate:fallback}});
    }
   })().catch(err=>{mediaPipeSegmenterPromise=null;throw err;});
  }
@@ -1207,7 +1210,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
   if(confidence>maxConfidence)maxConfidence=confidence;
   // More forgiving foreground threshold: the previous strict threshold
   // could erase the entire person on lower-confidence mobile inference.
-  const v=Math.max(0,Math.min(1,(confidence-0.12)/0.48));
+  const v=Math.max(0,Math.min(1,(confidence-0.18)/0.42));
   const alpha=v*v*(3-2*v);
   fg[i]=alpha;
   if(alpha>0.12)visiblePixels++;
