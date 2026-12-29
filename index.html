@@ -1136,39 +1136,59 @@ else snapshot();
 
 // Higher-quality shared AI remover. Prefer hardware acceleration where supported;
 // retry on CPU if WebGPU is unavailable or the device cannot run it.
-let backgroundRemoverModulePromise=null;
+// MediaPipe Image Segmenter replaces the heavier IMG.LY/ISNet engine.
+let mediaPipeModulePromise=null;
+let mediaPipeSegmenterPromise=null;
 let backgroundRemoverRunQueue=Promise.resolve();
-async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
- const job=backgroundRemoverRunQueue.then(()=>runFastBackgroundRemovalNow(inputBlob,onProgress));
- backgroundRemoverRunQueue=job.catch(()=>{});
- return job;
+async function getMediaPipeSegmenter(){
+ if(!mediaPipeModulePromise) mediaPipeModulePromise=import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/vision_bundle.mjs');
+ const mp=await mediaPipeModulePromise;
+ if(!mediaPipeSegmenterPromise){
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite';
+  mediaPipeSegmenterPromise=(async()=>{
+   const options={baseOptions:{modelAssetPath,delegate:'GPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
+   try{return await mp.ImageSegmenter.createFromOptions(options);}
+   catch(gpuError){console.warn('MediaPipe GPU unavailable; trying CPU.',gpuError);return await mp.ImageSegmenter.createFromOptions({baseOptions:{modelAssetPath,delegate:'CPU'},runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});}
+  })().catch(err=>{mediaPipeSegmenterPromise=null;throw err;});
+ }
+ return await mediaPipeSegmenterPromise;
 }
 async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
- if(!backgroundRemoverModulePromise){
-  backgroundRemoverModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm');
+ onProgress(-1,'loading');
+ const segmenter=await getMediaPipeSegmenter();
+ onProgress(25,'segment');
+ const bitmap=await createImageBitmap(inputBlob);
+ let result;
+ try{result=segmenter.segment(bitmap);}finally{bitmap.close();}
+ const masks=result&&result.confidenceMasks;
+ if(!masks||masks.length<2)throw new Error('MediaPipe mask nahi mila.');
+ const width=masks[0].width,height=masks[0].height;
+ const maskArrays=masks.map(mask=>mask.getAsFloat32Array());
+ const bg=maskArrays[0],fg=new Float32Array(bg.length);
+ for(let i=0;i<fg.length;i++){
+  let best=bg[i];
+  for(let c=1;c<maskArrays.length;c++)if(maskArrays[c][i]>best)best=maskArrays[c][i];
+  fg[i]=Math.max(0,Math.min(1,(best-bg[i]+0.08)/0.28));
  }
- const {removeBackground}=await backgroundRemoverModulePromise;
- let lastProgress=0;
- const progress=(key,current,total)=>{
-  if(total>0){
-   const raw=Math.max(0,Math.min(99,Math.round(current/total*100)));
-   lastProgress=Math.max(lastProgress,raw);
-   onProgress(lastProgress,key);
-  }
- };
- const base={model:'isnet_quint8',output:{format:'image/png',type:'foreground'},progress};
- const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||window.matchMedia('(max-width: 700px)').matches;
- onProgress(-1,'gpu');
- try{
-  return await removeBackground(inputBlob,{...base,device:'gpu'});
- }catch(gpuError){
-  console.warn('GPU background removal unavailable.',gpuError);
-  if(isMobile){
-   throw new Error('Is mobile browser par AI GPU support available nahi hai. Phone ko freeze hone se bachane ke liye heavy CPU fallback roka gaya. Chrome/Edge update karke dobara try karein.');
-  }
-  onProgress(-1,'cpu');
-  return await removeBackground(inputBlob,{...base,device:'cpu'});
- }
+ onProgress(65,'mask');
+ const maskCanvas=document.createElement('canvas');maskCanvas.width=width;maskCanvas.height=height;
+ const mctx=maskCanvas.getContext('2d');const imageData=mctx.createImageData(width,height);
+ for(let i=0;i<fg.length;i++){const v=Math.round(fg[i]*255),p=i*4;imageData.data[p]=255;imageData.data[p+1]=255;imageData.data[p+2]=255;imageData.data[p+3]=v;}
+ mctx.putImageData(imageData,0,0);
+ const source=await createImageBitmap(inputBlob);
+ const out=document.createElement('canvas');out.width=source.width;out.height=source.height;
+ const ctx=out.getContext('2d',{alpha:true});ctx.drawImage(source,0,0);source.close();
+ const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
+ const sctx=scaledMask.getContext('2d');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
+ ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
+ onProgress(95,'export');
+ const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('PNG export fail hua.')),'image/png'));
+ for(const mask of masks){try{mask.close();}catch(e){}}
+ onProgress(100,'done');return blob;
+}
+async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
+ const job=backgroundRemoverRunQueue.then(()=>runFastBackgroundRemovalNow(inputBlob,onProgress));
+ backgroundRemoverRunQueue=job.catch(()=>{});return job;
 }
 let photoCutout=false;
 let photoCutoutPromise=null;
@@ -1177,7 +1197,7 @@ if(photoCutoutPromise)return photoCutoutPromise;
 photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
-status('Higher-quality AI model taiyar ho raha hai... pehli baar lagbhag 80 MB download ho sakta hai.');
+status('MediaPipe AI model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
 // Mobile-friendly preprocessing reduces memory pressure; retain more detail on desktop.
@@ -1194,11 +1214,11 @@ try{
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
 let shownProgress=0;
 const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
- if(pct<0){status(stage==='gpu'?'AI engine start ho raha hai...':'AI fallback start ho raha hai...');return;}
+ if(pct<0){status('MediaPipe AI model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
  status('AI preparation: '+shownProgress+'%');
 });
-status('AI photo ke edges aur hair detail process kar raha hai...');
+status('AI mask aur photo edges process ho rahe hain...');
 const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
 photo=cutout;photoCutout=true;draw();snapshot();URL.revokeObjectURL(cutoutUrl);return true;
