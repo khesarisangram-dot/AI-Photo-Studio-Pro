@@ -1161,7 +1161,7 @@ async function getMediaPipeSegmenter(){
  }
  return await mediaPipeSegmenterPromise;
 }
-async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
+async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
  onProgress(-1,'loading');
  const segmenter=await getMediaPipeSegmenter();
  onProgress(25,'segment');
@@ -1222,9 +1222,13 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  const mctx=maskCanvas.getContext('2d');if(!mctx)throw new Error('AI mask canvas unavailable.');const imageData=mctx.createImageData(width,height);
  for(let i=0;i<fg.length;i++){const v=Math.round(fg[i]*255),p=i*4;imageData.data[p]=255;imageData.data[p+1]=255;imageData.data[p+2]=255;imageData.data[p+3]=v;}
  mctx.putImageData(imageData,0,0);
- const source=await createImageBitmap(inputBlob);
- const out=document.createElement('canvas');out.width=source.width;out.height=source.height;
- const ctx=out.getContext('2d',{alpha:true});if(!ctx){source.close();throw new Error('Output canvas unavailable.');}ctx.drawImage(source,0,0);source.close();
+ const source=await createImageBitmap(originalBlob||inputBlob);
+ // Keep Full-HD detail while avoiding extreme 4K+ canvas memory use on phones.
+ const outputScale=Math.min(1,2560/Math.max(source.width,source.height));
+ const out=document.createElement('canvas');
+ out.width=Math.max(1,Math.round(source.width*outputScale));
+ out.height=Math.max(1,Math.round(source.height*outputScale));
+ const ctx=out.getContext('2d',{alpha:true});if(!ctx){source.close();throw new Error('Output canvas unavailable.');}ctx.drawImage(source,0,0,out.width,out.height);source.close();
  const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
  const sctx=scaledMask.getContext('2d');if(!sctx)throw new Error('Mask resize canvas unavailable.');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
  ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
@@ -1235,8 +1239,8 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  try{result.close&&result.close();}catch(e){}
  onProgress(100,'done');return blob;
 }
-async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
- const job=backgroundRemoverRunQueue.then(()=>runFastBackgroundRemovalNow(inputBlob,onProgress));
+async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
+ const job=backgroundRemoverRunQueue.then(()=>runFastBackgroundRemovalNow(inputBlob,onProgress,originalBlob));
  backgroundRemoverRunQueue=job.catch(()=>{});return job;
 }
 let photoCutout=false;
@@ -1249,7 +1253,8 @@ if(photoCutout)return true;
 status('MediaPipe AI model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
-// Mobile-friendly preprocessing reduces memory pressure; retain more detail on desktop.
+const originalPhotoBlob=blob;
+// AI inference uses a small copy; final PNG is composited from the original photo.
 try{
  const sourceBitmap=await createImageBitmap(blob);
  const maxSide=window.matchMedia('(max-width: 700px)').matches?512:1600;
@@ -1266,7 +1271,7 @@ const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
  if(pct<0){status('MediaPipe AI model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
  status('AI preparation: '+shownProgress+'%');
-});
+},originalPhotoBlob);
 status('AI mask aur photo edges process ho rahe hain...');
 const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
@@ -2013,6 +2018,7 @@ async function applyWeddingTemplate(){
  try{
   statusEl.textContent='Photo mobile ke liye prepare ho raha hai...';
   let aiInput=f;
+  const originalWeddingPhoto=f;
   try{
    const bmp=await createImageBitmap(f);
    const maxSide=window.matchMedia('(max-width: 700px)').matches?512:1400;
@@ -2025,7 +2031,7 @@ async function applyWeddingTemplate(){
    bmp.close();
   }catch(resizeError){console.warn('Wedding photo resize skipped',resizeError);}
   statusEl.textContent='AI model load ho raha hai...';
-  const cutoutBlob=await runFastBackgroundRemoval(aiInput,(pct,stage)=>{statusEl.textContent=pct<0?'AI GPU start ho raha hai...':'AI model loading: '+pct+'%';});
+  const cutoutBlob=await runFastBackgroundRemoval(aiInput,(pct,stage)=>{statusEl.textContent=pct<0?'AI GPU start ho raha hai...':'AI model loading: '+pct+'%';},originalWeddingPhoto);
   statusEl.textContent='AI hair aur edges process ho rahe hain...';
   const cutoutUrl=URL.createObjectURL(cutoutBlob);
   weddingPersonImage=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl;});
