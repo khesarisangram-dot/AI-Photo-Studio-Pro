@@ -1201,11 +1201,21 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
   }
  }
  const fg=new Float32Array(foreground.length);
+ let visiblePixels=0, maxConfidence=0;
  for(let i=0;i<fg.length;i++){
-  // Suppress low-confidence background haze while keeping a soft transition
-  // for hair strands and clothing edges.
-  const v=Math.max(0,Math.min(1,(foreground[i]-0.30)/0.50));
-  fg[i]=v*v*(3-2*v);
+  const confidence=Number.isFinite(foreground[i])?Math.max(0,Math.min(1,foreground[i])):0;
+  if(confidence>maxConfidence)maxConfidence=confidence;
+  // More forgiving foreground threshold: the previous strict threshold
+  // could erase the entire person on lower-confidence mobile inference.
+  const v=Math.max(0,Math.min(1,(confidence-0.12)/0.48));
+  const alpha=v*v*(3-2*v);
+  fg[i]=alpha;
+  if(alpha>0.12)visiblePixels++;
+ }
+ const foregroundRatio=visiblePixels/Math.max(1,fg.length);
+ // Never replace the uploaded photo with a fully transparent/invalid result.
+ if(maxConfidence<0.20||foregroundRatio<0.003||foregroundRatio>0.995){
+  throw new Error('AI mask blank aa raha hai. Original photo safe rakhi gayi hai; dobara try karein.');
  }
  onProgress(65,'mask');
  const maskCanvas=document.createElement('canvas');maskCanvas.width=width;maskCanvas.height=height;
