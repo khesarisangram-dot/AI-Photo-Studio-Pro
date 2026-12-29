@@ -1148,7 +1148,7 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite';
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    try{
@@ -1177,14 +1177,34 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  bitmap.close();
  const result=segmenter.segment(inputCanvas);
  const masks=result&&result.confidenceMasks;
- if(!masks||masks.length<2)throw new Error('MediaPipe mask nahi mila.');
+ if(!masks||!masks.length)throw new Error('MediaPipe foreground mask nahi mila.');
  const width=masks[0].width,height=masks[0].height;
+ if(!width||!height)throw new Error('AI mask ka size invalid hai.');
  const maskArrays=masks.map(mask=>mask.getAsFloat32Array());
- const bg=maskArrays[0],fg=new Float32Array(bg.length);
+ // Binary selfie model normally returns one foreground-confidence mask.
+ // If the runtime exposes multiple masks, select the one most likely to
+ // represent a centered person: stronger center confidence than border.
+ let foreground=maskArrays[0];
+ if(maskArrays.length>1){
+  let bestScore=-Infinity;
+  for(const candidate of maskArrays){
+   let center=0,centerN=0,border=0,borderN=0;
+   for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+     const v=candidate[y*width+x];
+     if(x>width*.2&&x<width*.8&&y>height*.08&&y<height*.92){center+=v;centerN++;}
+     if(x<width*.08||x>width*.92||y<height*.05||y>height*.95){border+=v;borderN++;}
+    }
+   }
+   const score=center/Math.max(1,centerN)-border/Math.max(1,borderN);
+   if(score>bestScore){bestScore=score;foreground=candidate;}
+  }
+ }
+ const fg=new Float32Array(foreground.length);
  for(let i=0;i<fg.length;i++){
-  let best=bg[i];
-  for(let c=1;c<maskArrays.length;c++)if(maskArrays[c][i]>best)best=maskArrays[c][i];
-  fg[i]=Math.max(0,Math.min(1,(best-bg[i]+0.08)/0.28));
+  // Smooth probability transition preserves softer hair and clothing edges.
+  const v=Math.max(0,Math.min(1,(foreground[i]-0.22)/0.56));
+  fg[i]=v*v*(3-2*v);
  }
  onProgress(65,'mask');
  const maskCanvas=document.createElement('canvas');maskCanvas.width=width;maskCanvas.height=height;
@@ -1200,6 +1220,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{}){
  onProgress(95,'export');
  const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error('PNG export fail hua.')),'image/png'));
  for(const mask of masks){try{mask.close();}catch(e){}}
+ try{result.close&&result.close();}catch(e){}
  onProgress(100,'done');return blob;
 }
 async function runFastBackgroundRemoval(inputBlob,onProgress=()=>{}){
