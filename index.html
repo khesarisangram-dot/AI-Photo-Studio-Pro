@@ -963,9 +963,9 @@ const canvas=E('canvas'),ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 function drawBackgroundImage(image){
  if(!image||!image.width||!image.height)return;
- const scale=Math.max(canvas.width/image.width,canvas.height/image.height);
+ const scale=Math.min(canvas.width/image.width,canvas.height/image.height);
  const w=image.width*scale,h=image.height*scale;
- ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+ ctx.save();ctx.fillStyle='#101827';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.restore();
 }
 let photo=null,bg=null,photoBgVideo=null,photoBgVideoUrl=null,scale=1,x=0,y=0,angle=0,fx=1,fy=1;
 let objects=[],ink=[],drawingOn=false,eraseOn=false,painting=false;
@@ -1622,13 +1622,20 @@ E('videoUpload').onchange=e=>{
 };
 E('photoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
 E('videoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
+let timelineRange=null;
+let timelineDrag=null;
 function renderTimeline(){
  let box=E('videoTimeline');box.innerHTML='';
  if(!clips.length){box.textContent='Upload videos or insert photos to start.';return}
  clips.forEach((c,i)=>{
-  let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');
+  let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');d.style.position='relative';d.style.userSelect='none';
   d.textContent=(i+1)+'. '+(c.type==='image'?'🖼 PHOTO: ':'🎬 VIDEO: ')+c.name;
-  d.title='Click to select this timeline clip';d.onclick=()=>selectClip(i);box.appendChild(d);
+  d.title='Click to select. Drag across this clip to mark a part for Ctrl+X.';
+  d.onclick=()=>{if(!timelineDrag)selectClip(i)};
+  d.onpointerdown=e=>{if(e.button!==0)return;selectClip(i);timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
+  d.onpointermove=e=>{if(!timelineDrag||timelineDrag.index!==i)return;timelineDrag.currentX=e.clientX;const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));d.style.backgroundImage=`linear-gradient(90deg, transparent ${a*100}%, rgba(255,190,40,.45) ${a*100}%, rgba(255,190,40,.45) ${b*100}%, transparent ${b*100}%)`;};
+  d.onpointerup=e=>{if(!timelineDrag||timelineDrag.index!==i)return;const dur=Math.max(.01,Number(c.end??c.duration)-Number(c.start||0));const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));if(b-a>.015){timelineRange={index:i,start:Number(c.start||0)+a*dur,end:Number(c.start||0)+b*dur};E('videoStatus').textContent='Timeline part selected. Ctrl+X dabakar selected hissa cut karein.';}else{timelineRange=null;selectClip(i)}timelineDrag=null;};
+  box.appendChild(d);
  });
 }
 function selectClip(i){
@@ -1652,6 +1659,19 @@ function selectClip(i){
  }
  renderTimeline();
 }
+function cutSelectedTimelineRange(){
+ if(!timelineRange||timelineRange.index<0||timelineRange.index>=clips.length){E('videoStatus').textContent='Pehle timeline clip par mouse drag karke hissa select karein.';return;}
+ const r=timelineRange,c=clips[r.index],start=Number(c.start||0),end=Number(c.end??c.duration);
+ const a=Math.max(start,Math.min(end,r.start)),b=Math.max(a,Math.min(end,r.end));
+ if(b-a<.05){timelineRange=null;return;}
+ pauseTimeline();const replacements=[];
+ if(a-start>.05)replacements.push({...c,start,end:a});
+ if(end-b>.05)replacements.push({...c,start:b,end});
+ clips.splice(r.index,1,...replacements);selected=Math.min(r.index,clips.length-1);timelineRange=null;
+ if(selected>=0)selectClip(selected);else{vp.pause();vp.removeAttribute('src');vp.load();}
+ renderTimeline();E('videoStatus').textContent='Selected timeline part cut ho gaya. Baaki clips safe hain.';
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='x'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){if(timelineRange){e.preventDefault();cutSelectedTimelineRange();}}});
 function applyTrim(){
 if(selected<0)return alert('Select a clip first.');
 let c=clips[selected],s=Number(E('videoStart').value),e=Number(E('videoEnd').value);
