@@ -361,7 +361,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button type="button" class="template-card" onclick="applyStudioTemplate('Romantic Portrait','photo-1518895949257-7621c3c786d7','vintage')">💗 Romantic Portrait</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding','./background-assets/royal-wedding-palace.jpg','vivid')">💒 Royal Wedding</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Water Lily Portrait','./background-assets/water-lily-style-1.jpg','vivid')">🪷 Water Lily Portrait</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','https://images.unsplash.com/photo-1735969703299-3a0324af0e59?auto=format&fit=crop&w=900&q=85','vivid')">🌹 Rose Garden</button>
+<button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','https://images.unsplash.com/photo-1735969703299-3a0324af0e59?auto=format&fit=crop&w=2400&q=95','vivid')">🌹 Rose Garden</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Beach Sunset','photo-1472120435266-53107fd0c44a','vivid')">🌅 Beach Sunset</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Temple Garden','./background-assets/temple-garden.jpg','vivid')">🛕 Temple Garden</button>
 </div>
@@ -1443,7 +1443,7 @@ const bgData=[
 ['Purple Flower Garden','./background-assets/purple-flower-garden.jpg'],
 ['White Flower Garden','./background-assets/white-flower-garden.jpg'],
 ['Tulip Garden - Real Tulips','./background-assets/tulip-garden.jpg'],
-['Lavender Garden','https://images.unsplash.com/photo-1609406090829-03dfe3db4d93?auto=format&fit=crop&w=900&q=85'],
+['Lavender Garden','https://images.unsplash.com/photo-1609406090829-03dfe3db4d93?auto=format&fit=crop&w=2400&q=95'],
 ['Butterfly Garden - Real Flowers','https://images.unsplash.com/photo-1790881803822-f3dcdbef5723?auto=format&fit=crop&w=1800&q=90'],
 ['Butterfly Garden 2 - Monarch on Red Flowers','https://images.unsplash.com/photo-1526336179256-1347bdb255ee?auto=format&fit=crop&w=1800&q=90'],
 ['Butterfly Garden 3 - Butterfly on Pink Flowers','https://images.unsplash.com/photo-1715689524264-3cd49fb28603?auto=format&fit=crop&w=1800&q=90'],
@@ -1489,8 +1489,8 @@ const bgData=[
 ['Garden View 2 - Formal Flowers','./background-assets/formal-flower-garden.jpg'],
 ['Flower Arch - Garden Wedding','./background-assets/wedding-mandap.jpg'],
 ['Golden Sunset','photo-1472120435266-53107fd0c44a']
-,['Half Moon 3 - Moonlit Sky','https://images.unsplash.com/photo-1712845493465-47acc41c46d3?auto=format&fit=crop&w=900&q=85']
-,['Half Moon 4 - Crescent Moon','https://images.unsplash.com/photo-1719074124029-6474e6a3452e?auto=format&fit=crop&w=900&q=85']
+,['Half Moon 3 - Moonlit Sky','https://images.unsplash.com/photo-1712845493465-47acc41c46d3?auto=format&fit=crop&w=2400&q=95']
+,['Half Moon 4 - Crescent Moon','https://images.unsplash.com/photo-1719074124029-6474e6a3452e?auto=format&fit=crop&w=2400&q=95']
 ,['Temple Garden - Green Courtyard','./background-assets/temple-garden.jpg'],
 ['Pink Garden HD','./background-assets/pink-flower-garden.jpg'],
 ['Blue Lagoon HD','./background-assets/blue-lagoon.jpg'],
@@ -1501,7 +1501,7 @@ const bgData=[
 ];
 
 bgData.forEach(([name,id])=>{
-let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)||id.startsWith('./')?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1000&q=90`;
+let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)||id.startsWith('./')?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=95`;
 let b=document.createElement('button');b.className='bg';
 b.style.backgroundImage=`linear-gradient(transparent,rgba(0,0,0,.72)),url("${url}")`;
 b.style.backgroundSize='cover';b.style.backgroundPosition='center';
