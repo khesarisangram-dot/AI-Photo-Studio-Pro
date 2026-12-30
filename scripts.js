@@ -771,9 +771,9 @@ function renderTimeline(){
   d.textContent=(i+1)+'. '+(c.type==='image'?'🖼 PHOTO: ':'🎬 VIDEO: ')+c.name;
   d.title='Click to select. Drag across this clip to mark a part for Ctrl+X.';
   d.onclick=()=>{if(!timelineDrag)selectClip(i)};
-  d.onpointerdown=e=>{if(e.button!==0)return;selectClip(i);timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
+  d.onpointerdown=e=>{if(e.button!==0)return;pauseTimeline();selected=i;box.querySelectorAll('.clip').forEach((node,n)=>node.classList.toggle('selected',n===i));timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
   d.onpointermove=e=>{if(!timelineDrag||timelineDrag.index!==i)return;timelineDrag.currentX=e.clientX;const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));d.style.backgroundImage=`linear-gradient(90deg, transparent ${a*100}%, rgba(255,190,40,.45) ${a*100}%, rgba(255,190,40,.45) ${b*100}%, transparent ${b*100}%)`;};
-  d.onpointerup=e=>{if(!timelineDrag||timelineDrag.index!==i)return;const dur=Math.max(.01,Number(c.end??c.duration)-Number(c.start||0));const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));if(b-a>.015){timelineRange={index:i,start:Number(c.start||0)+a*dur,end:Number(c.start||0)+b*dur};E('videoStatus').textContent='Timeline part selected. Ctrl+X dabakar selected hissa cut karein.';}else{timelineRange=null;selectClip(i)}timelineDrag=null;};
+  d.onpointerup=e=>{if(!timelineDrag||timelineDrag.index!==i)return;const dur=Math.max(.01,Number(c.end??c.duration)-Number(c.start||0));const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));if(b-a>.015){timelineRange={index:i,start:Number(c.start||0)+a*dur,end:Number(c.start||0)+b*dur};E('videoStatus').textContent='Timeline part selected. Ctrl+X dabakar selected hissa cut karein.';d.style.backgroundImage=`linear-gradient(90deg, transparent ${a*100}%, rgba(255,190,40,.48) ${a*100}%, rgba(255,190,40,.48) ${b*100}%, transparent ${b*100}%)`;}else{timelineRange=null;selectClip(i)}timelineDrag=null;};
   box.appendChild(d);
  });
 }
@@ -807,8 +807,8 @@ function cutSelectedTimelineRange(){
  if(a-start>.05)replacements.push({...c,start,end:a});
  if(end-b>.05)replacements.push({...c,start:b,end});
  clips.splice(r.index,1,...replacements);selected=Math.min(r.index,clips.length-1);timelineRange=null;
- if(selected>=0)selectClip(selected);else{vp.pause();vp.removeAttribute('src');vp.load();}
- renderTimeline();E('videoStatus').textContent='Selected timeline part cut ho gaya. Baaki clips safe hain.';
+ if(selected>=0){const next=clips[selected];if(next.type==='image'){selectClip(selected)}else{vp.pause();vp.style.display='';vp.src=next.url;vp.load();vp.onloadedmetadata=()=>{next.duration=vp.duration;if(next.end===null)next.end=vp.duration;vp.currentTime=Math.min(next.start||0,Math.max(0,vp.duration-.05));E('videoStart').value=next.start||0;E('videoEnd').value=next.end;};}}else{vp.pause();vp.removeAttribute('src');vp.load();}
+ renderTimeline();E('videoStatus').textContent='Selected timeline part cut ho gaya. Baaki clips jud gaye hain. Play Timeline dabayein.';
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='x'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){if(timelineRange){e.preventDefault();cutSelectedTimelineRange();}}});
 function applyTrim(){
@@ -881,8 +881,9 @@ async function playTimeline(){
  if(token===playToken){playing=false;vp.pause();E('musicPlayer').pause();}
 }
 E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
-E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f)E('musicPlayer').src=URL.createObjectURL(f)};
+E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f){const music=E('musicPlayer');music.pause();music.src=URL.createObjectURL(f);music.load();E('audioTrackStatus').textContent='Audio track ready: '+f.name+' | Start: '+(Number(E('audioStart').value)||0)+' sec. Export mein video ke saath mix hoga.';}};
 function toggleMusic(){musicEnabled=!musicEnabled;if(!musicEnabled)E('musicPlayer').pause()}
+E('audioStart').oninput=()=>{const f=E('musicUpload').files[0];E('audioTrackStatus').textContent=(f?'Audio track ready: '+f.name:'Audio select karein.')+' | Start: '+(Number(E('audioStart').value)||0)+' sec.'};
 function addVideoTitle(){E('videoTitle').textContent=E('videoText').value;E('videoTitle').style.color=E('videoTextColor').value}
 function clearVideoTitle(){E('videoTitle').textContent=''}
 
@@ -924,6 +925,17 @@ async function exportVideo(format='mp4'){
  const out=document.createElement('canvas');out.width=1280;out.height=720;
  const ox=out.getContext('2d');if(!ox)return alert('Export canvas create nahi hua.');
  const stream=out.captureStream(30);
+ let exportAudioContext=null,exportAudioSource=null,exportAudioDestination=null,audioStartTimer=null;
+ const music=E('musicPlayer');
+ if(music.src&&musicEnabled){
+  try{
+   exportAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+   exportAudioSource=exportAudioContext.createMediaElementSource(music);
+   exportAudioDestination=exportAudioContext.createMediaStreamDestination();
+   exportAudioSource.connect(exportAudioDestination);exportAudioSource.connect(exportAudioContext.destination);
+   exportAudioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }catch(audioErr){console.warn('Audio export track unavailable',audioErr);}
+ }
  const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':(MediaRecorder.isTypeSupported('video/webm;codecs=vp8')?'video/webm;codecs=vp8':'video/webm');
  let localRecorder;try{localRecorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());return alert('Recorder start nahi hua: '+e.message)}
  const parts=[];localRecorder.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
@@ -935,6 +947,10 @@ async function exportVideo(format='mp4'){
  const stopped=new Promise(resolve=>{localRecorder.onstop=resolve});
  localRecorder.start(250);
  try{
+  if(exportAudioContext&&music.src){
+   const audioOffset=Math.max(0,Number(E('audioStart').value)||0);
+   audioStartTimer=setTimeout(async()=>{try{await window.editorAudioContext.resume();music.currentTime=0;await music.play();}catch(e){console.warn('Audio playback could not start',e)}},audioOffset*1000);
+  }
   for(const c of clips){
    if(c.type==='image'){
     const im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(new Error('Photo load nahi hui: '+c.name));im.src=c.url});
@@ -962,7 +978,7 @@ async function exportVideo(format='mp4'){
   const url=URL.createObjectURL(finalBlob),a=document.createElement('a');a.href=url;a.download='ai-photo-studio-edited-video.'+extension;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   E('videoStatus').textContent=extension==='mp4'?'MP4 export complete. Video download ho gaya.':'WebM export complete. MP4 conversion available nahi ho saka; WebM fallback download ho gaya.';
  }catch(err){console.error(err);if(localRecorder.state!=='inactive')localRecorder.stop();await stopped;E('videoStatus').textContent='Export error: '+err.message;alert('Video export nahi hua: '+err.message)}
- finally{stream.getTracks().forEach(t=>t.stop());vp.pause();}
+ finally{if(audioStartTimer)clearTimeout(audioStartTimer);music.pause();stream.getTracks().forEach(t=>t.stop());vp.pause();if(exportAudioDestination&&window.editorAudioSource){try{window.editorAudioSource.disconnect(exportAudioDestination)}catch(e){}}}
 }
 
 /* PASSPORT */
