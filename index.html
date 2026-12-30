@@ -455,7 +455,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 <div class="panel">
 <h3>Video Timeline</h3>
-<small>Clip ke andar mouse se drag karke hissa select karein, phir Ctrl+X dabayein. Photo aur video ek hi timeline mein add honge; audio alag track se mix hoga.</small>
+<small>Clip par click karke select karein. Clip ke andar drag karke hissa select karein aur Ctrl+X se cut karein; Cut Selected Clip se playhead par split karein. Photo/video sequence mein, audio alag track par apne start time ke saath add hota hai.</small>
 <div id="videoTimeline" class="timeline">Upload videos to start.</div>
 <h3>Selected Clip Trim</h3>
 <label>Trim Start (seconds)</label><input id="videoStart" type="number" value="0" min="0" step="0.1">
@@ -471,10 +471,11 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="grid">
 <div class="panel">
 <h3>🎵 Background Music</h3>
-<label>＋ Add Audio / Music Track</label>
-<input id="musicUpload" type="file" accept="audio/*">
-<label>Audio Start Position (seconds)</label><input id="audioStart" type="number" min="0" step="0.1" value="0">
-<div id="audioTrackStatus" class="status">Audio select karein. Audio video ke saath export mein mix hoga.</div>
+<label>＋ Add Audio Clips (multiple)</label>
+<input id="musicUpload" type="file" accept="audio/*" multiple>
+<label>New Audio Start Position (seconds)</label><input id="audioStart" type="number" min="0" step="0.1" value="0">
+<div id="audioTrackStatus" class="status">Audio files select karein. Start position set karke audio ko timeline ke beech mein rakhein.</div>
+<div id="audioTimeline" class="timeline" style="display:block;min-height:58px;margin-top:10px">🎵 Audio Track — no clips</div>
 <audio id="musicPlayer" controls style="width:100%;margin-top:10px"></audio>
 <button onclick="toggleMusic()">Music On / Off</button>
 </div>
@@ -1561,7 +1562,7 @@ clearPhotoVideoBackground();loadImage(URL.createObjectURL(f),im=>{bg=im;draw();s
 
 /* VIDEO EDITOR */
 const vp=E('videoPlayer');
-let clips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=null,recordParts=[];
+let clips=[],audioClips=[],selected=-1,playing=false,playToken=0,musicEnabled=true,recorder=null,recordParts=[];
 let videoBgImage=null,videoBgCss='';
 const videoTemplateData=[
 ['🌌 Cinematic','https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1600&q=85'],
@@ -1614,6 +1615,18 @@ E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=
 function clearVideoBackground(){videoBgImage=null;videoBgCss='';document.querySelector('.video-stage').style.backgroundImage='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Background cleared.';}
 
 
+function renderAudioTimeline(){
+ const box=E('audioTimeline'); if(!box)return; box.innerHTML='';
+ if(!audioClips.length){box.textContent='🎵 Audio Track — no clips';return;}
+ audioClips.forEach((a,i)=>{
+  const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#173653;border:1px solid #4d91b9;border-radius:8px;padding:8px;margin:5px 0';
+  const name=document.createElement('strong');name.textContent='🎵 '+a.name;
+  const pos=document.createElement('label');pos.textContent='Start (sec) ';const input=document.createElement('input');input.type='number';input.min='0';input.step='.1';input.value=a.start;input.style.width='90px';input.onchange=()=>{a.start=Math.max(0,Number(input.value)||0);renderAudioTimeline()};pos.appendChild(input);
+  const preview=document.createElement('button');preview.textContent='▶ Preview';preview.onclick=()=>{const player=E('musicPlayer');player.src=a.url;player.currentTime=0;player.play().catch(()=>{});};
+  const del=document.createElement('button');del.textContent='✕ Remove';del.onclick=()=>{URL.revokeObjectURL(a.url);audioClips.splice(i,1);renderAudioTimeline()};
+  row.append(name,pos,preview,del);box.appendChild(row);
+ });
+}
 function makeMediaClip(file){
  const isImage=file.type.startsWith('image/');
  return {file,url:URL.createObjectURL(file),name:file.name,type:isImage?'image':'video',
@@ -1717,7 +1730,7 @@ else{vp.pause();vp.removeAttribute('src');vp.load()}
 renderTimeline();
 }
 function clearTimeline(){
-pauseTimeline();clips.forEach(c=>URL.revokeObjectURL(c.url));clips=[];selected=-1;
+pauseTimeline();clips.forEach(c=>URL.revokeObjectURL(c.url));clips=[];audioClips.forEach(a=>URL.revokeObjectURL(a.url));audioClips=[];renderAudioTimeline();selected=-1;
 vp.removeAttribute('src');vp.load();renderTimeline();
 }
 function pauseTimeline(){playing=false;playToken++;vp.pause();E('musicPlayer').pause()}
@@ -1752,9 +1765,16 @@ async function playTimeline(){
  if(token===playToken){playing=false;vp.pause();E('musicPlayer').pause();}
 }
 E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
-E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f){const music=E('musicPlayer');music.pause();music.src=URL.createObjectURL(f);music.load();E('audioTrackStatus').textContent='Audio track ready: '+f.name+' | Start: '+(Number(E('audioStart').value)||0)+' sec. Export mein video ke saath mix hoga.';}};
+E('musicUpload').onchange=e=>{
+ const files=[...e.target.files]; if(!files.length)return;
+ const start=Math.max(0,Number(E('audioStart').value)||0);
+ files.forEach((f,i)=>audioClips.push({file:f,url:URL.createObjectURL(f),name:f.name,start:start+i*0.01}));
+ renderAudioTimeline();
+ E('audioTrackStatus').textContent=files.length+' audio clip(s) add hue. Har clip ka Start (sec) alag set kar sakte hain. Export mein mix honge.';
+ e.target.value='';
+};
 function toggleMusic(){musicEnabled=!musicEnabled;if(!musicEnabled)E('musicPlayer').pause()}
-E('audioStart').oninput=()=>{const f=E('musicUpload').files[0];E('audioTrackStatus').textContent=(f?'Audio track ready: '+f.name:'Audio select karein.')+' | Start: '+(Number(E('audioStart').value)||0)+' sec.'};
+E('audioStart').oninput=()=>{E('audioTrackStatus').textContent='Next audio clip start: '+(Number(E('audioStart').value)||0)+' sec.'};
 function addVideoTitle(){E('videoTitle').textContent=E('videoText').value;E('videoTitle').style.color=E('videoTextColor').value}
 function clearVideoTitle(){E('videoTitle').textContent=''}
 
@@ -1798,14 +1818,21 @@ async function exportVideo(format='mp4'){
  const stream=out.captureStream(30);
  let exportAudioContext=null,exportAudioSource=null,exportAudioDestination=null,audioStartTimer=null;
  const music=E('musicPlayer');
- if(music.src&&musicEnabled){
+ if((music.src||audioClips.length)&&musicEnabled){
   try{
    exportAudioContext=new (window.AudioContext||window.webkitAudioContext)();
-   exportAudioSource=exportAudioContext.createMediaElementSource(music);
    exportAudioDestination=exportAudioContext.createMediaStreamDestination();
-   exportAudioSource.connect(exportAudioDestination);exportAudioSource.connect(exportAudioContext.destination);
+   if(music.src){exportAudioSource=exportAudioContext.createMediaElementSource(music);exportAudioSource.connect(exportAudioDestination);}
    exportAudioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  }catch(audioErr){console.warn('Audio export track unavailable',audioErr);}
+   // Decode and schedule each audio clip at its own timeline position.
+   for(const a of audioClips){
+    const bytes=await a.file.arrayBuffer();
+    const buffer=await exportAudioContext.decodeAudioData(bytes.slice(0));
+    const source=exportAudioContext.createBufferSource();source.buffer=buffer;source.connect(exportAudioDestination);
+    source.start(exportAudioContext.currentTime+Math.max(0,Number(a.start)||0));
+   }
+   await exportAudioContext.resume();
+  }catch(audioErr){console.warn('Audio export track unavailable',audioErr);E('videoStatus').textContent='Audio mix warning: '+audioErr.message;}
  }
  const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':(MediaRecorder.isTypeSupported('video/webm;codecs=vp8')?'video/webm;codecs=vp8':'video/webm');
  let localRecorder;try{localRecorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());return alert('Recorder start nahi hua: '+e.message)}
@@ -1818,10 +1845,6 @@ async function exportVideo(format='mp4'){
  const stopped=new Promise(resolve=>{localRecorder.onstop=resolve});
  localRecorder.start(250);
  try{
-  if(exportAudioContext&&music.src){
-   const audioOffset=Math.max(0,Number(E('audioStart').value)||0);
-   audioStartTimer=setTimeout(async()=>{try{await window.editorAudioContext.resume();music.currentTime=0;await music.play();}catch(e){console.warn('Audio playback could not start',e)}},audioOffset*1000);
-  }
   for(const c of clips){
    if(c.type==='image'){
     const im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(new Error('Photo load nahi hui: '+c.name));im.src=c.url});

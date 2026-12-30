@@ -1,5 +1,28 @@
-AI Photo Studio - Fixed Backgrounds and Refresh
+AI Photo Studio — Video Editor Timeline Update
 
-Upload index.html, sw.js, and the complete background-assets folder to the GitHub Pages repository root. Keep the folder name exactly background-assets. Replace the existing index.html and sw.js after downloading backups. This update uses network-first loading for pages to reduce stale-page problems; static assets remain cached.
+UPLOAD THE COMPLETE UPDATE TO YOUR GITHUB PAGES REPOSITORY ROOT.
+Do not upload only selected files. Keep all folders and filenames exactly as supplied:
+- index.html
+- sw.js
+- manifest.webmanifest
+- app-icon.svg
+- icons/ (all three app icons)
+- background-assets/ (complete folder)
+- video-templates/ (complete folder; required for the ready-made video clips)
+- scripts.js (included for compatibility with this package; keep it)
 
-Video Editor update: insert photos/videos in the timeline, drag-select a range inside a clip and press Ctrl+X to remove only that range, and add an audio/music track with a configurable start position. Audio is mixed into the recorded export when the browser supports Web Audio + MediaRecorder.
+Before replacing files, download a backup of your current repository. Replace the matching files and upload the complete folders. Keep the folder names exactly the same. GitHub Pages should deploy from the same branch/folder currently configured in Settings > Pages.
+
+VIDEO EDITOR:
+- Upload multiple videos, and insert photos/videos after the selected clip.
+- Drag across a clip in the timeline to select a range, then press Ctrl+X to remove that range.
+- Use “Cut Selected Clip” to split the selected video at its current playhead position.
+- Photos and videos can be mixed in the main sequence and moved left/right.
+- Add multiple audio files to the separate audio track. Set each audio clip's Start (sec) value to position it anywhere in the exported video timeline. Audio clips are mixed during export when the browser supports Web Audio and MediaRecorder.
+- Audio preview button previews an individual audio file. Full multi-audio mix is applied during export.
+
+NOTES:
+- Use an up-to-date Chrome or Edge browser.
+- MP4 export may require an internet connection for the FFmpeg conversion library. If conversion is unavailable, the editor offers a WebM fallback.
+- AI/background features may require internet access.
+- Test the deployed site after upload. Browser codec support and device memory can affect large video exports.
