@@ -1235,7 +1235,9 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
   if(confidence>maxConfidence)maxConfidence=confidence;
   // More forgiving foreground threshold: the previous strict threshold
   // could erase the entire person on lower-confidence mobile inference.
-  const v=Math.max(0,Math.min(1,(confidence-0.24)/0.44));
+  // Preserve wispy hair while making the outer silhouette cleaner.
+  // A narrower confidence transition avoids the soft grey halo seen with the old mask.
+  const v=Math.max(0,Math.min(1,(confidence-0.18)/0.58));
   const alpha=v*v*(3-2*v);
   fg[i]=alpha;
   if(alpha>0.12)visiblePixels++;
@@ -1259,9 +1261,11 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
  const ctx=out.getContext('2d',{alpha:true});if(!ctx){source.close();throw new Error('Output canvas unavailable.');}ctx.drawImage(source,0,0,out.width,out.height);source.close();
  const scaledMask=document.createElement('canvas');scaledMask.width=out.width;scaledMask.height=out.height;
  const sctx=scaledMask.getContext('2d');if(!sctx)throw new Error('Mask resize canvas unavailable.');sctx.imageSmoothingEnabled=true;sctx.drawImage(maskCanvas,0,0,out.width,out.height);
- // Lightly soften only the mask boundary to reduce jagged pixels without blurring the person.
+ // Keep the upscaled confidence mask crisp. The old 0.65px blur softened
+ // hair, shoulders and clothing edges and created a visible halo on HD backgrounds.
+ // Apply only a tiny 0.25px antialias pass to avoid stair-stepping.
  const featherCanvas=document.createElement('canvas');featherCanvas.width=out.width;featherCanvas.height=out.height;
- const fctx=featherCanvas.getContext('2d');if(fctx){fctx.filter='blur(0.65px)';fctx.drawImage(scaledMask,0,0);sctx.clearRect(0,0,out.width,out.height);sctx.drawImage(featherCanvas,0,0);featherCanvas.width=featherCanvas.height=1;}
+ const fctx=featherCanvas.getContext('2d');if(fctx){fctx.filter='blur(0.25px)';fctx.drawImage(scaledMask,0,0);sctx.clearRect(0,0,out.width,out.height);sctx.drawImage(featherCanvas,0,0);featherCanvas.width=featherCanvas.height=1;}
  ctx.globalCompositeOperation='destination-in';ctx.drawImage(scaledMask,0,0);ctx.globalCompositeOperation='source-over';
  maskCanvas.width=maskCanvas.height=1;scaledMask.width=scaledMask.height=1;inputCanvas.width=inputCanvas.height=1;
  onProgress(95,'export');
@@ -1303,7 +1307,7 @@ const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
  shownProgress=Math.max(shownProgress,pct);
  status('AI preparation: '+shownProgress+'%');
 },originalPhotoBlob);
-status('AI mask aur photo edges process ho rahe hain...');
+status('AI mask ko HD size par refine kar rahe hain...');
 const cutoutUrl=URL.createObjectURL(result);
 const cutout=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=cutoutUrl});
 photo=cutout;photoCutout=true;draw();snapshot();URL.revokeObjectURL(cutoutUrl);return true;
