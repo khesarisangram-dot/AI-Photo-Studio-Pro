@@ -250,6 +250,39 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .timeline-help{line-height:1.5}
 @media(max-width:700px){.video-timeline-shell{padding:8px}.timeline-topbar{align-items:flex-start}.timeline-track{grid-template-columns:95px minmax(0,1fr)}.timeline-track-name{font-size:11px;padding:7px}.timeline-scroll{margin-right:-4px}}
 
+
+/* REAL EDITOR-STYLE FILMSTRIP TIMELINE */
+.video-timeline-shell{background:#080d18;border:1px solid #34445f;border-radius:14px;padding:14px;overflow:hidden}
+.video-timeline-shell .timeline-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.video-timeline-shell .timeline-scroll{overflow:auto;max-width:100%;padding-bottom:10px;scrollbar-color:#526987 #101827}
+.video-timeline-shell .timeline-ruler{min-width:560px;height:32px;display:flex;align-items:stretch;padding:0;background:repeating-linear-gradient(90deg,#18243a 0,#18243a 1px,transparent 1px,transparent 80px);border:1px solid #293c59;border-radius:6px 6px 0 0}
+.video-timeline-shell .timeline-ruler span{flex:0 0 80px;min-width:80px;padding:8px 5px;border-left:1px solid #40516c;color:#a8bad3;font-size:10px}
+.video-timeline-shell .timeline-track{min-width:560px;grid-template-columns:112px minmax(0,1fr);gap:8px;margin:0;border:1px solid #263852;border-top:0;padding:8px;background:#0e1728}
+.video-timeline-shell .timeline-track-name{border:0;border-radius:6px;background:#182842;color:#d8e8ff;justify-content:flex-start;padding-left:10px}
+.video-timeline-shell .timeline-track .timeline{min-height:94px;padding:7px;align-items:center;overflow:visible;border:1px dashed #3c506d;border-radius:7px;background-color:#0a1220;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 79px,#1e3049 80px)}
+#videoTimeline .clip{height:78px;min-height:78px;padding:0;border:1px solid #3d8eaa;border-radius:7px;background:#143b58;cursor:pointer;touch-action:pan-y;display:block}
+#videoTimeline .clip.photo{background:#493064;border-color:#9871c1}
+#videoTimeline .clip.selected{outline:2px solid #6ee7ff;outline-offset:2px;box-shadow:0 0 15px #38bdf855}
+#videoTimeline .clip.drop-target{outline:3px dashed #fbbf24;outline-offset:2px}
+.clip-filmstrip{position:absolute;inset:0;display:flex;overflow:hidden;opacity:.72}
+.clip-filmstrip img{height:100%;min-width:0;flex:1 1 0;object-fit:cover}
+.clip-filmstrip span{font-size:28px;margin:auto}
+.clip-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 9px;background:linear-gradient(90deg,#07111ddd,#07111d88 65%,#07111d33);color:#fff;text-shadow:0 1px 3px #000}
+.clip-overlay strong{font-size:11px}
+.clip-filename{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip-overlay small{font-size:10px;color:#d7eaff}
+.clip-grip{position:absolute;right:5px;top:4px;z-index:3;padding:1px 6px;border-radius:4px;background:#06101dcc;color:#fff;cursor:grab;font-size:16px}
+#videoTimeline .clip.range-selecting:before{content:"";position:absolute;z-index:4;top:0;bottom:0;left:var(--sel-a);width:calc(var(--sel-b) - var(--sel-a));background:#ffc24766;border:1px solid #ffca62;pointer-events:none}
+.audio-lane .timeline{min-height:72px!important}
+#audioTimeline{display:flex!important;align-items:center;gap:8px;overflow-x:auto!important;overflow-y:hidden!important;min-width:560px}
+.audio-clip-block{flex:0 0 auto;min-width:220px;max-width:1000px;min-height:55px;display:flex;align-items:center;gap:7px;flex-wrap:nowrap;background:linear-gradient(135deg,#124d45,#12383d);border:1px solid #38b99b;border-radius:7px;padding:7px;margin:0;color:#d8fff4;overflow:hidden}
+.audio-clip-block strong{font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audio-clip-block input{padding:5px;flex:0 0 76px}
+.audio-clip-block button{padding:6px 8px}
+.audio-waveform{height:40px;display:flex;align-items:center;gap:2px;flex:1;min-width:70px;overflow:hidden}
+.audio-waveform i{display:block;flex:1;min-width:2px;background:linear-gradient(#69e8c3,#159b85);border-radius:2px}
+.audio-start-label{font-size:10px;white-space:nowrap;color:#baf8e9}
+@media(max-width:700px){.video-timeline-shell{padding:9px}.video-timeline-shell .timeline-track{grid-template-columns:90px minmax(0,1fr)}.video-timeline-shell .timeline-track-name{font-size:10px;padding:6px}}
 </style>
 </head>
 <body>
@@ -488,7 +521,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="panel video-timeline-shell">
 <div class="timeline-topbar"><strong>🎬 Timeline Editor</strong><small>Clip select karein • Trim / Split / Move • Horizontal scroll</small></div>
 <h3>Video & Photo Track</h3>
-<small class="timeline-help">Clip par click karke select karein. Clip ke andar drag karke hissa select karein aur Ctrl+X se cut karein; Split button se clip divide karein. Audio neeche alag track par rahega.</small>
+<small class="timeline-help">Clip par click karke select karein. Clip ke andar drag karke hissa select karein aur Ctrl+X se cut karein. Clip ke top-right ⠿ handle ko drag karke order badlein. Video thumbnails aur audio waveform-style track dikhte hain.</small>
 <div class="timeline-scroll"><div class="timeline-ruler" aria-hidden="true"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span><span>00:35</span><span>00:40</span></div>
 <div class="timeline-track"><div class="timeline-track-name">🎬 VIDEO / PHOTO</div><div id="videoTimeline" class="timeline">Upload videos to start.</div></div></div>
 <h3>Selected Clip Trim</h3>
@@ -1653,14 +1686,20 @@ function renderAudioTimeline(){
  const box=E('audioTimeline'); if(!box)return; box.innerHTML='';
  if(!audioClips.length){box.textContent='🎵 Audio Track — no clips';return;}
  audioClips.forEach((a,i)=>{
-  const row=document.createElement('div');row.className='audio-clip-block';
-  const name=document.createElement('strong');name.textContent='🎵 '+a.name;
-  const pos=document.createElement('label');pos.textContent='Start (sec) ';const input=document.createElement('input');input.type='number';input.min='0';input.step='.1';input.value=a.start;input.style.width='90px';input.onchange=()=>{a.start=Math.max(0,Number(input.value)||0);renderAudioTimeline()};pos.appendChild(input);
-  const preview=document.createElement('button');preview.textContent='▶ Preview';preview.onclick=()=>{const player=E('musicPlayer');player.src=a.url;player.currentTime=0;player.play().catch(()=>{});};
-  const del=document.createElement('button');del.textContent='✕ Remove';del.onclick=()=>{URL.revokeObjectURL(a.url);audioClips.splice(i,1);renderAudioTimeline()};
-  row.append(name,pos,preview,del);box.appendChild(row);
+  const row=document.createElement('div');row.className='audio-clip-block';row.style.marginLeft=(Math.max(0,a.start)*16)+'px';
+  const label=document.createElement('strong');label.textContent='🎵 '+a.name;
+  const wave=document.createElement('div');wave.className='audio-waveform';
+  const bars=Array.from({length:42},(_,n)=>{const bar=document.createElement('i');const h=12+((n*17+i*13)%27);bar.style.height=h+'px';wave.appendChild(bar);});
+  const pos=document.createElement('span');pos.className='audio-start-label';pos.textContent='Start '+Number(a.start||0).toFixed(1)+'s';
+  const input=document.createElement('input');input.type='number';input.min='0';input.step='.1';input.value=a.start;input.title='Audio start position';input.style.width='76px';input.onchange=()=>{a.start=Math.max(0,Number(input.value)||0);renderAudioTimeline()};
+  const preview=document.createElement('button');preview.textContent='▶';preview.title='Preview audio';preview.onclick=()=>{const player=E('musicPlayer');player.src=a.url;player.currentTime=0;player.play().catch(()=>{});};
+  const del=document.createElement('button');del.textContent='✕';del.title='Remove audio';del.onclick=()=>{URL.revokeObjectURL(a.url);audioClips.splice(i,1);renderAudioTimeline()};
+  row.append(label,wave,pos,input,preview,del);box.appendChild(row);
+  if(!a.duration){const au=new Audio();au.preload='metadata';au.src=a.url;au.onloadedmetadata=()=>{a.duration=au.duration;row.style.width=Math.max(210,Math.min(1000,au.duration*16))+'px'};}
+  else row.style.width=Math.max(210,Math.min(1000,a.duration*16))+'px';
  });
 }
+
 function makeMediaClip(file){
  const isImage=file.type.startsWith('image/');
  return {file,url:URL.createObjectURL(file),name:file.name,type:isImage?'image':'video',
@@ -1682,22 +1721,56 @@ E('videoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.va
 let timelineRange=null;
 let timelineDrag=null;
 function renderTimeline(){
- let box=E('videoTimeline');box.innerHTML='';
- if(!clips.length){box.textContent='Upload videos or insert photos to start.';return}
+ const box=E('videoTimeline');box.innerHTML='';
+ if(!clips.length){box.textContent='Upload videos or insert photos to start.';box.style.minWidth='560px';return}
+ box.style.minWidth=Math.max(560,clips.reduce((sum,c)=>sum+Math.max(150,Math.min(620,(Number(c.end??c.duration)-Number(c.start||0))*16))+8,0))+'px';
  clips.forEach((c,i)=>{
-  let d=document.createElement('div');d.className='clip '+(c.type==='image'?'photo ':'')+(i===selected?'selected':'');d.style.position='relative';d.style.userSelect='none';
-  const kind=document.createElement('strong');kind.textContent=(c.type==='image'?'🖼 PHOTO':'🎬 VIDEO')+'  •  '+(i+1);
-  const fileName=document.createElement('span');fileName.textContent=c.name;fileName.style.cssText='overflow-wrap:anywhere';
-  const duration=document.createElement('small');duration.textContent=Math.max(0,Number(c.end??c.duration)-Number(c.start||0)).toFixed(1)+' sec';
-  d.append(kind,fileName,duration);
-  d.title='Click to select. Drag across this clip to mark a part for Ctrl+X.';
+  const duration=Math.max(.1,Number(c.end??c.duration)-Number(c.start||0));
+  const d=document.createElement('div');d.className='clip '+(c.type==='image'?'photo ':'')+(i===selected?'selected':'');
+  d.style.width=Math.max(150,Math.min(620,duration*16))+'px';d.style.flex='0 0 auto';d.style.position='relative';d.style.overflow='hidden';
+  const film=document.createElement('div');film.className='clip-filmstrip';
+  if(c.type==='image'){
+   const im=document.createElement('img');im.src=c.url;im.alt='';film.appendChild(im);
+  }else if(c.thumbFrames){
+   c.thumbFrames.forEach(url=>{const im=document.createElement('img');im.src=url;im.alt='';film.appendChild(im)});
+  }else{
+   const placeholder=document.createElement('span');placeholder.textContent='🎞';film.appendChild(placeholder);
+   if(!c.loadingThumbs){c.loadingThumbs=true;makeClipThumbnails(c).then(frames=>{c.thumbFrames=frames;c.loadingThumbs=false;renderTimeline()}).catch(()=>{c.loadingThumbs=false})}
+  }
+  const overlay=document.createElement('div');overlay.className='clip-overlay';
+  const grip=document.createElement('span');grip.className='clip-grip';grip.textContent='⠿';grip.title='Drag to move clip';grip.draggable=true;
+  grip.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';};
+  d.ondragover=e=>{e.preventDefault();d.classList.add('drop-target')};
+  d.ondragleave=()=>d.classList.remove('drop-target');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('drop-target');const from=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(from)&&from!==i&&from>=0&&from<clips.length){const moved=clips.splice(from,1)[0];clips.splice(i,0,moved);selected=i;renderTimeline();selectClip(i)}};
+  const title=document.createElement('strong');title.textContent=(c.type==='image'?'🖼 PHOTO':'🎬 VIDEO')+' • '+(i+1);
+  const fileName=document.createElement('span');fileName.className='clip-filename';fileName.textContent=c.name;
+  const time=document.createElement('small');time.textContent=duration.toFixed(1)+' sec';
+  overlay.append(grip,title,fileName,time);d.append(film,overlay);
+  d.title='Click to select. Drag across the clip to select a section for Ctrl+X.';
   d.onclick=()=>{if(!timelineDrag)selectClip(i)};
-  d.onpointerdown=e=>{if(e.button!==0)return;pauseTimeline();selected=i;box.querySelectorAll('.clip').forEach((node,n)=>node.classList.toggle('selected',n===i));timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
-  d.onpointermove=e=>{if(!timelineDrag||timelineDrag.index!==i)return;timelineDrag.currentX=e.clientX;const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));d.style.backgroundImage=`linear-gradient(90deg, transparent ${a*100}%, rgba(255,190,40,.45) ${a*100}%, rgba(255,190,40,.45) ${b*100}%, transparent ${b*100}%)`;};
-  d.onpointerup=e=>{if(!timelineDrag||timelineDrag.index!==i)return;const dur=Math.max(.01,Number(c.end??c.duration)-Number(c.start||0));const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));if(b-a>.015){timelineRange={index:i,start:Number(c.start||0)+a*dur,end:Number(c.start||0)+b*dur};E('videoStatus').textContent='Timeline part selected. Ctrl+X dabakar selected hissa cut karein.';d.style.backgroundImage=`linear-gradient(90deg, transparent ${a*100}%, rgba(255,190,40,.48) ${a*100}%, rgba(255,190,40,.48) ${b*100}%, transparent ${b*100}%)`;}else{timelineRange=null;selectClip(i)}timelineDrag=null;};
+  d.onpointerdown=e=>{if(e.button!==0||e.target===grip)return;pauseTimeline();selected=i;box.querySelectorAll('.clip').forEach((node,n)=>node.classList.toggle('selected',n===i));timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
+  d.onpointermove=e=>{if(!timelineDrag||timelineDrag.index!==i)return;timelineDrag.currentX=e.clientX;const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));d.style.setProperty('--sel-a',(a*100)+'%');d.style.setProperty('--sel-b',(b*100)+'%');d.classList.toggle('range-selecting',b-a>.015)};
+  d.onpointerup=e=>{if(!timelineDrag||timelineDrag.index!==i)return;const dur=Math.max(.01,Number(c.end??c.duration)-Number(c.start||0));const a=Math.max(0,Math.min(1,(Math.min(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));const b=Math.max(0,Math.min(1,(Math.max(timelineDrag.startX,e.clientX)-timelineDrag.rect.left)/timelineDrag.rect.width));if(b-a>.015){timelineRange={index:i,start:Number(c.start||0)+a*dur,end:Number(c.start||0)+b*dur};E('videoStatus').textContent='Timeline part selected. Ctrl+X dabakar selected hissa cut karein.';}else{timelineRange=null;selectClip(i)}timelineDrag=null;};
   box.appendChild(d);
  });
 }
+async function makeClipThumbnails(c){
+ if(c.type==='image')return [c.url];
+ return new Promise(resolve=>{
+  const v=document.createElement('video');v.muted=true;v.preload='metadata';v.src=c.url;
+  const done=frames=>{v.removeAttribute('src');v.load();resolve(frames)};
+  v.onerror=()=>done([]);
+  v.onloadedmetadata=async()=>{
+   const frames=[];const count=5;const dur=Math.max(.1,Math.min(v.duration,Number(c.end??v.duration))-Number(c.start||0));
+   for(let n=0;n<count;n++){
+    try{v.currentTime=Math.min(v.duration-.05,Number(c.start||0)+dur*(n+.5)/count);await new Promise(r=>{v.onseeked=r;setTimeout(r,900)});const canvas=document.createElement('canvas');canvas.width=120;canvas.height=68;canvas.getContext('2d').drawImage(v,0,0,120,68);frames.push(canvas.toDataURL('image/jpeg',.65));}catch(e){}
+   }
+   done(frames);
+  };
+ });
+}
+
 function selectClip(i){
  if(i<0||i>=clips.length)return;
  selected=i;let c=clips[i];vp.pause();
