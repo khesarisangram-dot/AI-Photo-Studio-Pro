@@ -421,7 +421,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="toolbar">
 <button onclick="playTimeline()">▶ Play Timeline</button>
 <button onclick="pauseTimeline()">Pause</button>
-<button onclick="exportVideo()">⬇ Export WebM</button>
+<button onclick="exportVideo('mp4')">⬇ Download Edited Video (MP4)</button>
+<button onclick="exportVideo('webm')">Download WebM (fallback)</button>
 <button onclick="clearTimeline()">Clear Project</button>
 </div>
 </div>
@@ -462,8 +463,8 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 </div>
 <div class="panel">
-<div id="videoStatus" class="status">WebM export supported in compatible browsers.</div>
-<small>MP4 export ke liye additional rendering backend chahiye.</small>
+<div id="videoStatus" class="status">MP4 export: browser recording + on-demand FFmpeg conversion. First MP4 export ke liye internet zaroori hai.</div>
+<small>MP4 conversion pehli baar FFmpeg engine download karega. Bade videos ya low-memory phones par conversion slow ho sakta hai; WebM fallback available hai.</small>
 </div>
 </section>
 
@@ -1637,17 +1638,19 @@ c.start=s;c.end=e;if(c.type!=='image')vp.currentTime=s;renderTimeline();
 }
 function splitClip(){
  if(selected<0)return alert('Pehle timeline mein clip select karein.');
+ pauseTimeline();
  const c=clips[selected];
- const t=c.type==='image'
-  ? Number(prompt('Photo ko kitne seconds par cut karna hai?',String(((c.end||c.duration)-c.start)/2)))
-  : vp.currentTime;
  const end=Number(c.end??c.duration);
+ const t=c.type==='image'
+  ? Number(prompt('Photo ko kitne seconds par cut karna hai?',String(((end||c.duration)-c.start)/2)))
+  : vp.currentTime;
  if(!Number.isFinite(t)||t<=c.start+.1||t>=end-.1)return alert('Playhead ko clip ke beech mein rakhein, phir Cut dabayein.');
  const second={...c,start:t,end:end};
  c.end=t;
  clips.splice(selected+1,0,second);
  renderTimeline();
- E('videoStatus').textContent='Clip cut ho gaya. Ab timeline mein do alag clips hain.';
+ selectClip(selected);
+ E('videoStatus').textContent='Clip cut ho gaya. Dono parts timeline mein hain. Play Timeline dabayein; playback selected part se aage chalega.';
 }
 function moveClip(dir){
 if(selected<0)return;let n=selected+dir;if(n<0||n>=clips.length)return;
@@ -1667,29 +1670,33 @@ vp.removeAttribute('src');vp.load();renderTimeline();
 function pauseTimeline(){playing=false;playToken++;vp.pause();E('musicPlayer').pause()}
 async function playTimeline(){
  if(!clips.length)return alert('Upload videos or photos first.');
- playing=true;let token=++playToken;
+ pauseTimeline();playing=true;const token=++playToken;
+ const speed=()=>Math.max(.25,Number(E('videoSpeed').value)||1);
  for(let i=Math.max(0,selected);i<clips.length&&playing&&token===playToken;i++){
-  selected=i;renderTimeline();let c=clips[i];
+  selected=i;renderTimeline();const c=clips[i];
   await new Promise(resolve=>{
+   let finished=false,raf=0,timer=0;
+   const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(raf);clearTimeout(timer);vp.onended=null;vp.onerror=null;vp.ontimeupdate=null;vp.onloadedmetadata=null;resolve();};
    vp.pause();const still=E('videoStill');if(still)still.remove();
    if(c.type==='image'){
-    vp.style.display='none';const im=document.createElement('img');im.id='videoStill';im.src=c.url;
-    im.style.cssText='display:block;max-width:100%;max-height:420px;margin:auto;object-fit:contain';vp.parentNode.insertBefore(im,vp.nextSibling);
-    const duration=Math.max(.2,(c.end-c.start)/Number(E('videoSpeed').value||1))*1000;
-    setTimeout(()=>{im.remove();resolve()},duration);
+    vp.style.display='none';const im=document.createElement('img');im.id='videoStill';im.src=c.url;im.style.cssText='display:block;max-width:100%;max-height:420px;margin:auto;object-fit:contain';vp.parentNode.insertBefore(im,vp.nextSibling);
+    const duration=Math.max(.2,((Number(c.end)||Number(c.duration)||3)-(Number(c.start)||0))/speed())*1000;
+    const began=performance.now();const tick=()=>{if(!playing||token!==playToken){im.remove();finish();return;}if(performance.now()-began>=duration){im.remove();finish();return;}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
    }else{
-    vp.style.display='';vp.src=c.url;
+    vp.style.display='';vp.src=c.url;vp.load();
     vp.onloadedmetadata=async()=>{
-     vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);
-     if(musicEnabled&&E('musicPlayer').src){E('musicPlayer').play().catch(()=>{})}
-     await vp.play().catch(()=>{});
-     vp.ontimeupdate=()=>{if(vp.currentTime>=c.end){vp.pause();resolve()}};
-     vp.onended=resolve;
+     const startAt=Math.max(0,Number(c.start)||0),endAt=Number(c.end)||vp.duration;
+     try{vp.currentTime=startAt;}catch(e){}
+     vp.playbackRate=speed();
+     vp.ontimeupdate=()=>{if(vp.currentTime>=endAt-.03)finish()};
+     vp.onended=finish;vp.onerror=finish;
+     try{if(musicEnabled&&E('musicPlayer').src)E('musicPlayer').play().catch(()=>{});await vp.play()}catch(e){E('videoStatus').textContent='Video playback start nahi hua: '+(e.message||'browser error');finish()}
     };
+    timer=setTimeout(()=>{if(!finished){E('videoStatus').textContent='Video load hone mein problem hai. File format check karein.';finish()}},15000);
    }
   });
  }
- playing=false;E('musicPlayer').pause();
+ if(token===playToken){playing=false;vp.pause();E('musicPlayer').pause();}
 }
 E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
 E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f)E('musicPlayer').src=URL.createObjectURL(f)};
@@ -1697,59 +1704,83 @@ function toggleMusic(){musicEnabled=!musicEnabled;if(!musicEnabled)E('musicPlaye
 function addVideoTitle(){E('videoTitle').textContent=E('videoText').value;E('videoTitle').style.color=E('videoTextColor').value}
 function clearVideoTitle(){E('videoTitle').textContent=''}
 
-async function exportVideo(){
-if(!clips.length)return alert('Upload video first.');
-if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert('Use updated Chrome or Edge.');
-pauseTimeline();
-let out=document.createElement('canvas');out.width=1280;out.height=720;
-let ox=out.getContext('2d'),stream=out.captureStream(30);
-let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
-try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){return alert('Recorder error: '+e.message)}
-recordParts=[];
-recorder.ondataavailable=e=>{if(e.data.size)recordParts.push(e.data)};
-recorder.onstop=()=>{
-let blob=new Blob(recordParts,{type:'video/webm'}),url=URL.createObjectURL(blob);
-let a=document.createElement('a');a.href=url;a.download='sangram-edited-video.webm';a.click();
-setTimeout(()=>URL.revokeObjectURL(url),30000);
-E('videoStatus').textContent='WebM export completed.';
-};
-recorder.start();let title=E('videoTitle').textContent;
-for(let c of clips){
- await new Promise(resolve=>{
-  vp.pause();
-  const drawBackground=()=>{
-   if(videoBgImage)ox.drawImage(videoBgImage,0,0,out.width,out.height);
-   else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}
-  };
-  const drawTitle=()=>{
-   if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}
-  };
-  if(c.type==='image'){
-   const im=new Image();im.onload=()=>{
-    const duration=Math.max(.2,(c.end-c.start)/Number(E('videoSpeed').value||1));
-    const began=performance.now();
-    function renderStill(){
-     drawBackground();const scale=Math.min((out.width*.82)/im.width,out.height/im.height),w=im.width*scale,h=im.height*scale;
-     ox.drawImage(im,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle();
-     if(performance.now()-began>=duration*1000){resolve();return}
-     requestAnimationFrame(renderStill);
-    }renderStill();
-   };im.onerror=resolve;im.src=c.url;
-  }else{
-   vp.style.display='';vp.src=c.url;
-   vp.onloadedmetadata=async()=>{
-    vp.currentTime=c.start;vp.playbackRate=Number(E('videoSpeed').value);await vp.play().catch(()=>{});
-    function render(){
-     drawBackground();let vw=vp.videoWidth||16,vh=vp.videoHeight||9,scale=Math.min((out.width*.82)/vw,out.height/vh),w=vw*scale,h=vh*scale;
-     ox.drawImage(vp,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle();
-     if(vp.currentTime>=c.end||vp.ended){vp.pause();resolve();return}
-     requestAnimationFrame(render);
-    }render();
-   };
+let ffmpegInstance=null,ffmpegLoading=null;
+async function getFFmpeg(){
+ if(ffmpegInstance&&ffmpegInstance.isLoaded())return ffmpegInstance;
+ if(ffmpegLoading)return ffmpegLoading;
+ ffmpegLoading=(async()=>{
+  if(!window.FFmpeg){
+   await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('FFmpeg library load nahi hui. Internet connection check karein.'));document.head.appendChild(script);});
   }
- });
+  if(!window.FFmpeg||!window.FFmpeg.createFFmpeg)throw new Error('FFmpeg engine browser mein available nahi hai.');
+  const ff=window.FFmpeg.createFFmpeg({log:false,corePath:'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'});
+  await ff.load();ffmpegInstance=ff;return ff;
+ })();
+ try{return await ffmpegLoading;}finally{ffmpegLoading=null;}
 }
-recorder.stop();vp.pause();
+async function convertWebMToMp4(webmBlob){
+ const ff=await getFFmpeg();
+ E('videoStatus').textContent='MP4 conversion chal raha hai. Window band na karein...';
+ const inputName='studio-input-'+Date.now()+'.webm',outputName='studio-output-'+Date.now()+'.mp4';
+ try{
+  ff.FS('writeFile',inputName,await window.FFmpeg.fetchFile(webmBlob));
+  await ff.run('-i',inputName,'-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart',outputName);
+  const data=ff.FS('readFile',outputName);
+  const mp4=new Blob([data.buffer],{type:'video/mp4'});
+  if(!mp4.size)throw new Error('MP4 output empty hai.');
+  return mp4;
+ }finally{
+  try{ff.FS('unlink',inputName)}catch(e){}
+  try{ff.FS('unlink',outputName)}catch(e){}
+ }
+}
+
+async function exportVideo(format='mp4'){
+ if(!clips.length)return alert('Upload video first.');
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return alert('Updated Chrome ya Edge use karein.');
+ pauseTimeline();
+ const out=document.createElement('canvas');out.width=1280;out.height=720;
+ const ox=out.getContext('2d');if(!ox)return alert('Export canvas create nahi hua.');
+ const stream=out.captureStream(30);
+ const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':(MediaRecorder.isTypeSupported('video/webm;codecs=vp8')?'video/webm;codecs=vp8':'video/webm');
+ let localRecorder;try{localRecorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());return alert('Recorder start nahi hua: '+e.message)}
+ const parts=[];localRecorder.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ const title=E('videoTitle').textContent,rate=Math.max(.25,Number(E('videoSpeed').value)||1);
+ const drawBackground=()=>{if(videoBgImage){try{ox.drawImage(videoBgImage,0,0,out.width,out.height)}catch(e){ox.fillStyle='#111827';ox.fillRect(0,0,out.width,out.height)}}else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}};
+ const drawTitle=()=>{if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}};
+ const drawFrame=source=>{drawBackground();const sw=source.videoWidth||source.naturalWidth||source.width||16,sh=source.videoHeight||source.naturalHeight||source.height||9;const scale=Math.min((out.width*.92)/sw,(out.height*.92)/sh),w=sw*scale,h=sh*scale;ox.drawImage(source,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle()};
+ E('videoStatus').textContent='Video export shuru ho raha hai...';
+ const stopped=new Promise(resolve=>{localRecorder.onstop=resolve});
+ localRecorder.start(250);
+ try{
+  for(const c of clips){
+   if(c.type==='image'){
+    const im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(new Error('Photo load nahi hui: '+c.name));im.src=c.url});
+    const duration=Math.max(.2,((Number(c.end)||Number(c.duration)||3)-(Number(c.start)||0))/rate),began=performance.now();
+    await new Promise(resolve=>{const tick=()=>{drawFrame(im);if(performance.now()-began>=duration*1000){resolve();return}requestAnimationFrame(tick)};tick()});
+   }else{
+    vp.pause();vp.style.display='';
+    await new Promise((resolve,reject)=>{
+     let done=false,raf=0,timer=0;const finish=err=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);vp.onloadedmetadata=null;vp.oncanplay=null;vp.onerror=null;vp.ontimeupdate=null;vp.onended=null;vp.pause();err?reject(err):resolve()};
+     vp.src=c.url;vp.load();
+     vp.onloadedmetadata=()=>{try{vp.currentTime=Math.max(0,Number(c.start)||0)}catch(e){}vp.playbackRate=rate};
+     vp.oncanplay=async()=>{try{await vp.play();const endAt=Number(c.end)||vp.duration;const tick=()=>{if(vp.currentTime>=endAt-.04||vp.ended){drawFrame(vp);finish();return}drawFrame(vp);raf=requestAnimationFrame(tick)};tick()}catch(e){finish(new Error('Video play nahi hua: '+(e.message||c.name)))}};
+     vp.onerror=()=>finish(new Error('Video file read nahi hui: '+c.name));
+     timer=setTimeout(()=>finish(new Error('Video load timeout: '+c.name)),20000);
+    });
+   }
+  }
+  localRecorder.stop();await stopped;
+  const blob=new Blob(parts,{type:mime});if(!blob.size)throw new Error('Export file empty hai.');
+  let finalBlob=blob,extension='webm';
+  if(format==='mp4'){
+   try{finalBlob=await convertWebMToMp4(blob);extension='mp4';}
+   catch(conversionError){console.error(conversionError);E('videoStatus').textContent='MP4 conversion fail hua: '+conversionError.message+' WebM fallback download ho raha hai.';extension='webm';}
+  }
+  const url=URL.createObjectURL(finalBlob),a=document.createElement('a');a.href=url;a.download='ai-photo-studio-edited-video.'+extension;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  E('videoStatus').textContent=extension==='mp4'?'MP4 export complete. Video download ho gaya.':'WebM export complete. MP4 conversion available nahi ho saka; WebM fallback download ho gaya.';
+ }catch(err){console.error(err);if(localRecorder.state!=='inactive')localRecorder.stop();await stopped;E('videoStatus').textContent='Export error: '+err.message;alert('Video export nahi hua: '+err.message)}
+ finally{stream.getTracks().forEach(t=>t.stop());vp.pause();}
 }
 
 /* PASSPORT */
