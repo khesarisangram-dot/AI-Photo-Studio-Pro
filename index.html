@@ -283,6 +283,15 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .audio-waveform i{display:block;flex:1;min-width:2px;background:linear-gradient(#69e8c3,#159b85);border-radius:2px}
 .audio-start-label{font-size:10px;white-space:nowrap;color:#baf8e9}
 @media(max-width:700px){.video-timeline-shell{padding:9px}.video-timeline-shell .timeline-track{grid-template-columns:90px minmax(0,1fr)}.video-timeline-shell .timeline-track-name{font-size:10px;padding:6px}}
+
+/* PRO TIMELINE UPGRADE */
+.timeline-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timeline-controls label{display:flex;gap:6px;align-items:center;color:#c8d8ef;font-size:12px}
+.timeline-controls input[type=range]{width:110px;padding:0}
+.timeline-controls input[type=number]{width:62px;padding:5px}
+.timeline-controls select{width:auto;min-width:110px;padding:5px}
+.clip-transition-tag{position:absolute;right:5px;bottom:5px;padding:3px 6px;border-radius:4px;background:#f0a34a;color:#21160a;font-size:10px;font-weight:bold}
+@media(max-width:700px){.timeline-controls{gap:6px}.timeline-controls label{font-size:11px}.timeline-controls input[type=range]{width:80px}}
 </style>
 </head>
 <body>
@@ -519,7 +528,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 </div>
 <div class="panel video-timeline-shell">
-<div class="timeline-topbar"><strong>🎬 Timeline Editor</strong><small>Clip select karein • Trim / Split / Move • Horizontal scroll</small></div>
+<div class="timeline-topbar"><strong>🎬 Pro Timeline Editor</strong><div class="timeline-controls"><label>Timeline Zoom <input id="timelineZoom" type="range" min="0.5" max="3" step="0.1" value="1"></label><span id="timelineZoomLabel">100%</span><label>Clip Transition <select id="clipTransition"><option value="none">None</option><option value="fade">Fade</option><option value="dissolve">Dissolve (fade)</option></select></label><label>Transition Duration <input id="transitionDuration" type="number" min="0" max="3" step=".1" value=".6"></label></div><small>Drag clips • Zoom timeline • Fade transitions • Trim / Split / Move</small></div>
 <h3>Video & Photo Track</h3>
 <small class="timeline-help">Clip par click karke select karein. Clip ke andar drag karke hissa select karein aur Ctrl+X se cut karein. Clip ke top-right ⠿ handle ko drag karke order badlein. Video thumbnails aur audio waveform-style track dikhte hain.</small>
 <div class="timeline-scroll"><div class="timeline-ruler" aria-hidden="true"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span><span>00:35</span><span>00:40</span></div>
@@ -545,6 +554,13 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="timeline-track audio-lane"><div class="timeline-track-name">🎵 AUDIO</div><div id="audioTimeline" class="timeline" style="display:block;min-height:58px;margin-top:0">🎵 Audio Track — no clips</div></div>
 <audio id="musicPlayer" controls style="width:100%;margin-top:10px"></audio>
 <button onclick="toggleMusic()">Music On / Off</button>
+</div>
+<div class="panel">
+<h3>🎧 Studio Reverb & Audio Mix</h3>
+<label>Reverb Preset</label><select id="reverbPreset"><option value="off">Off / Clean</option><option value="room">Small Room</option><option value="hall" selected>Studio Hall</option><option value="church">Large Hall</option></select>
+<label>Reverb Wet Mix <span id="reverbMixLabel">25%</span></label><input id="reverbMix" type="range" min="0" max="0.8" step=".05" value=".25">
+<label>Audio Volume <span id="audioVolumeLabel">100%</span></label><input id="audioVolume" type="range" min="0" max="1.5" step=".05" value="1">
+<small>Reverb uploaded audio clips ke export mix par apply hota hai.</small>
 </div>
 <div class="panel">
 <h3>Video Title</h3>
@@ -1678,6 +1694,8 @@ videoClipTemplateData.forEach(([name,path])=>{
 });
 
 applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
+E('reverbMix').oninput=e=>E('reverbMixLabel').textContent=Math.round(Number(e.target.value)*100)+'%';
+E('audioVolume').oninput=e=>E('audioVolumeLabel').textContent=Math.round(Number(e.target.value)*100)+'%';
 E('videoBgUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{videoBgImage=im;const url=URL.createObjectURL(f);document.querySelector('.video-stage').style.backgroundImage=`url("${url}")`;document.querySelector('.video-stage').style.backgroundSize='cover';document.querySelector('.video-stage').style.backgroundPosition='center';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Custom real photo background selected. Export mein bhi apply hoga.'};im.src=URL.createObjectURL(f)};
 function clearVideoBackground(){videoBgImage=null;videoBgCss='';document.querySelector('.video-stage').style.backgroundImage='linear-gradient(135deg,#172554,#0f172a 55%,#312e81)';document.querySelectorAll('#videoTemplates button').forEach(b=>b.classList.remove('active'));E('videoStatus').textContent='Background cleared.';}
 
@@ -1718,16 +1736,21 @@ E('videoUpload').onchange=e=>{
 };
 E('photoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
 E('videoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
+let timelineZoom=1;
 let timelineRange=null;
 let timelineDrag=null;
+E('timelineZoom').oninput=e=>{timelineZoom=Math.max(.5,Math.min(3,Number(e.target.value)||1));E('timelineZoomLabel').textContent=Math.round(timelineZoom*100)+'%';renderTimeline()};
+E('clipTransition').onchange=e=>{if(selected<0){E('videoStatus').textContent='Pehle timeline par clip select karein.';return}clips[selected].transition=e.target.value;renderTimeline();E('videoStatus').textContent='Transition set hua; fade export mein apply hoga.'};
+E('transitionDuration').onchange=e=>{e.target.value=Math.max(0,Math.min(3,Number(e.target.value)||0))};
+
 function renderTimeline(){
  const box=E('videoTimeline');box.innerHTML='';
  if(!clips.length){box.textContent='Upload videos or insert photos to start.';box.style.minWidth='560px';return}
- box.style.minWidth=Math.max(560,clips.reduce((sum,c)=>sum+Math.max(150,Math.min(620,(Number(c.end??c.duration)-Number(c.start||0))*16))+8,0))+'px';
+ box.style.minWidth=Math.max(560,clips.reduce((sum,c)=>sum+Math.max(150,Math.min(620,(Number(c.end??c.duration)-Number(c.start||0))*16))*timelineZoom+8,0))+'px';
  clips.forEach((c,i)=>{
   const duration=Math.max(.1,Number(c.end??c.duration)-Number(c.start||0));
   const d=document.createElement('div');d.className='clip '+(c.type==='image'?'photo ':'')+(i===selected?'selected':'');
-  d.style.width=Math.max(150,Math.min(620,duration*16))+'px';d.style.flex='0 0 auto';d.style.position='relative';d.style.overflow='hidden';
+  d.style.width=Math.max(150,Math.min(620,duration*16))*timelineZoom+'px';d.style.flex='0 0 auto';d.style.position='relative';d.style.overflow='hidden';
   const film=document.createElement('div');film.className='clip-filmstrip';
   if(c.type==='image'){
    const im=document.createElement('img');im.src=c.url;im.alt='';film.appendChild(im);
@@ -1746,7 +1769,7 @@ function renderTimeline(){
   const title=document.createElement('strong');title.textContent=(c.type==='image'?'🖼 PHOTO':'🎬 VIDEO')+' • '+(i+1);
   const fileName=document.createElement('span');fileName.className='clip-filename';fileName.textContent=c.name;
   const time=document.createElement('small');time.textContent=duration.toFixed(1)+' sec';
-  overlay.append(grip,title,fileName,time);d.append(film,overlay);
+  overlay.append(grip,title,fileName,time);if(c.transition&&c.transition!=='none'){const tag=document.createElement('span');tag.className='clip-transition-tag';tag.textContent='✦ '+c.transition.toUpperCase();overlay.appendChild(tag)}d.append(film,overlay);
   d.title='Click to select. Drag across the clip to select a section for Ctrl+X.';
   d.onclick=()=>{if(!timelineDrag)selectClip(i)};
   d.onpointerdown=e=>{if(e.button!==0||e.target===grip)return;pauseTimeline();selected=i;box.querySelectorAll('.clip').forEach((node,n)=>node.classList.toggle('selected',n===i));timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -1773,7 +1796,7 @@ async function makeClipThumbnails(c){
 
 function selectClip(i){
  if(i<0||i>=clips.length)return;
- selected=i;let c=clips[i];vp.pause();
+ selected=i;let c=clips[i];E('clipTransition').value=c.transition||'none';vp.pause();
  let oldImg=E('videoStill');if(oldImg)oldImg.remove();
  if(c.type==='image'){
   vp.style.display='none';
@@ -1932,13 +1955,18 @@ async function exportVideo(format='mp4'){
   try{
    exportAudioContext=new (window.AudioContext||window.webkitAudioContext)();
    exportAudioDestination=exportAudioContext.createMediaStreamDestination();
-   if(music.src){exportAudioSource=exportAudioContext.createMediaElementSource(music);exportAudioSource.connect(exportAudioDestination);}
+   const wet=Math.max(0,Math.min(.8,Number(E('reverbMix')?.value||0))),vol=Math.max(0,Math.min(1.5,Number(E('audioVolume')?.value||1))),preset=E('reverbPreset')?.value||'off';
+   const master=exportAudioContext.createGain();master.gain.value=vol;master.connect(exportAudioDestination);
+   let convolver=null,wetGain=null,dryGain=null;
+   if(preset!=='off'&&wet>0){convolver=exportAudioContext.createConvolver();const seconds=preset==='room'?1.1:(preset==='church'?4.2:2.6);const impulse=exportAudioContext.createBuffer(2,Math.floor(exportAudioContext.sampleRate*seconds),exportAudioContext.sampleRate);for(let ch=0;ch<2;ch++){const data=impulse.getChannelData(ch);for(let n=0;n<data.length;n++){const decay=Math.pow(1-n/data.length,preset==='room'?3.5:2.1);data[n]=(Math.random()*2-1)*decay}}convolver.buffer=impulse;wetGain=exportAudioContext.createGain();wetGain.gain.value=wet;dryGain=exportAudioContext.createGain();dryGain.gain.value=1-wet;convolver.connect(wetGain);wetGain.connect(master);dryGain.connect(master)}
+   const connectMix=source=>{if(convolver){source.connect(dryGain);source.connect(convolver)}else source.connect(master)};
+   if(music.src){exportAudioSource=exportAudioContext.createMediaElementSource(music);connectMix(exportAudioSource)}
    exportAudioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
    // Decode and schedule each audio clip at its own timeline position.
    for(const a of audioClips){
     const bytes=await a.file.arrayBuffer();
     const buffer=await exportAudioContext.decodeAudioData(bytes.slice(0));
-    const source=exportAudioContext.createBufferSource();source.buffer=buffer;source.connect(exportAudioDestination);
+    const source=exportAudioContext.createBufferSource();source.buffer=buffer;connectMix(source);
     source.start(exportAudioContext.currentTime+Math.max(0,Number(a.start)||0));
    }
    await exportAudioContext.resume();
@@ -1950,7 +1978,7 @@ async function exportVideo(format='mp4'){
  const title=E('videoTitle').textContent,rate=Math.max(.25,Number(E('videoSpeed').value)||1);
  const drawBackground=()=>{if(videoBgImage){try{ox.drawImage(videoBgImage,0,0,out.width,out.height)}catch(e){ox.fillStyle='#111827';ox.fillRect(0,0,out.width,out.height)}}else{const g=ox.createLinearGradient(0,0,out.width,out.height);g.addColorStop(0,'#172554');g.addColorStop(.55,'#0f172a');g.addColorStop(1,'#312e81');ox.fillStyle=g;ox.fillRect(0,0,out.width,out.height)}};
  const drawTitle=()=>{if(title){ox.font='bold 46px Arial';ox.textAlign='center';ox.lineWidth=4;ox.strokeStyle='#000';ox.strokeText(title,out.width/2,90);ox.fillStyle=E('videoTextColor').value;ox.fillText(title,out.width/2,90)}};
- const drawFrame=source=>{drawBackground();const sw=source.videoWidth||source.naturalWidth||source.width||16,sh=source.videoHeight||source.naturalHeight||source.height||9;const scale=Math.min((out.width*.92)/sw,(out.height*.92)/sh),w=sw*scale,h=sh*scale;ox.drawImage(source,(out.width-w)/2,(out.height-h)/2,w,h);drawTitle()};
+ const drawFrame=(source,alpha=1)=>{drawBackground();ox.globalAlpha=Math.max(0,Math.min(1,alpha));const sw=source.videoWidth||source.naturalWidth||source.width||16,sh=source.videoHeight||source.naturalHeight||source.height||9;const scale=Math.min((out.width*.92)/sw,(out.height*.92)/sh),w=sw*scale,h=sh*scale;ox.drawImage(source,(out.width-w)/2,(out.height-h)/2,w,h);ox.globalAlpha=1;drawTitle()};
  E('videoStatus').textContent='Video export shuru ho raha hai...';
  const stopped=new Promise(resolve=>{localRecorder.onstop=resolve});
  localRecorder.start(250);
@@ -1959,14 +1987,14 @@ async function exportVideo(format='mp4'){
    if(c.type==='image'){
     const im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=()=>reject(new Error('Photo load nahi hui: '+c.name));im.src=c.url});
     const duration=Math.max(.2,((Number(c.end)||Number(c.duration)||3)-(Number(c.start)||0))/rate),began=performance.now();
-    await new Promise(resolve=>{const tick=()=>{drawFrame(im);if(performance.now()-began>=duration*1000){resolve();return}requestAnimationFrame(tick)};tick()});
+    await new Promise(resolve=>{const tick=()=>{const elapsed=(performance.now()-began)/1000,fade=(c.transition&&c.transition!=='none')?Math.max(0,Math.min(3,Number(E('transitionDuration').value)||.6)):0,alpha=fade?Math.min(1,elapsed/fade,(duration-elapsed)/fade):1;drawFrame(im,Math.max(0,alpha));if(elapsed>=duration){resolve();return}requestAnimationFrame(tick)};tick()});
    }else{
     vp.pause();vp.style.display='';
     await new Promise((resolve,reject)=>{
      let done=false,raf=0,timer=0;const finish=err=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);vp.onloadedmetadata=null;vp.oncanplay=null;vp.onerror=null;vp.ontimeupdate=null;vp.onended=null;vp.pause();err?reject(err):resolve()};
      vp.src=c.url;vp.load();
      vp.onloadedmetadata=()=>{try{vp.currentTime=Math.max(0,Number(c.start)||0)}catch(e){}vp.playbackRate=rate};
-     vp.oncanplay=async()=>{try{await vp.play();const endAt=Number(c.end)||vp.duration;const tick=()=>{if(vp.currentTime>=endAt-.04||vp.ended){drawFrame(vp);finish();return}drawFrame(vp);raf=requestAnimationFrame(tick)};tick()}catch(e){finish(new Error('Video play nahi hua: '+(e.message||c.name)))}};
+     vp.oncanplay=async()=>{try{await vp.play();const endAt=Number(c.end)||vp.duration;const tick=()=>{const now=vp.currentTime,fade=(c.transition&&c.transition!=='none')?Math.max(0,Math.min(3,Number(E('transitionDuration').value)||.6)):0,alpha=fade?Math.min(1,(now-(Number(c.start)||0))/fade,(endAt-now)/fade):1;if(now>=endAt-.04||vp.ended){drawFrame(vp,Math.max(0,alpha));finish();return}drawFrame(vp,Math.max(0,alpha));raf=requestAnimationFrame(tick)};tick()}catch(e){finish(new Error('Video play nahi hua: '+(e.message||c.name)))}};
      vp.onerror=()=>finish(new Error('Video file read nahi hui: '+c.name));
      timer=setTimeout(()=>finish(new Error('Video load timeout: '+c.name)),20000);
     });

@@ -26,3 +26,10 @@ NOTES:
 - MP4 export may require an internet connection for the FFmpeg conversion library. If conversion is unavailable, the editor offers a WebM fallback.
 - AI/background features may require internet access.
 - Test the deployed site after upload. Browser codec support and device memory can affect large video exports.
+
+PRO TIMELINE / AUDIO UPGRADE (added in this package):
+- Timeline zoom control scales clip widths from 50% to 300%.
+- Selected clips can be assigned Fade or Dissolve-style fade transitions with configurable duration (0–3 sec); fade-in/fade-out is included in export rendering.
+- Studio Reverb presets: Clean/Off, Small Room, Studio Hall, Large Hall.
+- Reverb Wet Mix and overall audio volume controls are applied to the exported audio mix.
+- Transition and reverb options are browser-side effects; test with a short project first.

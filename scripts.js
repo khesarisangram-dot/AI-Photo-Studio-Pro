@@ -763,12 +763,15 @@ E('photoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.va
 E('videoInsertUpload').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
 let timelineRange=null;
 let timelineDrag=null;
+let timelineZoom=160;
+function setTimelineZoom(value){timelineZoom=Math.max(80,Math.min(320,Number(value)||160));const slider=E('timelineZoom');if(slider)slider.value=timelineZoom;const label=E('timelineZoomLabel');if(label)label.textContent=timelineZoom+'%';document.querySelectorAll('#videoTimeline .clip').forEach(d=>d.style.width=(190*timelineZoom/100)+'px');}
+E('timelineZoom').oninput=e=>setTimelineZoom(e.target.value);
 function renderTimeline(){
  let box=E('videoTimeline');box.innerHTML='';
  if(!clips.length){box.textContent='Upload videos or insert photos to start.';return}
  clips.forEach((c,i)=>{
   let d=document.createElement('div');d.className='clip'+(i===selected?' selected':'');d.style.position='relative';d.style.userSelect='none';
-  d.textContent=(i+1)+'. '+(c.type==='image'?'🖼 PHOTO: ':'🎬 VIDEO: ')+c.name;
+  d.style.width=(190*timelineZoom/100)+'px';d.textContent=(i+1)+'. '+(c.type==='image'?'🖼 PHOTO: ':'🎬 VIDEO: ')+c.name;
   d.title='Click to select. Drag across this clip to mark a part for Ctrl+X.';
   d.onclick=()=>{if(!timelineDrag)selectClip(i)};
   d.onpointerdown=e=>{if(e.button!==0)return;pauseTimeline();selected=i;box.querySelectorAll('.clip').forEach((node,n)=>node.classList.toggle('selected',n===i));timelineDrag={index:i,startX:e.clientX,currentX:e.clientX,rect:d.getBoundingClientRect()};d.setPointerCapture(e.pointerId);e.preventDefault()};
@@ -881,6 +884,33 @@ async function playTimeline(){
  if(token===playToken){playing=false;vp.pause();E('musicPlayer').pause();}
 }
 E('videoSpeed').onchange=()=>vp.playbackRate=Number(E('videoSpeed').value);
+let editorAudioContext=null,editorAudioSource=null,editorDryGain=null,editorWetGain=null,editorConvolver=null;
+function makeReverbImpulse(decay){
+ if(!editorAudioContext)return;
+ const rate=editorAudioContext.sampleRate,length=Math.floor(rate*decay),buffer=editorAudioContext.createBuffer(2,length,rate);
+ for(let ch=0;ch<2;ch++){const data=buffer.getChannelData(ch);for(let i=0;i<length;i++){const fade=Math.pow(1-i/length,2.4);data[i]=(Math.random()*2-1)*fade;}}
+ editorConvolver.buffer=buffer;
+}
+function initReverbGraph(){
+ if(editorAudioSource)return;
+ try{
+  editorAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+  editorAudioSource=editorAudioContext.createMediaElementSource(E('musicPlayer'));
+  editorDryGain=editorAudioContext.createGain();editorWetGain=editorAudioContext.createGain();editorConvolver=editorAudioContext.createConvolver();
+  editorAudioSource.connect(editorDryGain);editorDryGain.connect(editorAudioContext.destination);
+  editorAudioSource.connect(editorConvolver);editorConvolver.connect(editorWetGain);editorWetGain.connect(editorAudioContext.destination);
+  makeReverbImpulse(Number(E('reverbDecay').value)||2.4);updateReverb();
+ }catch(err){E('audioTrackStatus').textContent='Reverb audio setup error: '+err.message;}
+}
+function updateReverb(){
+ const preset=E('reverbPreset').value,mix=Number(E('reverbMix').value)/100,dry=Number(E('reverbDry').value)/100;
+ const decayMap={off:.5,room:1.1,hall:2.4,church:5.5,echo:3.8};
+ if(preset!=='off'&&E('reverbDecay')){const decay=preset==='off'?.5:(preset==='room'?1.1:preset==='hall'?2.4:preset==='church'?5.5:3.8);E('reverbDecay').value=decay;}
+ E('reverbMixLabel').textContent=Math.round(mix*100)+'%';E('reverbDryLabel').textContent=Math.round(dry*100)+'%';E('reverbDecayLabel').textContent=Number(E('reverbDecay').value).toFixed(1)+' s';
+ if(editorAudioContext){editorDryGain.gain.value=dry;editorWetGain.gain.value=preset==='off'?0:mix;makeReverbImpulse(Number(E('reverbDecay').value)||2.4);}
+}
+['reverbPreset','reverbMix','reverbDecay','reverbDry'].forEach(id=>E(id).addEventListener('input',()=>{initReverbGraph();updateReverb();}));
+E('reverbPreset').addEventListener('change',()=>{initReverbGraph();updateReverb();});
 E('musicUpload').onchange=e=>{let f=e.target.files[0];if(f){const music=E('musicPlayer');music.pause();music.src=URL.createObjectURL(f);music.load();E('audioTrackStatus').textContent='Audio track ready: '+f.name+' | Start: '+(Number(E('audioStart').value)||0)+' sec. Export mein video ke saath mix hoga.';}};
 function toggleMusic(){musicEnabled=!musicEnabled;if(!musicEnabled)E('musicPlayer').pause()}
 E('audioStart').oninput=()=>{const f=E('musicUpload').files[0];E('audioTrackStatus').textContent=(f?'Audio track ready: '+f.name:'Audio select karein.')+' | Start: '+(Number(E('audioStart').value)||0)+' sec.'};
@@ -929,10 +959,10 @@ async function exportVideo(format='mp4'){
  const music=E('musicPlayer');
  if(music.src&&musicEnabled){
   try{
-   exportAudioContext=new (window.AudioContext||window.webkitAudioContext)();
-   exportAudioSource=exportAudioContext.createMediaElementSource(music);
+   initReverbGraph();exportAudioContext=editorAudioContext;
+   exportAudioSource=editorAudioSource;
    exportAudioDestination=exportAudioContext.createMediaStreamDestination();
-   exportAudioSource.connect(exportAudioDestination);exportAudioSource.connect(exportAudioContext.destination);
+   exportAudioSource.connect(exportAudioDestination);
    exportAudioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   }catch(audioErr){console.warn('Audio export track unavailable',audioErr);}
  }
@@ -949,7 +979,7 @@ async function exportVideo(format='mp4'){
  try{
   if(exportAudioContext&&music.src){
    const audioOffset=Math.max(0,Number(E('audioStart').value)||0);
-   audioStartTimer=setTimeout(async()=>{try{await window.editorAudioContext.resume();music.currentTime=0;await music.play();}catch(e){console.warn('Audio playback could not start',e)}},audioOffset*1000);
+   audioStartTimer=setTimeout(async()=>{try{await exportAudioContext.resume();music.currentTime=0;await music.play();}catch(e){console.warn('Audio playback could not start',e)}},audioOffset*1000);
   }
   for(const c of clips){
    if(c.type==='image'){
