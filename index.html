@@ -296,6 +296,22 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 .timeline-controls select{width:auto;min-width:110px;padding:5px}
 .clip-transition-tag{position:absolute;right:5px;bottom:5px;padding:3px 6px;border-radius:4px;background:#f0a34a;color:#21160a;font-size:10px;font-weight:bold}
 @media(max-width:700px){.timeline-controls{gap:6px}.timeline-controls label{font-size:11px}.timeline-controls input[type=range]{width:80px}}
+
+.photo-template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.photo-template-card{position:relative;min-height:145px;border:1px solid #7187b5;border-radius:12px;overflow:hidden;background-size:cover;background-position:center;cursor:pointer;box-shadow:0 5px 16px #0005}
+.photo-template-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000b)}
+.photo-template-card span{position:absolute;z-index:1;left:10px;right:8px;bottom:10px;color:#fff;font-weight:700;text-align:left;text-shadow:0 2px 4px #000}
+.video-template-categories{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.video-template-categories button{border-radius:20px;padding:8px 14px;background:#202c49;border:1px solid #7187b5}
+.video-template-categories button.active{background:#265eaa;border-color:#9bd2ff}
+#videoTemplateSearch{width:min(100%,460px);padding:12px;border-radius:10px;background:#111827;color:#fff;border:1px solid #7187b5}
+.video-clip-card{transition:transform .15s,border-color .15s}.video-clip-card:hover{transform:translateY(-2px);border-color:#a8d6ff}
+.overlay-track-chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:5px 8px 5px 0;padding:6px 24px 6px 10px;border-radius:8px;background:linear-gradient(110deg,#1769c2,#6035a6);border:1px solid #9bcaff;color:#fff;vertical-align:middle;touch-action:pan-y;user-select:none}
+.overlay-track-chip.photo{background:linear-gradient(110deg,#087f70,#2456a8)}
+.overlay-track-chip .resize-handle{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:#ffffff55;border-radius:0 8px 8px 0;touch-action:none}
+.overlay-track-chip .drag-hint{font-size:10px;opacity:.8}
+@media(max-width:520px){.photo-template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-template-card{min-height:125px}}
+
 </style>
 </head>
 <body>
@@ -374,6 +390,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <label>Contrast</label><input id="contrast" type="range" min="0" max="200" value="100">
 <label>Saturation</label><input id="saturation" type="range" min="0" max="200" value="100">
 <label>Blur</label><input id="blur" type="range" min="0" max="10" value="0">
+<div class="panel" style="margin-top:10px"><h4>✨ HD Sharpen / Clarity</h4><label>Sharpen strength <span id="photoSharpnessLabel">1.0</span></label><input id="photoSharpness" type="range" min="0" max="2" step="0.1" value="1"><button onclick="applyPhotoSharpen()">✨ Apply Sharpen to Photo</button><small>Soft photo ko halka crisp karta hai. Bahut low-resolution ya pehle se blur photo ki missing details wapas nahi bana sakta.</small></div>
 <label>Grayscale</label><input id="gray" type="range" min="0" max="100" value="0">
 <label>Sepia</label><input id="sepia" type="range" min="0" max="100" value="0">
 <div class="tools">
@@ -444,13 +461,27 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button type="button" class="template-card" onclick="applyStudioTemplate('Traditional Saree','photo-1564507592333-c60657eea523','vivid')">🛕 Traditional Saree</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Romantic Portrait','photo-1518895949257-7621c3c786d7','vintage')">💗 Romantic Portrait</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Royal Wedding','./background-assets/royal-wedding-palace.jpg','vivid')">💒 Royal Wedding</button>
-<button type="button" class="template-card" onclick="applyStudioTemplate('Water Lily Portrait','./background-assets/water-lily-style-1.jpg','vivid')">🪷 Water Lily Portrait</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Rose Garden','https://images.unsplash.com/photo-1735969703299-3a0324af0e59?auto=format&fit=crop&w=2400&q=95','vivid')">🌹 Rose Garden</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Beach Sunset','photo-1472120435266-53107fd0c44a','vivid')">🌅 Beach Sunset</button>
 <button type="button" class="template-card" onclick="applyStudioTemplate('Temple Garden','./background-assets/temple-garden.jpg','vivid')">🛕 Temple Garden</button>
 </div>
 </div>
 
+<div class="panel premium-photo-gallery">
+<h3>🌸 Premium Realistic Photo Templates – HD</h3>
+<p class="template-note">Real photo backgrounds. Photo upload karein → background remove karein → template select karein. Original high-resolution background assets project ke saath included hain.</p>
+<div class="photo-template-grid">
+<button class="photo-template-card" style="background-image:url('./background-assets/formal-flower-garden.jpg')" onclick="applyStudioTemplate('Flower Field HD','./background-assets/formal-flower-garden.jpg','vivid')"><span>🌼 Flower Field HD</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/purple-flower-garden.jpg')" onclick="applyStudioTemplate('Purple Flower Garden','./background-assets/purple-flower-garden.jpg','vivid')"><span>💜 Purple Flower Garden</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/white-flower-garden.jpg')" onclick="applyStudioTemplate('White Flower Garden','./background-assets/white-flower-garden.jpg','vivid')"><span>🤍 White Flower Garden</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/tulip-garden.jpg')" onclick="applyStudioTemplate('Real Tulip Garden','./background-assets/tulip-garden.jpg','vivid')"><span>🌷 Real Tulip Garden</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/royal-palace-estate.jpg')" onclick="applyStudioTemplate('Royal Wedding Place','./background-assets/royal-palace-estate.jpg','vivid')"><span>👑 Royal Wedding Place</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/blue-lagoon.jpg')" onclick="applyStudioTemplate('Blue Lagoon','./background-assets/blue-lagoon.jpg','vivid')"><span>💙 Blue Lagoon</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/outdoor-mandap.jpg')" onclick="applyStudioTemplate('Outdoor Mandap','./background-assets/outdoor-mandap.jpg','vivid')"><span>💒 Outdoor Mandap</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/taj-mahal-garden.jpg')" onclick="applyStudioTemplate('Taj Mahal Garden','./background-assets/taj-mahal-garden.jpg','vivid')"><span>🕌 Taj Mahal Garden</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/temple-garden.jpg')" onclick="applyStudioTemplate('Temple Garden HD','./background-assets/temple-garden.jpg','vivid')"><span>🛕 Temple Garden HD</span></button>
+<button class="photo-template-card" style="background-image:url('./background-assets/royal-wedding-palace.jpg')" onclick="applyStudioTemplate('Royal Wedding Palace HD','./background-assets/royal-wedding-palace.jpg','vivid')"><span>🏰 Royal Wedding Palace HD</span></button>
+</div></div>
 <div class="panel">
 <h3>🌙 Moon Designs</h3>
 <p class="template-note">Naye 4 Moon designs. Photo upload karein, AI Remove Background use karein, phir design select karke cutout ko crescent moon par drag karke set karein.</p>
@@ -461,23 +492,6 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button type="button" class="template-card" style="background-image:linear-gradient(#0004,#0008),url('./background-assets/moon-golden-rose.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Moon 5 - Golden Rose','./background-assets/moon-golden-rose.jpg','vivid')">🌙 5. Golden Rose</button>
 </div>
 </div>
-<div class="panel">
-<h3>🪷 Water Lily Pond Designs</h3>
-<p class="template-note">10 naye high-resolution Waterlily Pond designs. Purane 3 Water Lily Pond designs ko replace kar diya gaya hai. Photo upload karein, background remove karein, phir design select karein.</p>
-<div class="template-gallery">
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-1.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 1 - Moonlight Pond','./background-assets/waterlily-pond-1.jpg','vivid')">🪷 1. Moonlight Pond</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-2.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 2 - Lotus Garden','./background-assets/waterlily-pond-2.jpg','vivid')">🪷 2. Lotus Garden</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-3.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 3 - Waterlily Dream','./background-assets/waterlily-pond-3.jpg','vivid')">🪷 3. Waterlily Dream</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-4.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 4 - Royal Lotus','./background-assets/waterlily-pond-4.jpg','vivid')">🪷 4. Royal Lotus</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-5.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 5 - Pink Lotus','./background-assets/waterlily-pond-5.jpg','vivid')">🪷 5. Pink Lotus</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-6.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 6 - Dreamy Pond','./background-assets/waterlily-pond-6.jpg','vivid')">🪷 6. Dreamy Pond</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-7.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 7 - Lotus Beauty','./background-assets/waterlily-pond-7.jpg','vivid')">🪷 7. Lotus Beauty</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-8.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 8 - Flower Pond','./background-assets/waterlily-pond-8.jpg','vivid')">🪷 8. Flower Pond</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-9.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 9 - Golden Lotus','./background-assets/waterlily-pond-9.jpg','vivid')">🪷 9. Golden Lotus</button>
-<button type="button" class="template-card" style="background-image:linear-gradient(#0002,#0007),url('./background-assets/waterlily-pond-10.jpg');background-size:cover;background-position:center" onclick="applyStudioTemplate('Water Lily Pond 10 - Magic Waterlily','./background-assets/waterlily-pond-10.jpg','vivid')">🪷 10. Magic Waterlily</button>
-</div>
-</div>
-
 <div class="panel">
 <h3>🌄 Realistic Background Gallery</h3>
 <p class="template-note">Ye real photo backgrounds hain (internet zaroori hai). Cartoon/illustration backgrounds nahi. Best result ke liye: Photo upload karein → “Remove Background with AI” dabayein → phir background choose karein. Isse original person foreground mein rahega aur naya background peeche dikhega. Transparent cutout ke bina purana background replace nahi ho sakta.</p>
@@ -526,9 +540,13 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <button onclick="clearVideoBackground()">Remove Video Background</button>
 </div>
 <div class="panel">
-<h3>🎞️ Ready-made Video Templates</h3>
-<p><small>Preview dekhein aur “Add to Timeline” dabayein. Selected clip Video Timeline mein aa jayega; phir trim, title aur music laga sakte hain.</small></p>
-<div id="videoClipTemplates" class="video-clip-gallery"></div>
+<h3>🎞️ Video Templates Gallery – Clipchamp Style</h3>
+<p><small>Category choose karein, template preview dekhein aur Add to Timeline dabayein. Ye included video clips hain; text/title presets neeche alag se add kar sakte hain.</small></p>
+<input id="videoTemplateSearch" type="search" placeholder="🔎 Search templates (YouTube, wedding, flower...)" oninput="filterVideoTemplateCards(this.value)">
+<div class="video-template-categories" id="videoTemplateCategories">
+<button class="active" onclick="setVideoTemplateCategory('All',this)">All</button><button onclick="setVideoTemplateCategory('YouTube',this)">YouTube</button><button onclick="setVideoTemplateCategory('Instagram',this)">Instagram</button><button onclick="setVideoTemplateCategory('Intro & Outro',this)">Intro & Outro</button><button onclick="setVideoTemplateCategory('Gaming',this)">Gaming</button><button onclick="setVideoTemplateCategory('Corporate',this)">Corporate</button><button onclick="setVideoTemplateCategory('Slideshow',this)">Slideshows</button><button onclick="setVideoTemplateCategory('Celebrations',this)">Celebrations</button><button onclick="setVideoTemplateCategory('Nature',this)">Nature</button></div>
+<div class="video-clip-gallery" id="videoClipTemplates"></div>
+<div class="panel" style="margin-top:12px"><h4>✨ Quick Title Templates</h4><div class="toolbar"><button onclick="addVideoTemplatePreset('YouTube Intro')">YouTube Intro</button><button onclick="addVideoTemplatePreset('Vlog')">Vlog</button><button onclick="addVideoTemplatePreset('News')">News</button><button onclick="addVideoTemplatePreset('Gaming')">Gaming</button><button onclick="addVideoTemplatePreset('Wedding')">Wedding</button><button onclick="addVideoTemplatePreset('Birthday')">Birthday</button></div></div>
 </div>
 <div class="toolbar">
 <button onclick="playTimeline()">▶ Play Timeline</button>
@@ -549,7 +567,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <p><small>Video ke upar alag layer mein text, photo/logo, subscribe banner aur stickers add karein. Start aur duration seconds mein set karein; ye final export mein bhi dikhenge.</small></p>
 <label>Text / Title</label><input id="overlayTextInput" placeholder="Example: Welcome to my channel!">
 <div class="toolbar"><label>Text colour <input id="overlayTextColor" type="color" value="#ffffff"></label><label>Font size <input id="overlayFontSize" type="number" min="14" max="120" value="48" style="width:80px"></label><label>Start (sec) <input id="overlayTextStart" type="number" min="0" step="0.1" value="0" style="width:85px"></label><label>Duration (sec) <input id="overlayTextDuration" type="number" min="0.2" max="600" step="0.1" value="4" style="width:85px"></label></div>
-<div class="toolbar"><button onclick="addTextOverlay()">＋ Add Text to Video</button><button onclick="addTitlePreset('YouTube Intro')">▶ YouTube Intro</button><button onclick="addTitlePreset('Subscribe')">🔔 Subscribe Banner</button><button onclick="addTitlePreset('Lower Third')">▰ Lower Third</button></div>
+<div class="toolbar"><button onclick="setOverlayStartToPlayhead()">⏱ Use Ruler / Playhead Time</button><button onclick="addTextOverlay()">＋ Add Text to Video</button><button onclick="addTitlePreset('YouTube Intro')">▶ YouTube Intro</button><button onclick="addTitlePreset('Subscribe')">🔔 Subscribe Banner</button><button onclick="addTitlePreset('Lower Third')">▰ Lower Third</button></div>
 <label>＋ Add Photo / Logo / PNG Overlay</label><input id="overlayImageUpload" type="file" accept="image/*">
 <div class="toolbar"><label>Photo start (sec) <input id="overlayImageStart" type="number" min="0" step="0.1" value="0" style="width:85px"></label><label>Duration (sec) <input id="overlayImageDuration" type="number" min="0.2" max="600" step="0.1" value="4" style="width:85px"></label><label>Size (%) <input id="overlayImageScale" type="number" min="5" max="100" value="25" style="width:75px"></label><button onclick="addImageOverlayFromInput()">＋ Add Photo Overlay</button></div>
 <div class="toolbar"><button onclick="addVideoTemplatePreset('YouTube Intro')">🎬 YouTube Intro Template</button><button onclick="addVideoTemplatePreset('Vlog')">📹 Vlog Template</button><button onclick="addVideoTemplatePreset('News')">📰 News Template</button><button onclick="addVideoTemplatePreset('Gaming')">🎮 Gaming Template</button><button onclick="addVideoTemplatePreset('Wedding')">💍 Wedding Template</button><button onclick="addVideoTemplatePreset('Birthday')">🎂 Birthday Template</button></div>
@@ -1228,6 +1246,34 @@ function flipY(){fy*=-1;draw()}
 E('zoom').oninput=e=>{scale=Number(e.target.value)/100;draw()};
 ['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).oninput=draw);
 
+function applyPhotoSharpen(){
+ if(!photo)return status('Pehle photo upload karein.');
+ const amount=Math.max(0,Math.min(2,Number(E('photoSharpness').value)||0));
+ E('photoSharpnessLabel').textContent=amount.toFixed(1);
+ if(amount===0){status('Sharpen strength 0 hai; photo unchanged.');return}
+ status('HD sharpening apply ho raha hai...');
+ try{
+  const maxSide=2560,ratio=Math.min(1,maxSide/Math.max(photo.naturalWidth||photo.width,photo.naturalHeight||photo.height));
+  const w=Math.max(1,Math.round((photo.naturalWidth||photo.width)*ratio)),h=Math.max(1,Math.round((photo.naturalHeight||photo.height)*ratio));
+  const work=document.createElement('canvas');work.width=w;work.height=h;const g=work.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(photo,0,0,w,h);
+  const src=g.getImageData(0,0,w,h),dst=g.createImageData(w,h),a=amount*.22;
+  const d=src.data,o=dst.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4;
+   for(let c=0;c<3;c++){
+    const center=d[i+c];
+    const left=d[(y*w+Math.max(0,x-1))*4+c],right=d[(y*w+Math.min(w-1,x+1))*4+c];
+    const up=d[(Math.max(0,y-1)*w+x)*4+c],down=d[(Math.min(h-1,y+1)*w+x)*4+c];
+    o[i+c]=Math.max(0,Math.min(255,center*(1+4*a)-a*(left+right+up+down)));
+   }
+   o[i+3]=d[i+3];
+  }
+  g.putImageData(dst,0,0);const result=new Image();result.onload=()=>{photo=result;draw();snapshot();status('Sharpen applied. PNG mein updated photo export karein.')};result.onerror=()=>status('Sharpen output load nahi hua.');result.src=work.toDataURL('image/png');
+ }catch(err){console.error(err);status('Sharpen failed: '+(err.message||err))}
+}
+if(E('photoSharpness'))E('photoSharpness').oninput=()=>E('photoSharpnessLabel').textContent=Number(E('photoSharpness').value).toFixed(1);
+
 function preset(p){
 ['brightness','contrast','saturation','blur','gray','sepia'].forEach(id=>E(id).value=['brightness','contrast','saturation'].includes(id)?100:0);
 if(p==='vivid'){E('saturation').value=160;E('contrast').value=120}
@@ -1724,16 +1770,22 @@ function applyVideoTemplate(name,imageUrl){
  im.src=imageUrl;
 }
 videoTemplateData.forEach(([name,imageUrl])=>{const b=document.createElement('button');b.textContent=name;b.dataset.name=name;b.style.backgroundImage=`linear-gradient(#0005,#0005),url("${imageUrl}")`;b.style.backgroundSize='cover';b.style.backgroundPosition='center';b.onclick=()=>applyVideoTemplate(name,imageUrl);E('videoTemplates').appendChild(b)});
+// Clipchamp-style template categories and live search for the supplied media cards.
+let activeVideoTemplateCategory='All';
+function setVideoTemplateCategory(category,button){activeVideoTemplateCategory=category;document.querySelectorAll('#videoTemplateCategories button').forEach(b=>b.classList.toggle('active',b===button));filterVideoTemplateCards(E('videoTemplateSearch')?.value||'')}
+function filterVideoTemplateCards(query=''){
+ const q=String(query||'').toLowerCase();document.querySelectorAll('#videoClipTemplates .video-clip-card').forEach(card=>{const hay=(card.dataset.name+' '+card.dataset.category).toLowerCase();card.style.display=(activeVideoTemplateCategory==='All'||card.dataset.category===activeVideoTemplateCategory)&&(!q||hay.includes(q))?'':'none'});
+}
 // Ready-made MP4 clips supplied for the studio template library.
 const videoClipTemplateData=[
- ['Rocky Ocean Waves','./video-templates/rocky-ocean-waves.mp4'],
- ['Red Poppy Flower Field','./video-templates/red-poppy-field.mp4'],
- ['Butterfly Garden 1','./video-templates/butterfly-garden-1.mp4'],
- ['Ocean Waves on Rocks','./video-templates/ocean-waves-rocks.mp4'],
- ['Turquoise Ocean Surf','./video-templates/turquoise-ocean-surf.mp4'],
- ['Butterfly Garden 2','./video-templates/butterfly-garden-2.mp4'],
- ['Yellow Flower Meadow','./video-templates/yellow-flower-meadow.mp4'],
- ['Green Flower Field','./video-templates/green-flower-field.mp4']
+ ['Rocky Ocean Waves','./video-templates/rocky-ocean-waves.mp4','Nature'],
+ ['Red Poppy Flower Field','./video-templates/red-poppy-field.mp4','Instagram'],
+ ['Butterfly Garden 1','./video-templates/butterfly-garden-1.mp4','Slideshow'],
+ ['Ocean Waves on Rocks','./video-templates/ocean-waves-rocks.mp4','YouTube'],
+ ['Turquoise Ocean Surf','./video-templates/turquoise-ocean-surf.mp4','YouTube'],
+ ['Butterfly Garden 2','./video-templates/butterfly-garden-2.mp4','Celebrations'],
+ ['Yellow Flower Meadow','./video-templates/yellow-flower-meadow.mp4','Intro & Outro'],
+ ['Green Flower Field','./video-templates/green-flower-field.mp4','Corporate']
 ];
 async function addVideoClipTemplate(name,path,button){
  if(button.disabled)return;button.disabled=true;button.textContent='Loading...';
@@ -1741,13 +1793,14 @@ async function addVideoClipTemplate(name,path,button){
  insertMediaFiles([file]);E('videoStatus').textContent=name+' selected clip ke baad timeline mein insert ho gaya.';
  }catch(err){console.error(err);E('videoStatus').textContent='Template load nahi hua. Site par video-templates folder upload hua hai ya nahi check karein.';}finally{button.disabled=false;button.textContent='＋ Add to Timeline';}
 }
-videoClipTemplateData.forEach(([name,path])=>{
- const card=document.createElement('div');card.className='video-clip-card';
+videoClipTemplateData.forEach(([name,path,category])=>{
+ const card=document.createElement('div');card.className='video-clip-card';card.dataset.name=name;card.dataset.category=category||'Nature';
  const preview=document.createElement('video');preview.src=path;preview.muted=true;preview.loop=true;preview.autoplay=true;preview.playsInline=true;preview.preload='metadata';
  const title=document.createElement('strong');title.textContent=name;
  const button=document.createElement('button');button.textContent='＋ Add to Timeline';button.onclick=()=>addVideoClipTemplate(name,path,button);
- card.append(preview,title,button);E('videoClipTemplates').appendChild(card);
+ const cat=document.createElement('small');cat.textContent=category||'Nature';cat.style.cssText='display:block;color:#b7c8e7;margin:2px 2px 6px';card.append(preview,title,cat,button);E('videoClipTemplates').appendChild(card);
 });
+filterVideoTemplateCards('');
 
 applyVideoTemplate('🌌 Cinematic',videoTemplateData[0][1]);
 E('reverbMix').oninput=e=>E('reverbMixLabel').textContent=Math.round(Number(e.target.value)*100)+'%';
@@ -1777,9 +1830,26 @@ function renderAudioTimeline(){
 function totalTimelineDuration(){return clips.reduce((sum,c)=>sum+Math.max(.1,Number(c.end??c.duration)-Number(c.start||0)),0)}
 function overlayTrackRender(){
  const textBox=E('textOverlayTimeline'),imageBox=E('imageOverlayTimeline');if(!textBox||!imageBox)return;textBox.innerHTML='';imageBox.innerHTML='';
- overlayClips.forEach((o,i)=>{const box=o.type==='text'?textBox:imageBox;const card=document.createElement('div');card.className='clip '+(o.type==='image'?'photo':'');card.style.cssText='display:inline-flex;flex-direction:column;gap:3px;min-width:150px;max-width:320px;padding:7px;margin:3px;vertical-align:top;';card.textContent=(o.type==='text'?'📝 ':'🖼️ ')+o.label+' • '+o.start.toFixed(1)+'s / '+o.duration.toFixed(1)+'s';const del=document.createElement('button');del.textContent='✕ Remove';del.onclick=()=>{if(o.url)URL.revokeObjectURL(o.url);overlayClips.splice(i,1);overlayTrackRender();updateOverlayPreview()};card.appendChild(del);box.appendChild(card)});
+ overlayClips.forEach((o,i)=>{
+  const box=o.type==='text'?textBox:imageBox;const card=document.createElement('div');
+  card.className='overlay-track-chip'+(o.type==='image'?' photo':'');
+  card.style.width=Math.max(150,Math.min(620,110+o.duration*14))+'px';
+  card.style.transform=`translateX(${Math.max(0,o.start)*5}px)`;
+  const label=document.createElement('span');label.textContent=(o.type==='text'?'📝 ':'🖼️ ')+o.label;
+  const timing=document.createElement('small');timing.textContent=`${o.start.toFixed(1)}s • ${o.duration.toFixed(1)}s`;
+  const hint=document.createElement('span');hint.className='drag-hint';hint.textContent='↔ drag';
+  const del=document.createElement('button');del.textContent='✕';del.title='Remove overlay';del.style.cssText='min-width:26px;padding:2px 5px';del.onclick=()=>{if(o.url)URL.revokeObjectURL(o.url);overlayClips.splice(i,1);overlayTrackRender();updateOverlayPreview()};
+  const handle=document.createElement('span');handle.className='resize-handle';handle.title='Drag right edge to change duration';
+  card.append(label,timing,hint,del,handle);box.appendChild(card);
+  let drag=null;
+  card.addEventListener('pointerdown',e=>{if(e.target===del||e.target===handle)return;drag={x:e.clientX,start:o.start};card.setPointerCapture(e.pointerId);e.preventDefault()});
+  card.addEventListener('pointermove',e=>{if(!drag)return;o.start=Math.max(0,drag.start+(e.clientX-drag.x)/14);timing.textContent=`${o.start.toFixed(1)}s • ${o.duration.toFixed(1)}s`;card.style.transform=`translateX(${o.start*5}px)`;updateOverlayPreview()});
+  card.addEventListener('pointerup',()=>{if(drag){drag=null;overlayTrackRender()}});card.addEventListener('pointercancel',()=>{drag=null});
+  handle.addEventListener('pointerdown',e=>{e.stopPropagation();const x=e.clientX,d=o.duration;handle.setPointerCapture(e.pointerId);const move=ev=>{o.duration=Math.max(.2,Math.min(600,d+(ev.clientX-x)/14));card.style.width=Math.max(150,Math.min(620,110+o.duration*14))+'px';timing.textContent=`${o.start.toFixed(1)}s • ${o.duration.toFixed(1)}s`;updateOverlayPreview()};const up=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',up);overlayTrackRender()};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',up);});
+ });
  if(!overlayClips.some(o=>o.type==='text'))textBox.textContent='Text title track — empty';if(!overlayClips.some(o=>o.type==='image'))imageBox.textContent='Photo / logo overlay track — empty';
 }
+function setOverlayStartToPlayhead(){const t=typeof window.getTimelinePlayheadTime==='function'?window.getTimelinePlayheadTime():0;E('overlayTextStart').value=Number(t).toFixed(1);E('overlayStatus').textContent='Text start '+Number(t).toFixed(1)+' sec par set hua.';}
 function addTextOverlay(textOverride,preset){
  const text=String(textOverride??E('overlayTextInput').value).trim();if(!text){E('overlayStatus').textContent='Pehle text likhein.';return}
  const start=Math.max(0,Number(E('overlayTextStart').value)||0),duration=Math.max(.2,Number(E('overlayTextDuration').value)||4);
@@ -2620,6 +2690,7 @@ insertMediaFiles=function(files){
  E('videoStatus').textContent=items.length+' media playhead wali jagah par jud gaya.';
 };
 let now=0,imgClip=null,imgBegan=0;
+window.getTimelinePlayheadTime=()=>now;
 
 renderTimeline=function(){
  box.innerHTML='';
