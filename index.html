@@ -1263,7 +1263,7 @@ else snapshot();
 
 // Higher-quality shared AI remover. Prefer hardware acceleration where supported;
 // retry on CPU if WebGPU is unavailable or the device cannot run it.
-// MediaPipe multi-class selfie segmentation keeps hair, face, skin and clothing as foreground.
+// Dedicated MediaPipe selfie person/background segmentation model for human cutouts.
 let mediaPipeModulePromise=null;
 let mediaPipeSegmenterPromise=null;
 let backgroundRemoverRunQueue=Promise.resolve();
@@ -1275,7 +1275,7 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');

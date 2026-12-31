@@ -308,7 +308,7 @@ else snapshot();
 
 // Higher-quality shared AI remover. Prefer hardware acceleration where supported;
 // retry on CPU if WebGPU is unavailable or the device cannot run it.
-// MediaPipe multi-class selfie segmentation keeps hair, face, skin and clothing as foreground.
+// Dedicated MediaPipe selfie person/background segmentation model for human cutouts.
 let mediaPipeModulePromise=null;
 let mediaPipeSegmenterPromise=null;
 let backgroundRemoverRunQueue=Promise.resolve();
@@ -320,7 +320,7 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
@@ -365,8 +365,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
   for(let i=0;i<foreground.length;i++){
    let background=0;
    for(let k=0;k<maskArrays.length;k++)background=Math.max(background,Number(maskArrays[k][i])||0);
-   // MediaPipe multiclass ordering: class 0 is background; remaining
-   // confidence masks are foreground parts. Use their union probability.
+   // MediaPipe selfie model returns a single person mask; union logic remains a safe fallback for multiclass output.
    let remaining=1;
    for(let k=1;k<maskArrays.length;k++){
     const v=Math.max(0,Math.min(1,Number(maskArrays[k][i])||0));
