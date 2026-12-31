@@ -2677,11 +2677,11 @@ async function generateVillageTransformation(){
  try{
   const {InferenceClient}=await import('https://cdn.jsdelivr.net/npm/@huggingface/inference@latest/+esm');
   const client=new InferenceClient(token);
-  // The image is sent as a blob directly; model receives image + instruction for image-text-to-image.
-  // imageTextToImage expects the prompt as a top-level field (not inside parameters).
+  // FLUX.2-dev on fal-ai is registered for the image-to-image task.
+  // Use imageToImage (not imageTextToImage) so the provider receives the correct task.
   // Keep the avoid-list in the prompt for provider compatibility.
   const fullPrompt = negative ? prompt + '\n\nAvoid these elements: ' + negative : prompt;
-  const resultBlob=await client.imageTextToImage({
+  const resultBlob=await client.imageToImage({
    provider:'fal-ai',
    model:'black-forest-labs/FLUX.2-dev',
    inputs:file,
