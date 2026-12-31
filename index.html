@@ -2480,7 +2480,7 @@ function stopBubbleGame(quiet=false){
 #videoTimeline .clip.selected{outline:3px solid #fff;outline-offset:-3px}
 .trim{position:absolute;top:0;bottom:0;width:14px;background:#fff;z-index:6;cursor:ew-resize;touch-action:none;display:none}
 .clip.selected .trim{display:block}
-#playhead{position:absolute;top:0;bottom:8px;width:2px;background:#fff;z-index:8;pointer-events:none}
+#playhead{position:absolute;top:0;bottom:8px;width:3px;background:#fff;z-index:8;pointer-events:auto;cursor:ew-resize;touch-action:none}
 #playhead:before{content:"";position:absolute;left:-6px;border:7px solid transparent;border-top-color:#fff}
 .tl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 </style><script>
@@ -2493,6 +2493,9 @@ const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padS
 const scroll=document.querySelector('.video-timeline-shell .timeline-scroll');
 const ruler=scroll.querySelector('.timeline-ruler'),box=E('videoTimeline');
 const head=document.createElement('div');head.id='playhead';scroll.appendChild(head);
+// Make the playhead itself draggable (not only the ruler).
+head.onpointerdown=e=>{e.preventDefault();e.stopPropagation();head.setPointerCapture(e.pointerId);seek(timeAt(e));head.onpointermove=ev=>seek(timeAt(ev));};
+head.onpointerup=head.onpointercancel=e=>{head.onpointermove=null;try{head.releasePointerCapture(e.pointerId)}catch(_){}};
 const bar=document.createElement('div');bar.className='tl-tools';
 bar.innerHTML='<button id="tlAdd">＋ Photo/Video yahan jodein</button><input id="tlFile" type="file" accept="image/*,video/*" multiple hidden><button onclick="cutSelectedTimelineRange()">✂ Cut Selection</button><button onclick="splitClip()">Split</button><button onclick="duplicateClip()">⧉ Duplicate</button><button onclick="removeClip()">🗑 Delete</button><strong id="tlTime"></strong>';
 scroll.before(bar);
