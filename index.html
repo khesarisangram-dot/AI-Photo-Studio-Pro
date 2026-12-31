@@ -1317,20 +1317,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
  let foreground;
  if(maskArrays.length>=2){
   foreground=new Float32Array(maskArrays[0].length);
-  for(let i=0;i<foreground.length;i++){
-   let background=0;
-   for(let k=0;k<maskArrays.length;k++)background=Math.max(background,Number(maskArrays[k][i])||0);
-   // MediaPipe multiclass ordering: class 0 is background; remaining
-   // confidence masks are foreground parts. Use their union probability.
-   let remaining=1;
-   for(let k=1;k<maskArrays.length;k++){
-    const v=Math.max(0,Math.min(1,Number(maskArrays[k][i])||0));
-    remaining*=1-v;
-   }
-   foreground[i]=Math.max(0,Math.min(1,1-remaining));
-   // If model masks are logits/one-hot-like, suppress pixels dominated by background.
-   if(background>foreground[i]&&background>0.65)foreground[i]*=0.65;
-  }
+  for(let i=0;i<foreground.length;i++)foreground[i]=1-maskArrays[0][i];
  }else foreground=maskArrays[0];
  const fg=new Float32Array(foreground.length);
  let visiblePixels=0, maxConfidence=0;
@@ -1341,7 +1328,7 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
   // could erase the entire person on lower-confidence mobile inference.
   // Preserve wispy hair while making the outer silhouette cleaner.
   // A narrower confidence transition avoids the soft grey halo seen with the old mask.
-  const v=Math.max(0,Math.min(1,(confidence-0.12)/0.48));
+  const v=Math.max(0,Math.min(1,(confidence-0.2)/0.6));
   const alpha=v*v*(3-2*v);
   fg[i]=alpha;
   if(alpha>0.12)visiblePixels++;
@@ -2481,6 +2468,125 @@ function stopBubbleGame(quiet=false){
  updateBubbleStats();if(!quiet&&E('bubbleStatus'))E('bubbleStatus').textContent='Game stopped. Score: '+bubbleStats.score;
 }
 
+</script>
+<style>
+.video-timeline-shell .timeline-scroll{position:relative;user-select:none}
+.video-timeline-shell .timeline-ruler{position:relative;cursor:pointer;touch-action:none;background:#0e1728;min-width:100%}
+.video-timeline-shell .timeline-ruler span{position:absolute;top:0;height:100%}
+.video-timeline-shell .timeline-track{display:block;padding:8px 0;min-width:0}
+.video-timeline-shell .timeline-track .timeline-track-name{display:none}
+.video-timeline-shell .timeline-track .timeline{display:flex;gap:0;padding:0;border:0;min-height:80px;background:none}
+#videoTimeline .clip{min-width:0;max-width:none;box-sizing:border-box;cursor:grab}
+#videoTimeline .clip.selected{outline:3px solid #fff;outline-offset:-3px}
+.trim{position:absolute;top:0;bottom:0;width:14px;background:#fff;z-index:6;cursor:ew-resize;touch-action:none;display:none}
+.clip.selected .trim{display:block}
+#playhead{position:absolute;top:0;bottom:8px;width:2px;background:#fff;z-index:8;pointer-events:none}
+#playhead:before{content:"";position:absolute;left:-6px;border:7px solid transparent;border-top-color:#fff}
+.tl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+</style><script>
+(()=>{
+const PPS=()=>30*timelineZoom;
+const len=c=>Math.max(.1,(Number(c.end??c.duration)||3)-(Number(c.start)||0));
+const off=i=>clips.slice(0,i).reduce((a,c)=>a+len(c),0);
+const total=()=>off(clips.length);
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');
+const scroll=document.querySelector('.video-timeline-shell .timeline-scroll');
+const ruler=scroll.querySelector('.timeline-ruler'),box=E('videoTimeline');
+const head=document.createElement('div');head.id='playhead';scroll.appendChild(head);
+const bar=document.createElement('div');bar.className='tl-tools';
+bar.innerHTML='<button onclick="splitClip()">✂ Split</button><button onclick="duplicateClip()">⧉ Duplicate</button><button onclick="removeClip()">🗑 Delete</button><strong id="tlTime"></strong>';
+scroll.before(bar);
+let now=0,imgClip=null,imgBegan=0;
+
+renderTimeline=function(){
+ box.innerHTML='';
+ const w=Math.max(scroll.clientWidth,total()*PPS()+80);
+ ruler.style.width=w+'px';box.style.minWidth=w+'px';ruler.innerHTML='';
+ const step=[1,2,5,10,30,60,300].find(s=>s*PPS()>=60)||600;
+ for(let t=0;t*PPS()<w-40;t+=step){const m=document.createElement('span');m.style.left=t*PPS()+'px';m.textContent=fmt(t);ruler.appendChild(m)}
+ if(!clips.length){box.textContent='Upload videos or insert photos to start.';return}
+ clips.forEach((c,i)=>{
+  if(c.type!=='image'&&!c.duration&&!c.probing){c.probing=true;const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{c.duration=v.duration;if(c.end==null)c.end=v.duration;renderTimeline()};v.src=c.url}
+  const d=document.createElement('div');d.className='clip '+(c.type==='image'?'photo ':'')+(i===selected?'selected':'');
+  d.style.cssText='position:relative;overflow:hidden;flex:0 0 auto;width:'+len(c)*PPS()+'px';
+  const film=document.createElement('div');film.className='clip-filmstrip';
+  const frames=c.type==='image'?Array(Math.ceil(len(c)*PPS()/100)).fill(c.url):c.thumbFrames;
+  (frames||[]).forEach(u=>{const im=new Image();im.src=u;im.draggable=false;film.appendChild(im)});
+  if(!frames&&!c.loadingThumbs){c.loadingThumbs=true;makeClipThumbnails(c).then(f=>{c.thumbFrames=f;c.loadingThumbs=false;renderTimeline()})}
+  const o=document.createElement('div');o.className='clip-overlay';o.style.background='linear-gradient(#0008,transparent 60%)';o.style.justifyContent='flex-start';
+  const n=document.createElement('span');n.className='clip-filename';n.textContent=c.name+' · '+len(c).toFixed(1)+'s';o.appendChild(n);
+  d.append(film,o);
+  d.onclick=e=>{if(e.target.className!=='trim')seek(timeAt(e))};
+  d.draggable=true;
+  d.ondragstart=e=>e.dataTransfer.setData('text/plain',i);
+  d.ondragover=e=>e.preventDefault();
+  d.ondrop=e=>{e.preventDefault();const f=Number(e.dataTransfer.getData('text/plain'));if(clips[f]&&f!==i){clips.splice(i,0,clips.splice(f,1)[0]);renderTimeline();selectClip(i)}};
+  ['left','right'].forEach(side=>{
+   if(side==='left'&&c.type==='image')return;
+   const h=document.createElement('div');h.className='trim';h.style[side]='0';
+   h.onpointerdown=e=>{
+    e.preventDefault();e.stopPropagation();pauseTimeline();d.draggable=false;
+    const x=e.clientX,s0=Number(c.start)||0,e0=s0+len(c);h.setPointerCapture(e.pointerId);
+    h.onpointermove=ev=>{const dt=(ev.clientX-x)/PPS();
+     if(side==='left')c.start=Math.max(0,Math.min(e0-.2,s0+dt));
+     else{c.end=Math.max(s0+.2,Math.min(c.type==='image'?60:c.duration,e0+dt));if(c.type==='image')c.duration=c.end}
+     d.style.width=len(c)*PPS()+'px';n.textContent=c.name+' · '+len(c).toFixed(1)+'s';};
+    h.onpointerup=h.onpointercancel=()=>{delete c.thumbFrames;renderTimeline();selectClip(i)};
+   };
+   d.appendChild(h);
+  });
+  box.appendChild(d);
+ });
+};
+const timeAt=e=>Math.max(0,Math.min(total(),(e.clientX-ruler.getBoundingClientRect().left)/PPS()));
+function seek(t){
+ if(!clips.length)return;pauseTimeline();now=t;
+ let i=0;while(i<clips.length-1&&t>=off(i+1))i++;
+ const c=clips[i],at=(Number(c.start)||0)+t-off(i);
+ if(i!==selected||!E('videoStill')&&c.type==='image'||c.type!=='image'&&vp.src!==c.url){
+  selectClip(i);
+  if(c.type!=='image')vp.addEventListener('loadedmetadata',()=>setTimeout(()=>vp.currentTime=at),{once:true});
+ }else if(c.type!=='image')vp.currentTime=at;
+}
+ruler.onpointerdown=e=>{ruler.setPointerCapture(e.pointerId);seek(timeAt(e));ruler.onpointermove=ev=>seek(timeAt(ev))};
+ruler.onpointerup=ruler.onpointercancel=()=>ruler.onpointermove=null;
+splitClip=function(){
+ const c=clips[selected];if(!c)return alert('Pehle clip select karein.');
+ pauseTimeline();const s=Number(c.start)||0,cut=now-off(selected),L=len(c);
+ if(cut<.2||cut>L-.2)return alert('Playhead ko selected clip ke beech mein rakhein.');
+ const img=c.type==='image';
+ const b={...c,start:img?0:s+cut,end:img?L-cut:s+L};c.end=img?cut:s+cut;
+ if(img){b.duration=b.end;c.duration=c.end}
+ delete c.thumbFrames;delete b.thumbFrames;clips.splice(selected+1,0,b);renderTimeline();
+};
+window.duplicateClip=()=>{const c=clips[selected];if(!c)return;clips.splice(selected+1,0,{...c});renderTimeline()};
+// duplicate/split clips share one file URL, so revoke only when the last copy goes
+removeClip=function(){
+ const c=clips[selected];if(!c)return;pauseTimeline();clips.splice(selected,1);
+ if(!clips.some(k=>k.url===c.url))URL.revokeObjectURL(c.url);
+ selected=Math.min(selected,clips.length-1);now=Math.min(now,total());
+ const still=E('videoStill');if(still)still.remove();
+ if(selected>=0)selectClip(selected);else{vp.removeAttribute('src');vp.load();renderTimeline()}
+};
+(function tick(){
+ const c=clips[selected];
+ if(c&&playing){
+  if(c.type==='image'){if(imgClip!==c){imgClip=c;imgBegan=performance.now()}now=off(selected)+Math.min(len(c),(performance.now()-imgBegan)/1000*(Number(E('videoSpeed').value)||1))}
+  else{imgClip=null;if(vp.src===c.url&&vp.readyState>1)now=off(selected)+Math.max(0,Math.min(len(c),vp.currentTime-(Number(c.start)||0)))}
+ }else imgClip=null;
+ head.style.left=now*PPS()+'px';E('tlTime').textContent=fmt(now)+' / '+fmt(total());
+ requestAnimationFrame(tick);
+})();
+// "Remove Background Again" now restarts from the original photo
+let original=null,made=null;const run=makePhotoCutout;
+removeBackground=async function(){
+ if(!photo)return status('Upload a photo first.');
+ if(photoCutout&&photo===made&&original){photo=original;photoCutout=false}
+ const before=photo;
+ if(await run()){if(photo!==before){original=before;made=photo}status('AI background removed. Ab gallery se naya background choose karein.')}
+};
+renderTimeline();
+})();
 </script>
 </body>
 </html>
