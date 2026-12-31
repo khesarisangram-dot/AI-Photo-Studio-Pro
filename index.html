@@ -2605,13 +2605,30 @@ function seek(t){
 ruler.onpointerdown=e=>{ruler.setPointerCapture(e.pointerId);seek(timeAt(e));ruler.onpointermove=ev=>seek(timeAt(ev))};
 ruler.onpointerup=ruler.onpointercancel=()=>ruler.onpointermove=null;
 splitClip=function(){
- const c=clips[selected];if(!c)return alert('Pehle clip select karein.');
- pauseTimeline();const s=Number(c.start)||0,cut=now-off(selected),L=len(c);
- if(cut<.2||cut>L-.2)return alert('Playhead ko selected clip ke beech mein rakhein.');
+ const c=clips[selected];if(!c)return alert('Pehle timeline mein video/photo clip select karein.');
+ pauseTimeline();
+ const s=Number(c.start)||0, L=len(c);
+ // Use the timeline playhead, not the preview video's stale currentTime.
+ let cut=Number(now)-off(selected);
+ if(!Number.isFinite(cut)||cut<0)cut=0;
+ if(c.type!=='image'&&vp&&vp.src===c.url&&Number.isFinite(vp.currentTime)){
+   const videoCut=vp.currentTime-s;
+   if(cut<.05&&videoCut>.05)cut=videoCut;
+ }
+ if(cut<.15||cut>L-.15){
+   return alert('Playhead ko selected clip ke beech mein rakhein. Timeline ruler ya clip par click karke cut position set karein.');
+ }
  const img=c.type==='image';
- const b={...c,start:img?0:s+cut,end:img?L-cut:s+L};c.end=img?cut:s+cut;
- if(img){b.duration=b.end;c.duration=c.end}
- delete c.thumbFrames;delete b.thumbFrames;clips.splice(selected+1,0,b);renderTimeline();
+ const firstLen=cut, secondLen=L-cut;
+ const b={...c,start:img?0:s+firstLen,end:img?secondLen:s+L};
+ c.end=img?firstLen:s+firstLen;
+ if(img){c.duration=firstLen;b.duration=secondLen;}
+ delete c.thumbFrames;delete b.thumbFrames;
+ clips.splice(selected+1,0,b);
+ now=off(selected)+firstLen;
+ renderTimeline();
+ selectClip(selected);
+ E('videoStatus').textContent='Clip playhead par split ho gaya. Ab dono parts alag select, move ya delete kar sakte hain.';
 };
 window.duplicateClip=()=>{const c=clips[selected];if(!c)return;clips.splice(selected+1,0,{...c});renderTimeline()};
 // duplicate/split clips share one file URL, so revoke only when the last copy goes
@@ -2661,7 +2678,15 @@ async function generateVillageTransformation(){
   const {InferenceClient}=await import('https://cdn.jsdelivr.net/npm/@huggingface/inference@latest/+esm');
   const client=new InferenceClient(token);
   // The image is sent as a blob directly; model receives image + instruction for image-text-to-image.
-  const resultBlob=await client.imageTextToImage({provider:'fal-ai',model:'black-forest-labs/FLUX.2-dev',inputs:file,parameters:{prompt:prompt,negative_prompt:negative,num_inference_steps:28}});
+  // imageTextToImage expects the prompt as a top-level field (not inside parameters).
+  // Keep the avoid-list in the prompt for provider compatibility.
+  const fullPrompt = negative ? prompt + '\n\nAvoid these elements: ' + negative : prompt;
+  const resultBlob=await client.imageTextToImage({
+   provider:'fal-ai',
+   model:'black-forest-labs/FLUX.2-dev',
+   inputs:file,
+   prompt:fullPrompt
+  });
   if(!(resultBlob instanceof Blob)||!resultBlob.size)throw new Error('AI provider ne valid image output nahi diya.');
   if(villageResultUrl)URL.revokeObjectURL(villageResultUrl);
   villageResultUrl=URL.createObjectURL(resultBlob);
@@ -2670,7 +2695,7 @@ async function generateVillageTransformation(){
  }catch(err){
   console.error('Village AI transformation failed:',err);
   const msg=String(err&&err.message||err);
-  status.textContent='AI generation failed: '+msg+'. Token permission/credits, provider model availability, image size, aur internet check karein.';
+  status.textContent='AI generation failed: '+msg+'. Check: HF token with Inference Providers permission, available credits/provider access, internet connection, and try a JPG/PNG photo under 10 MB.';
  }finally{btn.disabled=false;btn.textContent='✨ Generate AI Transformation'}
 }
 </script>
