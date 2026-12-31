@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-photo-studio-pwa-v6-templates";
+const CACHE_NAME = "ai-photo-studio-background-sharp-v3";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"];
 
 self.addEventListener("install", event => {

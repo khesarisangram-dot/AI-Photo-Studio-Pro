@@ -22,3 +22,9 @@ Install/update:
 2. Extract this ZIP and upload/replace the project files while keeping the folder structure.
 3. Commit/publish the changes.
 4. Refresh the site. If the old version remains cached, close the PWA/browser tab and reopen it, or clear the site's cached data once.
+
+Background clarity correction (this update):
+- Improved the existing ten requested background images with mild sharpening, contrast and color correction.
+- Removed the baked-in title strip from the affected garden/temple/wedding image files while preserving their original filenames and template links.
+- No new background designs were added and no template names were changed.
+- Sharpening can improve edge clarity but cannot recreate detail that was never present in a source image.
