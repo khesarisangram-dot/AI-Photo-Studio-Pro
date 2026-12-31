@@ -610,6 +610,28 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="panel"><h3>Photo Colorization</h3><p>AI model/backend connection required.</p></div>
 </div>
 </div>
+<div class="panel" id="villageTransformPanel" style="margin-top:14px;border:1px solid #8a6cff;background:linear-gradient(135deg,#121b2d,#21162d)">
+<h2>🌙 AI Image Transformation — Village Bonfire Template</h2>
+<p>Portrait upload karke AI se reference-style scene banayein. Ye overlay nahi hai; Hugging Face inference model uploaded photo ko image-to-image transform karega.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start">
+<div>
+<label for="villagePortraitUpload">1) Upload portrait photo</label>
+<input id="villagePortraitUpload" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%">
+<img id="villagePortraitPreview" alt="Uploaded portrait preview" style="display:none;max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:8px;border:1px solid #52627d">
+<label for="villageHFToken" style="margin-top:12px">2) Hugging Face access token (Inference Providers)</label>
+<input id="villageHFToken" type="password" autocomplete="off" placeholder="hf_..." style="width:100%">
+<p style="font-size:12px;color:#b9c7df">Token browser me sirf request ke liye use hoga; app me save nahi hota. Is ZIP/GitHub me token kabhi hardcode mat karein. Inference credits/provider charges may apply.</p>
+</div>
+<div>
+<label for="villagePrompt">3) Scene prompt (editable)</label>
+<textarea id="villagePrompt" rows="9" style="width:100%;box-sizing:border-box">Transform the uploaded portrait into a highly photorealistic cinematic full-body photograph of the SAME person sitting naturally on a traditional woven Indian village charpai at night. The person is seated with a relaxed side-facing three-quarter pose, hands resting naturally on the lap/knee, legs comfortably forward, wearing a rich brown casual leather/fabric jacket, blue jeans, and black sandals. A vivid but realistic bonfire burns in the foreground in front of the charpai, warm firelight illuminates the face and clothing. Authentic rural Indian village at night, dark rustic trees, mud courtyard, subtle distant village ambience, realistic embers and smoke, cinematic warm-orange firelight mixed with cool moonlit shadows, natural skin texture, detailed eyes, realistic anatomy, lifelike hands and feet, sharp facial details, professional DSLR photography, natural depth of field, high quality, 4K photo realism. Preserve the uploaded person's facial identity, facial structure, complexion, eyes and distinctive features as closely as possible. Do not turn into illustration or CGI.</textarea>
+<label for="villageNegativePrompt" style="margin-top:10px">Avoid</label>
+<textarea id="villageNegativePrompt" rows="3" style="width:100%;box-sizing:border-box">cartoon, anime, painting, CGI, plastic skin, face mismatch, different person, blurry face, extra fingers, malformed hands, extra limbs, bad anatomy, duplicate person, unnatural eyes, over-smoothed skin, watermark, text, low resolution</textarea>
+</div></div>
+<button id="villageGenerateBtn" type="button" onclick="generateVillageTransformation()" style="margin-top:12px;background:linear-gradient(135deg,#e87925,#9b36d1);font-size:16px;padding:12px 18px">✨ Generate AI Transformation</button>
+<p id="villageTransformStatus" role="status" style="margin-top:10px">Upload photo and enter your HF token to start.</p>
+<div id="villageResultWrap" style="display:none;margin-top:12px"><h3>Generated result</h3><img id="villageTransformResult" alt="AI transformed village bonfire portrait" style="max-width:100%;max-height:680px;object-fit:contain;border-radius:12px;border:1px solid #52627d"><p><a id="villageDownloadResult" download="ai-village-bonfire-transformation.png" style="display:inline-block;padding:10px 14px;background:#3b82f6;color:#fff;border-radius:9px;font-weight:bold">⬇ Download Result</a></p></div>
+</div>
 </section>
 
 <!-- PASSPORT -->
@@ -2619,6 +2641,38 @@ removeBackground=async function(){
 };
 renderTimeline();
 })();
+
+// Real AI image-to-image village bonfire transformation (HF Inference Providers).
+let villageInputFile=null, villagePreviewUrl=null, villageResultUrl=null;
+E('villagePortraitUpload').addEventListener('change',function(){
+ const f=this.files&&this.files[0]; villageInputFile=f||null;
+ const img=E('villagePortraitPreview');
+ if(villagePreviewUrl)URL.revokeObjectURL(villagePreviewUrl);
+ if(f){villagePreviewUrl=URL.createObjectURL(f);img.src=villagePreviewUrl;img.style.display='block';E('villageTransformStatus').textContent='Portrait loaded. HF token daal kar Generate dabayein.'}
+ else{img.removeAttribute('src');img.style.display='none'}
+});
+async function generateVillageTransformation(){
+ const file=villageInputFile,token=E('villageHFToken').value.trim(),prompt=E('villagePrompt').value.trim(),negative=E('villageNegativePrompt').value.trim(),btn=E('villageGenerateBtn'),status=E('villageTransformStatus');
+ if(!file){status.textContent='Pehle portrait photo upload karein.';return}
+ if(!token){status.textContent='Hugging Face Inference Providers token required hai. hf.co/settings/tokens par fine-grained token banayein.';return}
+ if(!prompt){status.textContent='Scene prompt khali nahi hona chahiye.';return}
+ btn.disabled=true;btn.textContent='⏳ AI image generate ho rahi hai…';status.textContent='AI request start hui. Kuch minute lag sakte hain; tab tak page close na karein.';
+ try{
+  const {InferenceClient}=await import('https://cdn.jsdelivr.net/npm/@huggingface/inference@latest/+esm');
+  const client=new InferenceClient(token);
+  // The image is sent as a blob directly; model receives image + instruction for image-text-to-image.
+  const resultBlob=await client.imageTextToImage({provider:'fal-ai',model:'black-forest-labs/FLUX.2-dev',inputs:file,parameters:{prompt:prompt,negative_prompt:negative,num_inference_steps:28}});
+  if(!(resultBlob instanceof Blob)||!resultBlob.size)throw new Error('AI provider ne valid image output nahi diya.');
+  if(villageResultUrl)URL.revokeObjectURL(villageResultUrl);
+  villageResultUrl=URL.createObjectURL(resultBlob);
+  E('villageTransformResult').src=villageResultUrl;E('villageDownloadResult').href=villageResultUrl;
+  E('villageResultWrap').style.display='block';status.textContent='AI transformation complete! Result generated. Face identity AI se close preserve karne ki koshish hui hai, lekin exact match guaranteed nahi hota.';
+ }catch(err){
+  console.error('Village AI transformation failed:',err);
+  const msg=String(err&&err.message||err);
+  status.textContent='AI generation failed: '+msg+'. Token permission/credits, provider model availability, image size, aur internet check karein.';
+ }finally{btn.disabled=false;btn.textContent='✨ Generate AI Transformation'}
+}
 </script>
 </body>
 </html>
