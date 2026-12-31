@@ -2494,8 +2494,24 @@ const scroll=document.querySelector('.video-timeline-shell .timeline-scroll');
 const ruler=scroll.querySelector('.timeline-ruler'),box=E('videoTimeline');
 const head=document.createElement('div');head.id='playhead';scroll.appendChild(head);
 const bar=document.createElement('div');bar.className='tl-tools';
-bar.innerHTML='<button onclick="splitClip()">✂ Split</button><button onclick="duplicateClip()">⧉ Duplicate</button><button onclick="removeClip()">🗑 Delete</button><strong id="tlTime"></strong>';
+bar.innerHTML='<button id="tlAdd">＋ Photo/Video yahan jodein</button><input id="tlFile" type="file" accept="image/*,video/*" multiple hidden><button onclick="cutSelectedTimelineRange()">✂ Cut Selection</button><button onclick="splitClip()">Split</button><button onclick="duplicateClip()">⧉ Duplicate</button><button onclick="removeClip()">🗑 Delete</button><strong id="tlTime"></strong>';
 scroll.before(bar);
+E('tlAdd').onclick=()=>E('tlFile').click();
+E('tlFile').onchange=e=>{insertMediaFiles(e.target.files);e.target.value=''};
+insertMediaFiles=function(files){
+ const items=[...files].map(makeMediaClip);if(!items.length)return;
+ pauseTimeline();timelineRange=null;
+ let i=0;while(i<clips.length&&now>=off(i)+len(clips[i])-.2)i++;
+ const c=clips[i],cut=c?now-off(i):0;
+ if(c&&cut>.2){
+  const img=c.type==='image',s0=Number(c.start)||0,L=len(c);
+  const b={...c,start:img?0:s0+cut,end:img?L-cut:s0+L};c.end=img?cut:s0+cut;
+  if(img){b.duration=b.end;c.duration=c.end}
+  delete c.thumbFrames;delete b.thumbFrames;clips.splice(++i,0,b);
+ }
+ clips.splice(i,0,...items);now=off(i);renderTimeline();selectClip(i);
+ E('videoStatus').textContent=items.length+' media playhead wali jagah par jud gaya.';
+};
 let now=0,imgClip=null,imgBegan=0;
 
 renderTimeline=function(){
@@ -2516,9 +2532,22 @@ renderTimeline=function(){
   const o=document.createElement('div');o.className='clip-overlay';o.style.background='linear-gradient(#0008,transparent 60%)';o.style.justifyContent='flex-start';
   const n=document.createElement('span');n.className='clip-filename';n.textContent=c.name+' · '+len(c).toFixed(1)+'s';o.appendChild(n);
   d.append(film,o);
-  d.onclick=e=>{if(e.target.className!=='trim')seek(timeAt(e))};
-  d.draggable=true;
-  d.ondragstart=e=>e.dataTransfer.setData('text/plain',i);
+  const g=document.createElement('span');g.className='clip-grip';g.textContent='⠿';g.style.top='auto';g.style.bottom='4px';g.style.right='18px';g.draggable=true;g.title='Kheench kar order badlein';
+  g.ondragstart=e=>e.dataTransfer.setData('text/plain',i);
+  d.appendChild(g);
+  d.style.cursor='crosshair';d.style.touchAction='none';
+  d.onpointerdown=e=>{
+   if(e.button!==0||e.target===g||e.target.className==='trim')return;
+   e.preventDefault();pauseTimeline();timelineRange=null;d.setPointerCapture(e.pointerId);
+   box.querySelectorAll('.range-selecting').forEach(n=>n.classList.remove('range-selecting'));
+   const r=d.getBoundingClientRect(),pos=ev=>Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),a=pos(e);
+   let lo=a,hi=a;
+   d.onpointermove=ev=>{const p=pos(ev);lo=Math.min(a,p);hi=Math.max(a,p);d.style.setProperty('--sel-a',lo*100+'%');d.style.setProperty('--sel-b',hi*100+'%');d.classList.toggle('range-selecting',(hi-lo)*r.width>5)};
+   d.onpointercancel=()=>{d.onpointermove=null;d.classList.remove('range-selecting')};
+   d.onpointerup=ev=>{d.onpointermove=null;
+    if((hi-lo)*r.width>5){const s0=Number(c.start)||0,L=len(c);timelineRange={index:i,start:s0+lo*L,end:s0+hi*L};E('videoStatus').textContent='Hissa select ho gaya. "Cut Selection" ya Ctrl+X dabayein.'}
+    else seek(timeAt(ev))};
+  };
   d.ondragover=e=>e.preventDefault();
   d.ondrop=e=>{e.preventDefault();const f=Number(e.dataTransfer.getData('text/plain'));if(clips[f]&&f!==i){clips.splice(i,0,clips.splice(f,1)[0]);renderTimeline();selectClip(i)}};
   ['left','right'].forEach(side=>{
