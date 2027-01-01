@@ -672,6 +672,28 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <textarea id="villageNegativePrompt" rows="3" style="width:100%;box-sizing:border-box">cartoon, anime, painting, CGI, plastic skin, face mismatch, different person, blurry face, extra fingers, malformed hands, extra limbs, bad anatomy, duplicate person, unnatural eyes, over-smoothed skin, watermark, text, low resolution</textarea>
 </div></div>
 <button id="villageGenerateBtn" type="button" onclick="generateVillageTransformation()" style="margin-top:12px;background:linear-gradient(135deg,#e87925,#9b36d1);font-size:16px;padding:12px 18px">✨ Generate AI Transformation</button>
+<div id="freeTransformPanel" style="margin-top:16px;padding:16px;border:1px solid #22c55e;border-radius:14px;background:linear-gradient(135deg,#10251d,#132b39)">
+ <h3 style="margin-top:0">🆓 Free AI Transformation (shared demo)</h3>
+ <p>Hugging Face Inference credits ke bina public demo try karein. Ye shared ZeroGPU Space hai; queue, temporary limits, sign-in ya availability change ho sakti hai. Result demo se download karke AI Photo Studio mein dobara upload karein.</p>
+ <label for="freeScenePreset">Choose realistic scene</label>
+ <select id="freeScenePreset" style="width:100%;padding:10px;margin:7px 0 10px">
+  <option value="wedding">Real Indian Wedding Stage</option>
+  <option value="rose">Red Rose Garden</option>
+  <option value="purple">Purple Flower Garden</option>
+  <option value="tulip">Real Tulip Garden</option>
+  <option value="lagoon">Blue Lagoon</option>
+  <option value="taj">Taj Mahal Garden</option>
+  <option value="beach">Rocky Beach & Ocean</option>
+  <option value="temple">Temple Garden</option>
+ </select>
+ <textarea id="freeScenePrompt" rows="5" readonly style="width:100%;box-sizing:border-box;padding:10px">Transform the uploaded photo into a photorealistic full-scene portrait. Preserve the same person's identity, face, age, skin tone and recognizable facial features. Place the person naturally in a realistic Indian wedding stage with elegant floral mandap, warm practical lights and detailed decorations. Real DSLR photography, natural skin texture, realistic anatomy and hands, accurate perspective, cinematic but natural lighting. Do not create a cartoon, painting or CGI image.</textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+  <button type="button" id="freeCopyPromptBtn" style="background:#2563eb">📋 Copy scene prompt</button>
+  <button type="button" id="freeOpenSpaceBtn" style="background:#16a34a">🌐 Open free AI demo</button>
+  <a id="freeDownloadOriginal" download="ai-photo-studio-original.png" style="display:none;padding:10px 14px;background:#475569;color:#fff;border-radius:9px;text-decoration:none;font-weight:bold">⬇ Download uploaded photo</a>
+ </div>
+ <p style="font-size:12px;color:#cbd5e1;margin-bottom:0">Steps: upload photo above → copy prompt → open demo → upload same photo there → paste prompt → generate → download result → upload result back into Photo Studio. Public demo availability/limits are controlled by Hugging Face, not this app.</p>
+</div>
 <p id="villageTransformStatus" role="status" style="margin-top:10px">Upload photo and enter your HF token to start.</p>
 <div id="villageResultWrap" style="display:none;margin-top:12px"><h3>Generated result</h3><img id="villageTransformResult" alt="AI transformed village bonfire portrait" style="max-width:100%;max-height:680px;object-fit:contain;border-radius:12px;border:1px solid #52627d"><p><a id="villageDownloadResult" download="ai-village-bonfire-transformation.png" style="display:inline-block;padding:10px 14px;background:#3b82f6;color:#fff;border-radius:9px;font-weight:bold">⬇ Download Result</a></p></div>
 </div>
@@ -2851,6 +2873,25 @@ async function generateVillageTransformation(){
   status.textContent=(/3D Secure|monthly Inference Providers credits|pre-paid credits|billing|payment|402/i.test(msg)?'Hugging Face billing/credits required: account mein payment method verify karein ya available Inference credits check karein. ':'AI generation failed: '+msg+'. ' )+'Check: valid HF token with Inference Providers permission, fal-ai model access, internet connection, and PNG/JPG/WEBP photo under 10 MB.';
  }finally{btn.disabled=false;btn.textContent='✨ Generate AI Transformation'}
 }
+
+// Free shared-demo workflow: no Inference Providers credits are used by this external Space.
+const freeScenePrompts={
+ wedding:'Transform the uploaded photo into a photorealistic full-scene portrait at a luxurious Indian wedding stage with a beautifully decorated floral mandap, marigold and rose arrangements, elegant warm lights, realistic venue depth and natural celebratory atmosphere. Preserve the same person\'s identity, face, age, skin tone and recognizable facial features. Keep realistic body proportions, hands and clothing folds. Professional DSLR photography, natural skin texture, lifelike details, no cartoon, no painting, no CGI.',
+ rose:'Transform the uploaded photo into a photorealistic portrait in a lush real red rose garden, with many natural red roses, green foliage, a winding garden path and soft daylight. Preserve the same person\'s identity, face, age, skin tone and recognizable facial features. Real DSLR photography, natural skin texture, realistic anatomy and hands, no cartoon, no painting, no CGI.',
+ purple:'Transform the uploaded photo into a photorealistic portrait in a vast real purple flower field, dense purple blossoms extending into the distance, natural green leaves and soft golden-hour daylight. Preserve the same person\'s identity and facial features. Real DSLR photography, lifelike skin, realistic anatomy and hands, no illustration or CGI.',
+ tulip:'Transform the uploaded photo into a photorealistic portrait in a real botanical tulip garden with dense rows of natural red, yellow, pink and white tulips, green leaves and a beautiful landscaped background. Preserve the same person\'s identity and facial features. Professional DSLR photo, natural skin texture and anatomy, no cartoon or CGI.',
+ lagoon:'Transform the uploaded photo into a photorealistic tropical blue lagoon scene with crystal-clear turquoise water, natural rocks, lush green tropical plants and bright realistic daylight. Preserve the same person\'s identity and facial features. Realistic DSLR photography, natural anatomy and skin texture, no cartoon or CGI.',
+ taj:'Transform the uploaded photo into a photorealistic portrait in a beautiful landscaped garden with the Taj Mahal clearly visible in the background, realistic Mughal garden paths, fountains and green lawns. Preserve the same person\'s identity and facial features. Natural daylight, professional DSLR photography, realistic anatomy, no cartoon or CGI.',
+ beach:'Transform the uploaded photo into a photorealistic rocky beach scene with ocean waves breaking around natural coastal rocks, distant greenery and sea spray. Preserve the same person\'s identity and facial features. Natural daylight, realistic skin texture, professional DSLR photography, no cartoon or CGI.',
+ temple:'Transform the uploaded photo into a photorealistic portrait in a traditional Indian temple garden with a beautiful stone temple, flowering plants, green trees and peaceful natural daylight. Preserve the same person\'s identity and facial features. Realistic DSLR photography, natural anatomy, no cartoon or CGI.'
+};
+function updateFreeScenePrompt(){const key=E('freeScenePreset')?.value||'wedding';if(E('freeScenePrompt'))E('freeScenePrompt').value=freeScenePrompts[key]||freeScenePrompts.wedding;}
+E('freeScenePreset')?.addEventListener('change',updateFreeScenePrompt);
+E('freeCopyPromptBtn')?.addEventListener('click',async()=>{const value=E('freeScenePrompt').value;try{await navigator.clipboard.writeText(value);E('freeCopyPromptBtn').textContent='✓ Prompt copied';}catch(e){E('freeScenePrompt').focus();E('freeScenePrompt').select();try{document.execCommand('copy');E('freeCopyPromptBtn').textContent='✓ Prompt copied';}catch(_){E('freeCopyPromptBtn').textContent='Select and copy prompt';}}});
+E('freeOpenSpaceBtn')?.addEventListener('click',()=>window.open('https://huggingface.co/spaces/black-forest-labs/FLUX.1-Kontext-Dev','_blank','noopener'));
+const freeOriginalLink=E('freeDownloadOriginal');
+E('villagePortraitUpload')?.addEventListener('change',function(){if(!freeOriginalLink)return;const f=this.files&&this.files[0];if(f){freeOriginalLink.href=URL.createObjectURL(f);freeOriginalLink.style.display='inline-block';freeOriginalLink.download=(f.name||'uploaded-photo').replace(/\.[^.]+$/,'')+'-original.'+((f.type==='image/png')?'png':(f.type==='image/webp')?'webp':'jpg');}else{freeOriginalLink.style.display='none';freeOriginalLink.removeAttribute('href');}});
+updateFreeScenePrompt();
 </script>
 </body>
 </html>
