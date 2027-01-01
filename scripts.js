@@ -591,9 +591,7 @@ const bgData=[
 ['Desert Sunset','photo-1509316785289-025f5b846b35'],
 ['Waterfall','photo-1432405972618-c60b0225b8f9'],
 ['River View','photo-1437482078695-73f5ca6c96e2'],
-['Lake Mountain','photo-1501785888041-af3ef285b470'],
 ['Blue Lagoon - Turquoise Cliffs','./background-assets/blue-lagoon.jpg'],
-['Green Hills','photo-1470770841072-f978cf4d019e'],
 ['Wedding Mandap - Floral Canopy','./background-assets/wedding-mandap.jpg'],
 ['Royal Wedding Palace','./background-assets/royal-wedding-palace.jpg'],
 ['Outdoor Mandap - Garden Ceremony','./background-assets/outdoor-mandap.jpg'],
@@ -612,32 +610,15 @@ const bgData=[
 ['Starry Night','photo-1475274047050-1d0c0975c63e'],
 ['Wheat Field','photo-1500382017468-9049fed747ef'],
 ['Tea Garden - Green Plantation','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=90'],
-['Green Farm','photo-1500382017468-9049fed747ef'],
-['Countryside','photo-1500530855697-b586d89ba3ee'],
 ['Wooden Cabin','photo-1449158743715-0a90ebb6d2d8'],
 ['Autumn Leaves','photo-1507371341162-763b5e419408'],
-['Bamboo Forest','photo-1511497584788-876760111969'],
-['Misty Lake','photo-1470770841072-f978cf4d019e'],
-['Tropical Island','photo-1501785888041-af3ef285b470'],
 ['Red Rose Garden - Villa Garden','./background-assets/villa-rose-garden.jpg'],
-['Formal Rose Garden - White Villa','./background-assets/formal-flower-garden.jpg'],
-['Pink Rose Courtyard','./background-assets/pink-flower-garden.jpg'],
-['Palace Flower Garden','./background-assets/villa-rose-garden.jpg'],
 ['Original Villa Rose Garden','./background-assets/original-villa-rose-garden.jpg'],
-['Garden View 2 - Formal Flowers','./background-assets/formal-flower-garden.jpg'],
-['Flower Arch - Garden Wedding','./background-assets/wedding-mandap.jpg'],
-['Golden Sunset','photo-1472120435266-53107fd0c44a']
 ,['Half Moon 3 - Moonlit Sky','https://images.unsplash.com/photo-1712845493465-47acc41c46d3?auto=format&fit=crop&w=2400&q=95']
 ,['Half Moon 4 - Crescent Moon','https://images.unsplash.com/photo-1719074124029-6474e6a3452e?auto=format&fit=crop&w=2400&q=95']
 ,['Temple Garden - Green Courtyard','./background-assets/temple-garden.jpg'],
-['Pink Garden HD','./background-assets/pink-flower-garden.jpg'],
-['Blue Lagoon HD','./background-assets/blue-lagoon.jpg'],
-['Royal Wedding Place HD','./background-assets/royal-wedding-palace.jpg'],
-['Temple Garden HD','./background-assets/temple-garden.jpg'],
-['Flower Arch Garden HD','./background-assets/outdoor-mandap.jpg']
 
 ];
-
 bgData.forEach(([name,id])=>{
 let url=id.startsWith('data:image/')||/^https?:\/\//i.test(id)||id.startsWith('./')?id:`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=95`;
 let b=document.createElement('button');b.className='bg';
