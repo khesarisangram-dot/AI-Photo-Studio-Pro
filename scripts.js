@@ -609,7 +609,7 @@ const bgData=[
 ['Royal Palace','photo-1518709268805-4e9042af9f23'],
 ['Snow Village','photo-1517299321609-52687d1bc55a'],
 ['Night City','photo-1519608487953-e999c86e7455'],
-['Starry Night','photo-1475274047050-1d0c0975c63e'],
+['Starry Night','./background-assets/starry-night-moon.svg'],
 ['Wheat Field','photo-1500382017468-9049fed747ef'],
 ['Tea Garden - Green Plantation','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=90'],
 ['Green Farm','photo-1500382017468-9049fed747ef'],
