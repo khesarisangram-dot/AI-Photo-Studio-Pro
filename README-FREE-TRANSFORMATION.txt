@@ -1,19 +1,23 @@
-AI Photo Studio - Free AI Transformation option
+AI PHOTO STUDIO — AUTOMATIC FREE TRANSFORMATION
 
-The existing Hugging Face Inference Providers transformation remains available and still requires provider credits.
-A separate Free AI Transformation (shared demo) panel has been added.
+WHAT CHANGED
+- Replaced the manual external demo flow with an automatic Gradio API connection.
+- The selected photo is sent directly from AI Photo Studio to your own Hugging Face ZeroGPU Space.
+- The generated image returns automatically into the same page for preview/download.
+- Old project files/features are retained.
 
-How to use:
-1. Open AI Photo Studio > AI Photo Tools > AI Image Transformation.
-2. Upload a PNG/JPG/WEBP photo in the existing upload field.
-3. In the Free AI Transformation panel, choose a scene and click Copy scene prompt.
-4. Click Open free AI demo. This opens the public FLUX.1 Kontext Space hosted by Hugging Face.
-5. Upload the same photo in that Space, paste the copied prompt, and run the generation.
-6. Download the generated image from the Space and upload it into AI Photo Studio for further editing.
+ONE-TIME SETUP REQUIRED
+1. Open https://huggingface.co/new-space
+2. Create a PUBLIC Space, choose Gradio SDK, and select ZeroGPU hardware (legacy name: zero-a10g). Free personal accounts may only host ZeroGPU after meeting Hugging Face account eligibility requirements.
+3. Upload the three files from the hf-space folder: app.py, requirements.txt, README.md.
+4. Wait until the Space status becomes Running.
+5. Open the running app and copy its direct app URL ending in .hf.space (not the huggingface.co/spaces repository page). Use that URL in AI Photo Studio.
+6. Create a Hugging Face fine-grained token with read access to your Space/repositories. This is NOT an Inference Providers token and does not require adding Inference credits. Keep it private; enter it only into your own Studio page.
+7. In AI Photo Studio, upload photo, select scene, paste the Space URL and token, then click Generate AI Transformation.
 
-Important:
-- This is a public shared demo, not an unlimited guaranteed-free API.
-- Hugging Face may apply queueing, sign-in, usage limits, availability changes, or terms.
-- The app does not send your photo to the demo automatically; you upload it directly to Hugging Face.
-- No Hugging Face token or Inference Provider credits are needed for this external demo path when the Space allows public use.
-- Face identity preservation is not guaranteed by any generative image model.
+IMPORTANT LIMITS
+- Free ZeroGPU has a daily quota and queue; Hugging Face currently documents 5 minutes/day for authenticated free users. Hosting eligibility may require a verified account older than 30 days. This is not unlimited.
+- First generation can take longer while the model loads.
+- SD-Turbo is a lightweight image-to-image model. It can change clothing/details/face and is not guaranteed to preserve exact identity.
+- If ZeroGPU is unavailable on your account or Space, do not add billing without checking the current HF plan/limits.
+- Never paste your token into GitHub source code or share it in screenshots.

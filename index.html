@@ -654,47 +654,37 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 </div>
 </div>
 <div class="panel" id="villageTransformPanel" style="margin-top:14px;border:1px solid #8a6cff;background:linear-gradient(135deg,#121b2d,#21162d)">
-<h2>🌙 AI Image Transformation — Village Bonfire Template</h2>
+<h2>🌙 AI Image Transformation — Free ZeroGPU</h2>
 <p>Portrait upload karke AI se reference-style scene banayein. Ye overlay nahi hai; Hugging Face inference model uploaded photo ko image-to-image transform karega.</p>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start">
 <div>
 <label for="villagePortraitUpload">1) Upload portrait photo</label>
 <input id="villagePortraitUpload" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%">
 <img id="villagePortraitPreview" alt="Uploaded portrait preview" style="display:none;max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:8px;border:1px solid #52627d">
-<label for="villageHFToken" style="margin-top:12px">2) Hugging Face access token (Inference Providers)</label>
+<label for="villageHFToken" style="margin-top:12px">2) Hugging Face token (your free ZeroGPU Space)</label>
 <input id="villageHFToken" type="password" autocomplete="off" placeholder="hf_..." style="width:100%">
-<p style="font-size:12px;color:#b9c7df">Token browser me sirf request ke liye use hoga; app me save nahi hota. Is ZIP/GitHub me token kabhi hardcode mat karein. Hugging Face Inference Providers permission aur fal-ai credits/billing required ho sakte hain. Photo PNG/JPG/WEBP, max 10 MB.</p>
+<p style="font-size:12px;color:#b9c7df">Token sirf browser session mein request ke liye use hoga; app mein save nahi hota. Fine-grained token mein apne Space ko read/access karne ki permission rakhein. Is token ko public code mein kabhi hardcode mat karein. Photo PNG/JPG/WEBP, max 10 MB.</p>
+<label for="freeSpaceUrl" style="margin-top:12px">3) Your Hugging Face Space URL</label>
+<input id="freeSpaceUrl" type="url" placeholder="https://username-ai-photo-transform.hf.space" style="width:100%">
+<p style="font-size:12px;color:#b9c7df">Pehli baar ZIP ke saath diye gaye hf-space folder ko apne Hugging Face ZeroGPU Space mein upload karna hoga. Uske baad yahan Space URL daalein.</p>
 </div>
 <div>
-<label for="villagePrompt">3) Scene prompt (editable)</label>
+<label for="villagePrompt">4) Scene prompt (editable)</label>
 <textarea id="villagePrompt" rows="9" style="width:100%;box-sizing:border-box">Transform the uploaded portrait into a highly photorealistic cinematic full-body photograph of the SAME person sitting naturally on a traditional woven Indian village charpai at night. The person is seated with a relaxed side-facing three-quarter pose, hands resting naturally on the lap/knee, legs comfortably forward, wearing a rich brown casual leather/fabric jacket, blue jeans, and black sandals. A vivid but realistic bonfire burns in the foreground in front of the charpai, warm firelight illuminates the face and clothing. Authentic rural Indian village at night, dark rustic trees, mud courtyard, subtle distant village ambience, realistic embers and smoke, cinematic warm-orange firelight mixed with cool moonlit shadows, natural skin texture, detailed eyes, realistic anatomy, lifelike hands and feet, sharp facial details, professional DSLR photography, natural depth of field, high quality, 4K photo realism. Preserve the uploaded person's facial identity, facial structure, complexion, eyes and distinctive features as closely as possible. Do not turn into illustration or CGI.</textarea>
 <label for="villageNegativePrompt" style="margin-top:10px">Avoid</label>
 <textarea id="villageNegativePrompt" rows="3" style="width:100%;box-sizing:border-box">cartoon, anime, painting, CGI, plastic skin, face mismatch, different person, blurry face, extra fingers, malformed hands, extra limbs, bad anatomy, duplicate person, unnatural eyes, over-smoothed skin, watermark, text, low resolution</textarea>
 </div></div>
 <button id="villageGenerateBtn" type="button" onclick="generateVillageTransformation()" style="margin-top:12px;background:linear-gradient(135deg,#e87925,#9b36d1);font-size:16px;padding:12px 18px">✨ Generate AI Transformation</button>
 <div id="freeTransformPanel" style="margin-top:16px;padding:16px;border:1px solid #22c55e;border-radius:14px;background:linear-gradient(135deg,#10251d,#132b39)">
- <h3 style="margin-top:0">🆓 Free AI Transformation (shared demo)</h3>
- <p>Hugging Face Inference credits ke bina public demo try karein. Ye shared ZeroGPU Space hai; queue, temporary limits, sign-in ya availability change ho sakti hai. Result demo se download karke AI Photo Studio mein dobara upload karein.</p>
+ <h3 style="margin-top:0">🆓 Automatic Free AI Transformation</h3>
+ <p>Photo isi app se aapke apne Hugging Face ZeroGPU Space par jayegi. Result automatic isi page par wapas aayega—alag demo mein dobara upload nahi karna padega. Free account ki daily GPU limit/queue ho sakti hai.</p>
  <label for="freeScenePreset">Choose realistic scene</label>
  <select id="freeScenePreset" style="width:100%;padding:10px;margin:7px 0 10px">
-  <option value="wedding">Real Indian Wedding Stage</option>
-  <option value="rose">Red Rose Garden</option>
-  <option value="purple">Purple Flower Garden</option>
-  <option value="tulip">Real Tulip Garden</option>
-  <option value="lagoon">Blue Lagoon</option>
-  <option value="taj">Taj Mahal Garden</option>
-  <option value="beach">Rocky Beach & Ocean</option>
-  <option value="temple">Temple Garden</option>
+  <option value="wedding">Real Indian Wedding Stage</option><option value="rose">Red Rose Garden</option><option value="purple">Purple Flower Garden</option><option value="tulip">Real Tulip Garden</option><option value="lagoon">Blue Lagoon</option><option value="taj">Taj Mahal Garden</option><option value="beach">Rocky Beach & Ocean</option><option value="temple">Temple Garden</option>
  </select>
- <textarea id="freeScenePrompt" rows="5" readonly style="width:100%;box-sizing:border-box;padding:10px">Transform the uploaded photo into a photorealistic full-scene portrait. Preserve the same person's identity, face, age, skin tone and recognizable facial features. Place the person naturally in a realistic Indian wedding stage with elegant floral mandap, warm practical lights and detailed decorations. Real DSLR photography, natural skin texture, realistic anatomy and hands, accurate perspective, cinematic but natural lighting. Do not create a cartoon, painting or CGI image.</textarea>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-  <button type="button" id="freeCopyPromptBtn" style="background:#2563eb">📋 Copy scene prompt</button>
-  <button type="button" id="freeOpenSpaceBtn" style="background:#16a34a">🌐 Open free AI demo</button>
-  <a id="freeDownloadOriginal" download="ai-photo-studio-original.png" style="display:none;padding:10px 14px;background:#475569;color:#fff;border-radius:9px;text-decoration:none;font-weight:bold">⬇ Download uploaded photo</a>
- </div>
- <p style="font-size:12px;color:#cbd5e1;margin-bottom:0">Steps: upload photo above → copy prompt → open demo → upload same photo there → paste prompt → generate → download result → upload result back into Photo Studio. Public demo availability/limits are controlled by Hugging Face, not this app.</p>
+ <p style="font-size:12px;color:#cbd5e1;margin-bottom:0">Scene select karne par prompt automatic update hoga. Upar Generate AI Transformation button dabayein. Output neeche preview aur download mein dikhega.</p>
 </div>
-<p id="villageTransformStatus" role="status" style="margin-top:10px">Upload photo and enter your HF token to start.</p>
+<p id="villageTransformStatus" role="status" style="margin-top:10px">Upload photo, enter your ZeroGPU Space URL and read token, then Generate dabayein.</p>
 <div id="villageResultWrap" style="display:none;margin-top:12px"><h3>Generated result</h3><img id="villageTransformResult" alt="AI transformed village bonfire portrait" style="max-width:100%;max-height:680px;object-fit:contain;border-radius:12px;border:1px solid #52627d"><p><a id="villageDownloadResult" download="ai-village-bonfire-transformation.png" style="display:inline-block;padding:10px 14px;background:#3b82f6;color:#fff;border-radius:9px;font-weight:bold">⬇ Download Result</a></p></div>
 </div>
 </section>
@@ -2844,37 +2834,37 @@ E('villagePortraitUpload').addEventListener('change',function(){
  else{img.removeAttribute('src');img.style.display='none'}
 });
 async function generateVillageTransformation(){
- const file=villageInputFile,token=E('villageHFToken').value.trim(),prompt=E('villagePrompt').value.trim(),negative=E('villageNegativePrompt').value.trim(),btn=E('villageGenerateBtn'),status=E('villageTransformStatus');
+ const file=villageInputFile,token=E('villageHFToken').value.trim(),prompt=E('villagePrompt').value.trim(),btn=E('villageGenerateBtn'),status=E('villageTransformStatus');
+ const rawSpace=E('freeSpaceUrl')?.value.trim()||'';
  if(!file){status.textContent='Pehle portrait photo upload karein.';return}
- if(!token){status.textContent='Hugging Face Inference Providers token required hai. hf.co/settings/tokens par fine-grained token banayein.';return}
+ if(!token){status.textContent='Apne Hugging Face account ka read/access token daalein.';return}
+ if(!rawSpace){status.textContent='Pehle apne ZeroGPU Space ka URL daalein. ZIP ke hf-space folder ko Space mein upload karna hoga.';return}
  if(!prompt){status.textContent='Scene prompt khali nahi hona chahiye.';return}
- btn.disabled=true;btn.textContent='⏳ AI image generate ho rahi hai…';status.textContent='AI request start hui. Kuch minute lag sakte hain; tab tak page close na karein.';
+ let spaceUrl;try{spaceUrl=new URL(rawSpace);if(!/huggingface\.co$/.test(spaceUrl.hostname) && !/hf\.space$/.test(spaceUrl.hostname))throw new Error('URL');}catch(_){status.textContent='Valid Hugging Face Space URL daalein.';return}
+ btn.disabled=true;btn.textContent='⏳ Free ZeroGPU par photo transform ho rahi hai…';status.textContent='Space se connect ho rahe hain. Pehli baar model load hone mein waqt lag sakta hai. Page khula rakhein.';
  try{
-  const {InferenceClient}=await import('https://cdn.jsdelivr.net/npm/@huggingface/inference@latest/+esm');
-  const client=new InferenceClient(token);
-  // FLUX.2-dev on fal-ai is registered for the image-to-image task.
-  // Use imageToImage so the provider receives the correct task.
-  // Keep the avoid-list in the prompt for provider compatibility.
-  const fullPrompt = negative ? prompt + '\n\nAvoid these elements: ' + negative : prompt;
-  const resultBlob=await client.imageToImage({
-   provider:'fal-ai',
-   model:'black-forest-labs/FLUX.2-dev',
-   inputs:file,
-   prompt:fullPrompt
-  });
-  if(!(resultBlob instanceof Blob)||!resultBlob.size)throw new Error('AI provider ne valid image output nahi diya.');
+  const {Client}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
+  const app=await Client.connect(spaceUrl.href.replace(/\/$/,''),{token});
+  status.textContent='AI model queue mein hai. Free GPU availability ke hisaab se wait ho sakta hai…';
+  const result=await app.predict('/transform',[file,prompt]);
+  const output=result?.data?.[0];
+  let imageUrl=typeof output==='string'?output:(output?.url||output?.path||'');
+  if(!imageUrl)throw new Error('Space ne image result nahi diya. Space logs aur /transform endpoint check karein.');
+  if(imageUrl.startsWith('/'))imageUrl=spaceUrl.origin+imageUrl;
+  const response=await fetch(imageUrl);if(!response.ok)throw new Error('Generated image download nahi ho payi.');
+  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Space output image format mein nahi hai.');
   if(villageResultUrl)URL.revokeObjectURL(villageResultUrl);
-  villageResultUrl=URL.createObjectURL(resultBlob);
+  villageResultUrl=URL.createObjectURL(blob);
   E('villageTransformResult').src=villageResultUrl;E('villageDownloadResult').href=villageResultUrl;
-  E('villageResultWrap').style.display='block';status.textContent='AI transformation complete! Full image-to-image result ready hai. Face identity preserve karne ki koshish hoti hai, lekin exact match guaranteed nahi hota.';
+  E('villageDownloadResult').download='ai-photo-studio-transformed.png';E('villageResultWrap').style.display='block';
+  status.textContent='Transformation complete! Result isi app mein aa gaya. Face identity aur scene quality model par depend karte hain.';
  }catch(err){
-  console.error('Village AI transformation failed:',err);
-  const msg=String(err&&err.message||err);
-  status.textContent=(/3D Secure|monthly Inference Providers credits|pre-paid credits|billing|payment|402/i.test(msg)?'Hugging Face billing/credits required: account mein payment method verify karein ya available Inference credits check karein. ':'AI generation failed: '+msg+'. ' )+'Check: valid HF token with Inference Providers permission, fal-ai model access, internet connection, and PNG/JPG/WEBP photo under 10 MB.';
+  console.error('Free ZeroGPU transformation failed:',err);
+  let msg=err?.message||String(err);
+  status.textContent='Free AI transformation failed: '+msg+'. Check karein ki aapka Space Running ho, token mein access ho, aur daily ZeroGPU quota available ho.';
  }finally{btn.disabled=false;btn.textContent='✨ Generate AI Transformation'}
 }
 
-// Free shared-demo workflow: no Inference Providers credits are used by this external Space.
 const freeScenePrompts={
  wedding:'Transform the uploaded photo into a photorealistic full-scene portrait at a luxurious Indian wedding stage with a beautifully decorated floral mandap, marigold and rose arrangements, elegant warm lights, realistic venue depth and natural celebratory atmosphere. Preserve the same person\'s identity, face, age, skin tone and recognizable facial features. Keep realistic body proportions, hands and clothing folds. Professional DSLR photography, natural skin texture, lifelike details, no cartoon, no painting, no CGI.',
  rose:'Transform the uploaded photo into a photorealistic portrait in a lush real red rose garden, with many natural red roses, green foliage, a winding garden path and soft daylight. Preserve the same person\'s identity, face, age, skin tone and recognizable facial features. Real DSLR photography, natural skin texture, realistic anatomy and hands, no cartoon, no painting, no CGI.',
@@ -2885,12 +2875,8 @@ const freeScenePrompts={
  beach:'Transform the uploaded photo into a photorealistic rocky beach scene with ocean waves breaking around natural coastal rocks, distant greenery and sea spray. Preserve the same person\'s identity and facial features. Natural daylight, realistic skin texture, professional DSLR photography, no cartoon or CGI.',
  temple:'Transform the uploaded photo into a photorealistic portrait in a traditional Indian temple garden with a beautiful stone temple, flowering plants, green trees and peaceful natural daylight. Preserve the same person\'s identity and facial features. Realistic DSLR photography, natural anatomy, no cartoon or CGI.'
 };
-function updateFreeScenePrompt(){const key=E('freeScenePreset')?.value||'wedding';if(E('freeScenePrompt'))E('freeScenePrompt').value=freeScenePrompts[key]||freeScenePrompts.wedding;}
+function updateFreeScenePrompt(){const key=E('freeScenePreset')?.value||'wedding';if(E('freeScenePrompt'))E('freeScenePrompt').value=freeScenePrompts[key]||freeScenePrompts.wedding;if(E('villagePrompt'))E('villagePrompt').value=freeScenePrompts[key]||freeScenePrompts.wedding;}
 E('freeScenePreset')?.addEventListener('change',updateFreeScenePrompt);
-E('freeCopyPromptBtn')?.addEventListener('click',async()=>{const value=E('freeScenePrompt').value;try{await navigator.clipboard.writeText(value);E('freeCopyPromptBtn').textContent='✓ Prompt copied';}catch(e){E('freeScenePrompt').focus();E('freeScenePrompt').select();try{document.execCommand('copy');E('freeCopyPromptBtn').textContent='✓ Prompt copied';}catch(_){E('freeCopyPromptBtn').textContent='Select and copy prompt';}}});
-E('freeOpenSpaceBtn')?.addEventListener('click',()=>window.open('https://huggingface.co/spaces/black-forest-labs/FLUX.1-Kontext-Dev','_blank','noopener'));
-const freeOriginalLink=E('freeDownloadOriginal');
-E('villagePortraitUpload')?.addEventListener('change',function(){if(!freeOriginalLink)return;const f=this.files&&this.files[0];if(f){freeOriginalLink.href=URL.createObjectURL(f);freeOriginalLink.style.display='inline-block';freeOriginalLink.download=(f.name||'uploaded-photo').replace(/\.[^.]+$/,'')+'-original.'+((f.type==='image/png')?'png':(f.type==='image/webp')?'webp':'jpg');}else{freeOriginalLink.style.display='none';freeOriginalLink.removeAttribute('href');}});
 updateFreeScenePrompt();
 </script>
 </body>
