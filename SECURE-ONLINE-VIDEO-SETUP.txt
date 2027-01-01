@@ -1,0 +1,21 @@
+SECURE ONLINE VIDEO SETUP (Cloudflare Worker)
+
+This update removes the Pixabay API key from the public website frontend.
+You must deploy the included cloudflare-worker.js and add your Pixabay key as a Worker secret.
+
+1. Create/sign in to a Cloudflare account and open Workers & Pages.
+2. Create a Worker. Replace its starter code with cloudflare-worker.js and deploy.
+3. In Worker Settings -> Variables and Secrets, add a secret:
+   Name: PIXABAY_API_KEY
+   Value: your Pixabay API key
+4. (Recommended) Add a variable:
+   Name: ALLOWED_ORIGIN
+   Value: https://khesarisangram-dot.github.io
+   If your actual site uses another domain, enter that exact origin instead.
+5. Copy the deployed Worker URL (for example, https://worker-name.workers.dev).
+6. Open AI Photo Studio -> Video Editor -> Online Real Stock Videos.
+7. Paste the Worker URL into Secure Video API URL and press Load Online Videos.
+
+The Pixabay API key is NOT placed in the website ZIP. Do not paste your secret key into public HTML, GitHub Pages, or a public chat.
+The online clips depend on Pixabay API availability and its terms/limits. Preview should work when a result is returned. Adding a remote clip to the timeline can still be blocked by the provider's cross-origin download policy; if so, use preview or a permitted download source.
+The ZIP itself cannot activate Cloudflare or create the secret on your behalf. Those steps require your Cloudflare/Pixabay accounts.

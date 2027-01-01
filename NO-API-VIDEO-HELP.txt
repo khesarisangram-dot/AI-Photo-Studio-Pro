@@ -1,0 +1,9 @@
+NO-API ONLINE VIDEO BROWSER
+
+This version does not require an API key, Cloudflare Worker, or backend.
+The category buttons open the official Pixabay Videos search page in a new tab.
+Choose a clip there, download it according to the source's current license/terms, then return to AI Photo Studio and use the existing Upload Video control to add it to the editor.
+
+Important limitation:
+Without an API/feed or a maintained curated media library, a website cannot reliably search and stream arbitrary third-party stock videos directly inside its own editor. This no-API version therefore opens the official source search page instead of claiming automatic in-editor preview/timeline import.
+Always check the licence and permitted use for each clip.

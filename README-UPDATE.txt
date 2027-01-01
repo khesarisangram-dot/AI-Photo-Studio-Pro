@@ -1,15 +1,30 @@
-AI Photo Studio – Update Notes
+AI Photo Studio – Complete Update
 
-Changes applied:
-- Removed the complete “🌸 Premium Realistic Photo Templates – HD” panel from Photo Editor, including its template cards and extra spacing. Other Photo Editor galleries remain.
-- Applied mild sharpness, contrast and colour enhancement to the bundled white/purple flower, tulip, blue lagoon, wedding mandap, royal wedding palace, Taj Mahal and temple garden images. Existing filenames and template links are preserved. A zero-byte Royal Palace Estate asset was restored using the bundled Royal Wedding Palace image so the gallery link no longer points to an empty file. Sharpening cannot recreate details missing from the source images.
-- QR Code Scanner displays scanned content and shows an “Open Website” link only for valid HTTP/HTTPS URLs. The user must click the link; other content is not opened automatically. Camera scan and QR image upload remain.
-- The existing Video Editor includes a multi-clip timeline, photo/video insertion, audio track, trim/split/reorder, transitions, text/photo overlay tracks, title presets and browser export. The template gallery uses the eight supplied MP4 clips; it is not a full multi-scene commercial template library.
+Updated from the supplied AI Photo Studio project.
 
-Limitations:
-- Hosted AI image transformation still depends on the configured provider account, token, access and available credits. Local code cannot bypass provider billing.
-- Video export uses browser MediaRecorder; MP4 conversion may require a browser-downloaded FFmpeg module and can be slow on lower-memory devices.
-- Sharpening cannot restore detail absent from a low-resolution or heavily blurred source.
+Included updates:
+- Removed the visible 10-item Water Lily Pond design gallery and the Water Lily Portrait card.
+- Added 10 realistic photo background templates: Flower Field HD, Purple Flower Garden, White Flower Garden, Real Tulip Garden, Royal Wedding Place, Blue Lagoon, Outdoor Mandap, Taj Mahal Garden, Temple Garden HD, and Royal Wedding Palace HD. The included background images are mostly 2000px wide or larger.
+- Added a Clipchamp-inspired video template gallery layout with category filters and search, using the eight MP4 clips already included in the project.
+- Added quick title presets for YouTube Intro, Vlog, News, Gaming, Wedding, and Birthday.
+- Text/photo overlay track chips can be dragged to change start time; the right edge can be dragged to change duration.
+- Added a photo sharpening control (0–2) for mild unsharp-mask sharpening. It cannot restore detail absent from a very blurry/low-resolution original.
+- Updated service-worker cache name so browsers can fetch the new app shell.
 
-Deployment:
-Upload the complete extracted folder structure to the GitHub Pages project and publish. Keep background-assets/, video-templates/, icons/, manifest.webmanifest and sw.js together with index.html.
+Important limitations:
+- The video gallery categories organize the eight supplied stock video clips; this is not a full commercial Clipchamp template library with complete multi-scene licensed sequences.
+- AI image transformation still requires Hugging Face Inference Providers access and available credits. A local code change cannot bypass provider billing.
+- Full-body recovery is not possible when the original uploaded image has already cropped off body parts; that requires generative outpainting.
+- Sharpening improves edge contrast but cannot recreate missing image detail.
+
+Install/update:
+1. Back up the current GitHub Pages project.
+2. Extract this ZIP and upload/replace the project files while keeping the folder structure.
+3. Commit/publish the changes.
+4. Refresh the site. If the old version remains cached, close the PWA/browser tab and reopen it, or clear the site's cached data once.
+
+Background clarity correction (this update):
+- Improved the existing ten requested background images with mild sharpening, contrast and color correction.
+- Removed the baked-in title strip from the affected garden/temple/wedding image files while preserving their original filenames and template links.
+- No new background designs were added and no template names were changed.
+- Sharpening can improve edge clarity but cannot recreate detail that was never present in a source image.
