@@ -663,7 +663,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <img id="villagePortraitPreview" alt="Uploaded portrait preview" style="display:none;max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:8px;border:1px solid #52627d">
 <label for="villageHFToken" style="margin-top:12px">2) Hugging Face access token (Inference Providers)</label>
 <input id="villageHFToken" type="password" autocomplete="off" placeholder="hf_..." style="width:100%">
-<p style="font-size:12px;color:#b9c7df">Token browser me sirf request ke liye use hoga; app me save nahi hota. Is ZIP/GitHub me token kabhi hardcode mat karein. Inference credits/provider charges may apply.</p>
+<p style="font-size:12px;color:#b9c7df">Token browser me sirf request ke liye use hoga; app me save nahi hota. Is ZIP/GitHub me token kabhi hardcode mat karein. Hugging Face Inference Providers permission aur fal-ai credits/billing required ho sakte hain. Photo PNG/JPG/WEBP, max 10 MB.</p>
 </div>
 <div>
 <label for="villagePrompt">3) Scene prompt (editable)</label>
@@ -2818,7 +2818,7 @@ E('villagePortraitUpload').addEventListener('change',function(){
  const f=this.files&&this.files[0]; villageInputFile=f||null;
  const img=E('villagePortraitPreview');
  if(villagePreviewUrl)URL.revokeObjectURL(villagePreviewUrl);
- if(f){villagePreviewUrl=URL.createObjectURL(f);img.src=villagePreviewUrl;img.style.display='block';E('villageTransformStatus').textContent='Portrait loaded. HF token daal kar Generate dabayein.'}
+ if(f){if(!/^image\/(png|jpeg|webp)$/.test(f.type)){villageInputFile=null;this.value='';E('villageTransformStatus').textContent='Please PNG, JPG ya WEBP photo upload karein.';return}if(f.size>10*1024*1024){villageInputFile=null;this.value='';E('villageTransformStatus').textContent='Photo 10 MB se chhoti honi chahiye. Pehle resize/compress karein.';return}villagePreviewUrl=URL.createObjectURL(f);img.src=villagePreviewUrl;img.style.display='block';E('villageTransformStatus').textContent='Portrait loaded. HF token daal kar Generate dabayein.'}
  else{img.removeAttribute('src');img.style.display='none'}
 });
 async function generateVillageTransformation(){
@@ -2830,11 +2830,11 @@ async function generateVillageTransformation(){
  try{
   const {InferenceClient}=await import('https://cdn.jsdelivr.net/npm/@huggingface/inference@latest/+esm');
   const client=new InferenceClient(token);
-  // FLUX.2-dev on fal-ai is registered for the image-to-image task.
-  // Use imageToImage (not imageTextToImage) so the provider receives the correct task.
+  // FLUX.2-dev uses Hugging Face's image-text-to-image task.
+  // Calling imageToImage here sends the request to a different task and can fail.
   // Keep the avoid-list in the prompt for provider compatibility.
   const fullPrompt = negative ? prompt + '\n\nAvoid these elements: ' + negative : prompt;
-  const resultBlob=await client.imageToImage({
+  const resultBlob=await client.imageTextToImage({
    provider:'fal-ai',
    model:'black-forest-labs/FLUX.2-dev',
    inputs:file,
@@ -2844,11 +2844,11 @@ async function generateVillageTransformation(){
   if(villageResultUrl)URL.revokeObjectURL(villageResultUrl);
   villageResultUrl=URL.createObjectURL(resultBlob);
   E('villageTransformResult').src=villageResultUrl;E('villageDownloadResult').href=villageResultUrl;
-  E('villageResultWrap').style.display='block';status.textContent='AI transformation complete! Result generated. Face identity AI se close preserve karne ki koshish hui hai, lekin exact match guaranteed nahi hota.';
+  E('villageResultWrap').style.display='block';status.textContent='AI transformation complete! Full image-to-image result ready hai. Face identity preserve karne ki koshish hoti hai, lekin exact match guaranteed nahi hota.';
  }catch(err){
   console.error('Village AI transformation failed:',err);
   const msg=String(err&&err.message||err);
-  status.textContent=(/3D Secure|monthly Inference Providers credits|pre-paid credits|billing|payment/i.test(msg)?'Hugging Face billing required: account mein payment method verify karein ya prepaid Inference credits kharidein. Is account par available credits ke bina FLUX AI generation nahi chalega. ':'AI generation failed: '+msg+'. ' )+'Check: HF token with Inference Providers permission, provider access, internet connection, and JPG/PNG photo under 10 MB.';
+  status.textContent=(/3D Secure|monthly Inference Providers credits|pre-paid credits|billing|payment|402/i.test(msg)?'Hugging Face billing/credits required: account mein payment method verify karein ya available Inference credits check karein. ':'AI generation failed: '+msg+'. ' )+'Check: valid HF token with Inference Providers permission, fal-ai model access, internet connection, and PNG/JPG/WEBP photo under 10 MB.';
  }finally{btn.disabled=false;btn.textContent='✨ Generate AI Transformation'}
 }
 </script>
