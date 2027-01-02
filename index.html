@@ -1434,21 +1434,54 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
  }else foreground=maskArrays[0];
  const fg=new Float32Array(foreground.length);
  let visiblePixels=0, maxConfidence=0;
- for(let i=0;i<fg.length;i++){
+ const low=0.12+(edgeContractPct/100)*0.22;
+ const high=Math.max(low+0.12,0.78-(edgeSmoothPct/100)*0.16);
+ // First build a soft confidence mask. Keep the model's fine edge detail,
+ // but do not allow unrelated people in the original background to survive.
+ const binary=new Uint8Array(foreground.length);
+ for(let i=0;i<foreground.length;i++){
   const confidence=Number.isFinite(foreground[i])?Math.max(0,Math.min(1,foreground[i])):0;
   if(confidence>maxConfidence)maxConfidence=confidence;
-  // More forgiving foreground threshold: the previous strict threshold
-  // could erase the entire person on lower-confidence mobile inference.
-  // Preserve wispy hair while making the outer silhouette cleaner.
-  // A narrower confidence transition avoids the soft grey halo seen with the old mask.
-  const low=0.12+(edgeContractPct/100)*0.22;
-  const high=Math.max(low+0.12,0.78-(edgeSmoothPct/100)*0.16);
   const v=Math.max(0,Math.min(1,(confidence-low)/(high-low)));
   const smooth=v*v*(3-2*v);
-  const alpha=smooth;
-  fg[i]=alpha;
-  if(alpha>0.12)visiblePixels++;
+  fg[i]=smooth;
+  if(confidence>=Math.max(0.22,low+0.08))binary[i]=1;
  }
+ // Connected-component cleanup: retain only the largest connected foreground
+ // subject. This removes small people/objects that the model mistakenly sees
+ // as foreground in the background (as in the supplied screenshot).
+ const labels=new Int32Array(binary.length);
+ const queue=new Int32Array(binary.length);
+ let label=0, largestLabel=0, largestSize=0;
+ for(let start=0;start<binary.length;start++){
+  if(!binary[start]||labels[start])continue;
+  label++;let head=0,tail=0;queue[tail++]=start;labels[start]=label;
+  while(head<tail){
+   const p=queue[head++], x=p%width, y=(p/width)|0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;
+    if(nx<0||ny<0||nx>=width||ny>=height)continue;
+    const q=ny*width+nx;if(binary[q]&&!labels[q]){labels[q]=label;queue[tail++]=q;}
+   }
+  }
+  if(tail>largestSize){largestSize=tail;largestLabel=label;}
+ }
+ if(largestSize){
+  // A one-pixel neighborhood keeps thin hair/limb edges attached to the
+  // main person while still rejecting distant background detections.
+  const keep=new Uint8Array(binary.length);
+  for(let i=0;i<labels.length;i++)if(labels[i]===largestLabel)keep[i]=1;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+   const i=y*width+x;if(keep[i])continue;
+   let near=false;
+   for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){
+    const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<width&&ny<height&&keep[ny*width+nx]){near=true;break;}
+   }
+   if(!near)fg[i]=0;
+  }
+  for(let i=0;i<fg.length;i++)if(!keep[i]&&labels[i]!==0)fg[i]=0;
+ }
+ for(let i=0;i<fg.length;i++)if(fg[i]>0.12)visiblePixels++;
  const foregroundRatio=visiblePixels/Math.max(1,fg.length);
  // Never replace the uploaded photo with a fully transparent/invalid result.
  if(maxConfidence<0.20||foregroundRatio<0.003||foregroundRatio>0.995){
