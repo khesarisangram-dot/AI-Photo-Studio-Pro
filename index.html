@@ -436,7 +436,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="panel">
 <h3>AI Background Removal</h3>
 <button onclick="removeBackground()">✂ Remove Background Again</button>
-<small>Photo upload karte hi Google AI Edge MediaPipe Selfie Multiclass model background remove karta hai. Pehli baar Google model download hoga; internet aur device speed zaroori hai. Agar Google model load na ho to advanced fallback try hoga.</small>
+<small>Photo upload karte hi Fine Hair & Edge AI matting model background remove karta hai. Pehli baar AI model download hoga; internet aur device speed zaroori hai. Agar advanced model load na ho to Google AI fallback try hoga.</small>
 <div class="panel" style="margin-top:10px"><h4>✨ HD Edge Clean / Hair Refinement</h4>
 <label>Edge softness <span id="edgeFeatherLabel">0.5 px</span></label><input id="edgeFeather" type="range" min="0" max="2.5" step="0.1" value="0.5">
 <label>Edge contract / halo remove <span id="edgeContractLabel">0%</span></label><input id="edgeContract" type="range" min="0" max="35" step="1" value="0">
@@ -1432,24 +1432,26 @@ async function tryModernBackgroundRemoval(inputBlob,onProgress){
 }
 async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
  onProgress(-1,'loading');
- let googleModelError=null;
+ let mattingError=null;
  try{
-  // Primary engine: Google's official MediaPipe Selfie Multiclass model.
-  // The model returns separate confidence masks for background, hair, skin,
-  // clothes and accessories. Keep the largest connected person region below.
+  // Primary engine: higher-quality general-purpose image matting. This is
+  // better suited to fine hair strands and soft portrait edges than the
+  // lightweight selfie segmentation model. It runs in the browser after its
+  // model assets download; no API key is sent or required.
+  onProgress(8,'fine-matting');
+  const highQualityBlob=await tryModernBackgroundRemoval(inputBlob,onProgress);
+  return highQualityBlob;
+ }catch(primaryError){
+  mattingError=primaryError;
+  console.warn('Fine-edge AI matting unavailable; trying Google MediaPipe fallback.',primaryError);
+ }
+ try{
   const segmenter=await getMediaPipeSegmenter();
   onProgress(25,'google-multiclass');
   return await runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress);
- }catch(primaryError){
-  googleModelError=primaryError;
-  console.warn('Google MediaPipe model unavailable; trying matting fallback.',primaryError);
- }
- try{
-  const highQualityBlob=await tryModernBackgroundRemoval(inputBlob,onProgress);
-  return highQualityBlob;
  }catch(fallbackError){
-  console.warn('Advanced matting fallback unavailable.',fallbackError);
-  throw new Error('Google AI load nahi hua aur fallback bhi fail hua: '+(googleModelError?.message||fallbackError?.message||'Unknown error'));
+  console.warn('Google MediaPipe fallback unavailable.',fallbackError);
+  throw new Error('Fine-edge AI aur Google fallback dono load nahi hue: '+(mattingError?.message||fallbackError?.message||'Unknown error'));
  }
 }
 async function runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress){
@@ -1582,7 +1584,7 @@ if(photoCutoutPromise)return photoCutoutPromise;
 photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
-status('Google AI Multiclass model taiyar ho raha hai... pehli baar model download hoga.');
+status('Fine Hair & Edge AI model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
 const originalPhotoBlob=blob;
@@ -1600,9 +1602,9 @@ try{
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
 let shownProgress=0;
 const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
- if(pct<0){status('Google AI Multiclass model load ho raha hai...');return;}
+ if(pct<0){status('Fine Hair & Edge AI model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
- status('Google AI processing: '+shownProgress+'%');
+ status('Fine-edge AI processing: '+shownProgress+'%');
 },originalPhotoBlob);
 status('AI mask ko HD size par refine kar rahe hain...');
 const cutoutUrl=URL.createObjectURL(result);

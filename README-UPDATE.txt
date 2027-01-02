@@ -37,3 +37,10 @@ GOOGLE AI BACKGROUND REMOVER UPDATE (2027-01-02)
 - If Google model loading fails, the existing advanced matting fallback is attempted.
 - First run requires internet to download the Google model and MediaPipe runtime.
 - Actual quality still depends on source photo, lighting, pose, occlusion and device/browser.
+
+
+Fine Hair & Edge AI update (2027-01-02):
+- The browser-based @imgly/background-removal matting engine is now tried first for finer hair and portrait edges.
+- Google MediaPipe Selfie Multiclass is kept as a fallback if the matting engine cannot load.
+- No Pixelcut API key is used and no Pixelcut service is connected. The first run needs internet to download model assets.
+- Licensing check required before public/commercial deployment: @imgly/background-removal is distributed under AGPL-3.0 (check the package's current license and obligations; obtain a commercial license if needed).
