@@ -324,7 +324,7 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
@@ -437,7 +437,7 @@ if(photoCutoutPromise)return photoCutoutPromise;
 photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
-status('Google AI multi-class model taiyar ho raha hai... pehli baar model download hoga.');
+status('HD multi-class AI model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
 const originalPhotoBlob=blob;
@@ -455,7 +455,7 @@ try{
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
 let shownProgress=0;
 const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
- if(pct<0){status('Google AI multi-class model load ho raha hai...');return;}
+ if(pct<0){status('HD multi-class AI model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
  status('AI preparation: '+shownProgress+'%');
 },originalPhotoBlob);

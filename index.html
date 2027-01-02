@@ -1023,9 +1023,10 @@ function drawPoster(){const c=E('posterCanvas'),x=c.getContext('2d'),g=x.createL
 function wrapCanvasText(ctx,text,cx,y,maxWidth,lineHeight){const words=String(text).split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.slice(0,4).forEach((l,i)=>ctx.fillText(l,cx,y+i*lineHeight))}
 function openTranslator(){const t=E('transText').value;if(!t.trim())return alert('Text likhein');const url='https://translate.google.com/?sl='+encodeURIComponent(E('transFrom').value)+'&tl='+encodeURIComponent(E('transTo').value)+'&text='+encodeURIComponent(t)+'&op=translate';window.open(url,'_blank','noopener')}
 async function copyTranslatorText(){try{await navigator.clipboard.writeText(E('transText').value);out('installStatus','Text copied.')}catch(e){alert('Copy permission available nahi hai. Text manually select karein.')}}
-async function startQRScan(){if(!('BarcodeDetector'in window)){out('qrScanResult','Is browser mein native QR scanner supported nahi. Updated Chrome/Edge try karein ya QR image upload karein.');return}try{const detector=new BarcodeDetector({formats:['qr_code']});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=E('qrVideo');v.srcObject=qrStream;await v.play();out('qrScanResult','Camera scanning...');const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect(v);if(codes.length){out('qrScanResult','QR: '+codes[0].rawValue);stopQRScan();return}}catch(e){}qrTimer=setTimeout(scan,500)};scan()}catch(e){out('qrScanResult','Camera permission/error: '+e.message)}}
-function stopQRScan(){if(qrTimer)clearTimeout(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;E('qrVideo').srcObject=null}
-async function scanQRImage(){const f=E('qrImageFile').files[0];if(!f)return;if(!('BarcodeDetector'in window)){out('qrScanResult','Image QR scanning is not supported in this browser. Use camera scan in a supported browser.');return}try{const detector=new BarcodeDetector({formats:['qr_code']}),bmp=await createImageBitmap(f),codes=await detector.detect(bmp);out('qrScanResult',codes.length?'QR: '+codes[0].rawValue:'QR code nahi mila.')}catch(e){out('qrScanResult','Scan failed: '+e.message)}}
+function openScannedQR(raw){const value=String(raw||'').trim();let url;try{url=new URL(value)}catch(e){}if(url&&(url.protocol==='http:'||url.protocol==='https:')){const box=E('qrScanResult');box.innerHTML='Website mil gayi. Opening: <a href="'+safeHTML(url.href)+'" target="_self" rel="noopener">'+safeHTML(url.href)+'</a>';stopQRScan();window.location.assign(url.href);return}E('qrScanResult').textContent='QR text: '+value+' (Ye website URL nahi hai.)'}
+async function startQRScan(){if(!('BarcodeDetector'in window)){out('qrScanResult','Is browser mein QR camera scan supported nahi. Updated Chrome/Edge try karein ya QR image upload karein.');return}try{const detector=new BarcodeDetector({formats:['qr_code']});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=E('qrVideo');v.srcObject=qrStream;await v.play();out('qrScanResult','Camera scanning... QR milte hi website khul jayegi.');const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect(v);if(codes.length){const value=codes[0].rawValue;stopQRScan();openScannedQR(value);return}}catch(e){}qrTimer=setTimeout(scan,400)};scan()}catch(e){out('qrScanResult','Camera permission/error: '+e.message)}}
+function stopQRScan(){if(qrTimer)clearTimeout(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;const v=E('qrVideo');if(v)v.srcObject=null}
+async function scanQRImage(){const f=E('qrImageFile').files[0];if(!f)return;if(!('BarcodeDetector'in window)){out('qrScanResult','Image QR scanning supported nahi. Updated Chrome/Edge try karein.');return}try{const detector=new BarcodeDetector({formats:['qr_code']}),bmp=await createImageBitmap(f),codes=await detector.detect(bmp);if(codes.length)openScannedQR(codes[0].rawValue);else out('qrScanResult','QR code nahi mila.')}catch(e){out('qrScanResult','Scan failed: '+e.message)}}
 function invoiceData(){const q=Math.max(0,Number(E('invQty').value)||0),rate=Math.max(0,Number(E('invRate').value)||0),gst=Math.max(0,Number(E('invGST').value)||0),sub=q*rate,tax=sub*gst/100;return{q,rate,gst,sub,tax,total:sub+tax}}
 function previewInvoice(){const d=invoiceData();E('invoicePreview').innerHTML=`<h2>${safeHTML(E('invBusiness').value||'Business')}</h2><p>Invoice: ${safeHTML(E('invNumber').value)}<br>Customer: ${safeHTML(E('invCustomer').value||'-')}<br>Date: ${new Date().toLocaleDateString('en-IN')}</p><hr><p>${safeHTML(E('invItem').value||'Service')} × ${d.q} @ ₹${d.rate.toFixed(2)}</p><p>Subtotal: ₹${d.sub.toFixed(2)}<br>GST (${d.gst}%): ₹${d.tax.toFixed(2)}</p><h2>Total: ₹${d.total.toFixed(2)}</h2>`}
 function safeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1356,7 +1357,7 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
@@ -1462,7 +1463,7 @@ if(photoCutoutPromise)return photoCutoutPromise;
 photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
-status('Google AI multi-class model taiyar ho raha hai... pehli baar model download hoga.');
+status('HD multi-class AI model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
 const originalPhotoBlob=blob;
@@ -1480,7 +1481,7 @@ try{
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
 let shownProgress=0;
 const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
- if(pct<0){status('Google AI multi-class model load ho raha hai...');return;}
+ if(pct<0){status('HD multi-class AI model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
  status('AI preparation: '+shownProgress+'%');
 },originalPhotoBlob);
