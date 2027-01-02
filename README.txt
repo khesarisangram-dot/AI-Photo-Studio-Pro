@@ -20,3 +20,7 @@ How to use:
 
 Compatibility note:
 Video export uses browser MediaRecorder and may create WebM first; MP4 conversion uses FFmpeg downloaded by the browser. Large files may be slow and need sufficient RAM and free disk/cache space.
+
+
+BACKGROUND REMOVER MODE
+The active remover in index.html is configured to use Google MediaPipe Selfie Multiclass only. It does not call IMG.LY or require an API key. On first use it downloads the MediaPipe runtime/model from Google's public hosting and jsDelivr, so an internet connection is required. Output quality depends on the image and the model; fine hair edges are not guaranteed to match Bria.

@@ -1373,8 +1373,7 @@ if(cropMode)status('Crop selected. Press Apply Crop.');
 else snapshot();
 });
 
-// Higher-quality shared AI remover. Prefer hardware acceleration where supported;
-// retry on CPU if WebGPU is unavailable or the device cannot run it.
+// MediaPipe-only AI background remover. Uses Google's on-device selfie segmentation model.
 // Dedicated MediaPipe selfie person/background segmentation model for human cutouts.
 let mediaPipeModulePromise=null;
 let mediaPipeSegmenterPromise=null;
@@ -1431,29 +1430,13 @@ async function tryModernBackgroundRemoval(inputBlob,onProgress){
  return result;
 }
 async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
- onProgress(-1,'loading');
- let mattingError=null;
- try{
-  // Primary engine: higher-quality general-purpose image matting. This is
-  // better suited to fine hair strands and soft portrait edges than the
-  // lightweight selfie segmentation model. It runs in the browser after its
-  // model assets download; no API key is sent or required.
-  onProgress(8,'fine-matting');
-  const highQualityBlob=await tryModernBackgroundRemoval(inputBlob,onProgress);
-  return highQualityBlob;
- }catch(primaryError){
-  mattingError=primaryError;
-  console.warn('Fine-edge AI matting unavailable; trying Google MediaPipe fallback.',primaryError);
- }
- try{
+  // MediaPipe-only mode: no IMG.LY model and no API key.
+  onProgress(5,'loading-mediapipe');
   const segmenter=await getMediaPipeSegmenter();
   onProgress(25,'google-multiclass');
   return await runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress);
- }catch(fallbackError){
-  console.warn('Google MediaPipe fallback unavailable.',fallbackError);
-  throw new Error('Fine-edge AI aur Google fallback dono load nahi hue: '+(mattingError?.message||fallbackError?.message||'Unknown error'));
- }
 }
+
 async function runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress){
  onProgress(25,'segment');
  const bitmap=await createImageBitmap(inputBlob);
