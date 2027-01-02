@@ -1023,7 +1023,37 @@ function drawPoster(){const c=E('posterCanvas'),x=c.getContext('2d'),g=x.createL
 function wrapCanvasText(ctx,text,cx,y,maxWidth,lineHeight){const words=String(text).split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.slice(0,4).forEach((l,i)=>ctx.fillText(l,cx,y+i*lineHeight))}
 function openTranslator(){const t=E('transText').value;if(!t.trim())return alert('Text likhein');const url='https://translate.google.com/?sl='+encodeURIComponent(E('transFrom').value)+'&tl='+encodeURIComponent(E('transTo').value)+'&text='+encodeURIComponent(t)+'&op=translate';window.open(url,'_blank','noopener')}
 async function copyTranslatorText(){try{await navigator.clipboard.writeText(E('transText').value);out('installStatus','Text copied.')}catch(e){alert('Copy permission available nahi hai. Text manually select karein.')}}
-function openScannedQR(raw){const value=String(raw||'').trim();let url;try{url=new URL(value)}catch(e){}if(url&&(url.protocol==='http:'||url.protocol==='https:')){const box=E('qrScanResult');box.innerHTML='Website mil gayi. Opening: <a href="'+safeHTML(url.href)+'" target="_self" rel="noopener">'+safeHTML(url.href)+'</a>';stopQRScan();window.location.assign(url.href);return}E('qrScanResult').textContent='QR text: '+value+' (Ye website URL nahi hai.)'}
+function openScannedQR(raw){
+ const value=String(raw||'').trim();
+ let url;
+ try{url=new URL(value)}catch(e){}
+ const box=E('qrScanResult');
+ if(url&&(url.protocol==='http:'||url.protocol==='https:')){
+   box.innerHTML='Website QR mil gaya. Opening: <a href="'+safeHTML(url.href)+'" rel="noopener">'+safeHTML(url.href)+'</a>';
+   stopQRScan(); window.location.assign(url.href); return;
+ }
+ if(/^upi:\/\/pay(?:\?|$)/i.test(value)){
+   stopQRScan();
+   let upi; try{upi=new URL(value)}catch(e){}
+   const p=upi?upi.searchParams:new URLSearchParams(value.split('?')[1]||'');
+   const pa=p.get('pa')||''; const pn=p.get('pn')||''; const am=p.get('am')||''; const cu=p.get('cu')||'INR'; const tn=p.get('tn')||'';
+   box.textContent='';
+   const heading=document.createElement('strong'); heading.textContent='UPI Payment QR mil gaya'; box.appendChild(heading);
+   const details=document.createElement('div'); details.style.margin='8px 0';
+   details.textContent=(pn?'Receiver: '+pn+' | ':'')+(pa?'UPI ID: '+pa+' | ':'')+(am?'Amount: '+cu+' '+am+' | ':'')+(tn?'Note: '+tn:''); box.appendChild(details);
+   const btn=document.createElement('button'); btn.type='button'; btn.textContent='Open UPI Payment App'; btn.style.marginTop='8px';
+   btn.addEventListener('click',openUPIPayment); box.appendChild(btn);
+   const hint=document.createElement('small'); hint.style.display='block'; hint.style.marginTop='8px'; hint.textContent='Button dabane par Android ka installed UPI app chooser khulega. App mein details check karke payment khud approve karein.'; box.appendChild(hint);
+   window._studioPendingUPI=value; return;
+ }
+ box.textContent='QR text: '+value+' (Ye website ya supported UPI payment QR nahi hai.)';
+}
+function openUPIPayment(){
+ const value=window._studioPendingUPI;
+ if(!value||!/^upi:\/\/pay(?:\?|$)/i.test(value)){out('qrScanResult','Pehle valid UPI payment QR scan karein.');return;}
+ // Keep the original UPI URI intact so Android can route it to an installed UPI app.
+ window.location.href=value;
+}
 async function startQRScan(){if(!('BarcodeDetector'in window)){out('qrScanResult','Is browser mein QR camera scan supported nahi. Updated Chrome/Edge try karein ya QR image upload karein.');return}try{const detector=new BarcodeDetector({formats:['qr_code']});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=E('qrVideo');v.srcObject=qrStream;await v.play();out('qrScanResult','Camera scanning... QR milte hi website khul jayegi.');const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect(v);if(codes.length){const value=codes[0].rawValue;stopQRScan();openScannedQR(value);return}}catch(e){}qrTimer=setTimeout(scan,400)};scan()}catch(e){out('qrScanResult','Camera permission/error: '+e.message)}}
 function stopQRScan(){if(qrTimer)clearTimeout(qrTimer);qrTimer=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;const v=E('qrVideo');if(v)v.srcObject=null}
 async function scanQRImage(){const f=E('qrImageFile').files[0];if(!f)return;if(!('BarcodeDetector'in window)){out('qrScanResult','Image QR scanning supported nahi. Updated Chrome/Edge try karein.');return}try{const detector=new BarcodeDetector({formats:['qr_code']}),bmp=await createImageBitmap(f),codes=await detector.detect(bmp);if(codes.length)openScannedQR(codes[0].rawValue);else out('qrScanResult','QR code nahi mila.')}catch(e){out('qrScanResult','Scan failed: '+e.message)}}
