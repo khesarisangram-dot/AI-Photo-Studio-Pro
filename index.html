@@ -1404,8 +1404,37 @@ async function getMediaPipeSegmenter(){
  return await mediaPipeSegmenterPromise;
 }
 let edgeFeatherPx=0.5,edgeContractPct=0,edgeSmoothPct=50;
+let imglyBackgroundRemovalModulePromise=null;
+async function tryModernBackgroundRemoval(inputBlob,onProgress){
+ // MODNet-style general portrait matting is more reliable than the lightweight
+ // selfie demo model for hair, backpacks and clothing edges. Requires internet
+ // on first use to download the model; falls back to MediaPipe if unavailable.
+ if(!imglyBackgroundRemovalModulePromise){
+  imglyBackgroundRemovalModulePromise=import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm')
+   .catch(err=>{imglyBackgroundRemovalModulePromise=null;throw err;});
+ }
+ const mod=await imglyBackgroundRemovalModulePromise;
+ const removeBgAI=mod.removeBackground||mod.default;
+ if(typeof removeBgAI!=='function')throw new Error('AI matting module unavailable');
+ const result=await removeBgAI(inputBlob,{
+  model:'medium',
+  output:{format:'image/png',quality:1},
+  progress:(key,current,total)=>{
+   if(total>0)onProgress(Math.min(90,Math.round(current/total*90)),'ai-matting');
+  }
+ });
+ if(!(result instanceof Blob)||!result.type.includes('image'))throw new Error('AI matting returned invalid image');
+ onProgress(100,'done');
+ return result;
+}
 async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
  onProgress(-1,'loading');
+ try{
+  const highQualityBlob=await tryModernBackgroundRemoval(inputBlob,onProgress);
+  return highQualityBlob;
+ }catch(primaryError){
+  console.warn('High quality AI matting unavailable; using MediaPipe fallback.',primaryError);
+ }
  const segmenter=await getMediaPipeSegmenter();
  onProgress(25,'segment');
  const bitmap=await createImageBitmap(inputBlob);
