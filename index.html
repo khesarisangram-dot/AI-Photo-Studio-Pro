@@ -436,7 +436,7 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <div class="panel">
 <h3>AI Background Removal</h3>
 <button onclick="removeBackground()">✂ Remove Background Again</button>
-<small>Photo upload karte hi higher-quality AI background removal start hota hai. Pehli baar lagbhag 80 MB model download ho sakta hai; speed device aur internet par depend karti hai.</small>
+<small>Photo upload karte hi Google AI Edge MediaPipe Selfie Multiclass model background remove karta hai. Pehli baar Google model download hoga; internet aur device speed zaroori hai. Agar Google model load na ho to advanced fallback try hoga.</small>
 <div class="panel" style="margin-top:10px"><h4>✨ HD Edge Clean / Hair Refinement</h4>
 <label>Edge softness <span id="edgeFeatherLabel">0.5 px</span></label><input id="edgeFeather" type="range" min="0" max="2.5" step="0.1" value="0.5">
 <label>Edge contract / halo remove <span id="edgeContractLabel">0%</span></label><input id="edgeContract" type="range" min="0" max="35" step="1" value="0">
@@ -1387,7 +1387,10 @@ async function getMediaPipeSegmenter(){
  }
  const vision=await window.__aiPhotoVisionFilesetPromise;
  if(!mediaPipeSegmenterPromise){
-  const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite';
+  // Google AI Edge MediaPipe Selfie Multiclass: 6 confidence masks
+   // (background, hair, body-skin, face-skin, clothes, accessories).
+   // This is the Google model intended for detailed human-region segmentation.
+   const modelAssetPath='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite';
   mediaPipeSegmenterPromise=(async()=>{
    const common={runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true};
    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
@@ -1429,13 +1432,27 @@ async function tryModernBackgroundRemoval(inputBlob,onProgress){
 }
 async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalBlob=inputBlob){
  onProgress(-1,'loading');
+ let googleModelError=null;
+ try{
+  // Primary engine: Google's official MediaPipe Selfie Multiclass model.
+  // The model returns separate confidence masks for background, hair, skin,
+  // clothes and accessories. Keep the largest connected person region below.
+  const segmenter=await getMediaPipeSegmenter();
+  onProgress(25,'google-multiclass');
+  return await runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress);
+ }catch(primaryError){
+  googleModelError=primaryError;
+  console.warn('Google MediaPipe model unavailable; trying matting fallback.',primaryError);
+ }
  try{
   const highQualityBlob=await tryModernBackgroundRemoval(inputBlob,onProgress);
   return highQualityBlob;
- }catch(primaryError){
-  console.warn('High quality AI matting unavailable; using MediaPipe fallback.',primaryError);
+ }catch(fallbackError){
+  console.warn('Advanced matting fallback unavailable.',fallbackError);
+  throw new Error('Google AI load nahi hua aur fallback bhi fail hua: '+(googleModelError?.message||fallbackError?.message||'Unknown error'));
  }
- const segmenter=await getMediaPipeSegmenter();
+}
+async function runGoogleMulticlassCutout(inputBlob,originalBlob,segmenter,onProgress){
  onProgress(25,'segment');
  const bitmap=await createImageBitmap(inputBlob);
  // MediaPipe Tasks Vision ImageSegmenter expects a canvas/image source.
@@ -1457,7 +1474,17 @@ async function runFastBackgroundRemovalNow(inputBlob,onProgress=()=>{},originalB
  // person regions. Combine every non-background class so hair and clothing
  // are retained instead of selecting a single coarse person mask.
  let foreground;
- if(maskArrays.length>=2){
+ if(maskArrays.length>=6){
+  // Google Selfie Multiclass indices: 0 background, 1 hair, 2 body skin,
+  // 3 face skin, 4 clothes, 5 accessories. Combine the person classes by
+  // maximum confidence so backpack straps, hair and clothing remain included.
+  foreground=new Float32Array(maskArrays[0].length);
+  for(let c=1;c<maskArrays.length;c++){
+   const classMask=maskArrays[c];
+   for(let i=0;i<foreground.length;i++)if(classMask[i]>foreground[i])foreground[i]=classMask[i];
+  }
+ }else if(maskArrays.length>=2){
+  // Fallback for Google's two-class selfie model: mask 0 is background.
   foreground=new Float32Array(maskArrays[0].length);
   for(let i=0;i<foreground.length;i++)foreground[i]=1-maskArrays[0][i];
  }else foreground=maskArrays[0];
@@ -1555,7 +1582,7 @@ if(photoCutoutPromise)return photoCutoutPromise;
 photoCutoutPromise=(async()=>{
 if(!photo)return false;
 if(photoCutout)return true;
-status('HD multi-class AI model taiyar ho raha hai... pehli baar model download hoga.');
+status('Google AI Multiclass model taiyar ho raha hai... pehli baar model download hoga.');
 try{
 let blob=await fetch(photo.src).then(r=>r.blob());
 const originalPhotoBlob=blob;
@@ -1573,9 +1600,9 @@ try{
 }catch(preprocessError){console.warn('Image preprocessing skipped:',preprocessError);}
 let shownProgress=0;
 const result=await runFastBackgroundRemoval(blob,(pct,stage)=>{
- if(pct<0){status('HD multi-class AI model load ho raha hai...');return;}
+ if(pct<0){status('Google AI Multiclass model load ho raha hai...');return;}
  shownProgress=Math.max(shownProgress,pct);
- status('AI preparation: '+shownProgress+'%');
+ status('Google AI processing: '+shownProgress+'%');
 },originalPhotoBlob);
 status('AI mask ko HD size par refine kar rahe hain...');
 const cutoutUrl=URL.createObjectURL(result);

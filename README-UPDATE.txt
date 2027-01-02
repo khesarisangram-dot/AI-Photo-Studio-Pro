@@ -28,3 +28,12 @@ Background clarity correction (this update):
 - Removed the baked-in title strip from the affected garden/temple/wedding image files while preserving their original filenames and template links.
 - No new background designs were added and no template names were changed.
 - Sharpening can improve edge clarity but cannot recreate detail that was never present in a source image.
+
+
+GOOGLE AI BACKGROUND REMOVER UPDATE (2027-01-02)
+- Primary model: Google AI Edge MediaPipe Selfie Multiclass 256x256.
+- Uses confidence classes: background, hair, body skin, face skin, clothes, accessories.
+- Keeps the largest connected foreground person region to reduce small background people/objects.
+- If Google model loading fails, the existing advanced matting fallback is attempted.
+- First run requires internet to download the Google model and MediaPipe runtime.
+- Actual quality still depends on source photo, lighting, pose, occlusion and device/browser.
