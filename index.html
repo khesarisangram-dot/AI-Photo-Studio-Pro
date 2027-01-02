@@ -8,6 +8,7 @@
 <meta name="description" content="Free online photo editor, passport photo maker, photo KB resizer, PDF tools, typing test, Odisha job and scholarship official links, logo and poster maker.">
 <meta name="keywords" content="free photo editor, passport photo maker, photo resize KB, Odisha jobs, Odisha scholarship, typing test, PDF tools, logo maker, poster maker">
 <meta name="theme-color" content="#172554">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -853,11 +854,14 @@ footer{background:linear-gradient(120deg,#111a36,#30204f,#12394a);border-top:3px
 <!-- QR -->
 <section id="qr" class="hidden">
 <div class="panel">
-<h2>QR Code Maker</h2>
-<input id="qrText" placeholder="Enter website URL or text">
-<button onclick="makeQR()">Generate QR Code</button>
-<img id="qrImage" class="preview" alt="QR Code">
-<button onclick="downloadQR()">Download QR</button>
+<h2>QR Code Maker – Scan & Open Website</h2>
+<label>Website URL</label>
+<input id="qrText" type="url" inputmode="url" placeholder="https://example.com">
+<p class="hint">Website ka link paste karein. Scan karne par phone camera / Google Lens mein website open karne ka link dikhega.</p>
+<button onclick="makeQR()">Generate Website QR</button>
+<p id="qrMakerStatus" class="status" aria-live="polite">Website link daal kar QR generate karein.</p>
+<img id="qrImage" class="preview" alt="Website QR Code">
+<div class="tools"><button onclick="downloadQR()">Download QR PNG</button><button onclick="openQRWebsite()">Test / Open Website</button></div>
 </div>
 </section>
 
@@ -1650,7 +1654,7 @@ const bgData=[
 ['Royal Palace','photo-1518709268805-4e9042af9f23'],
 ['Snow Village','photo-1517299321609-52687d1bc55a'],
 ['Night City','photo-1519608487953-e999c86e7455'],
-['Starry Night','./background-assets/starry-night-moon.svg'],
+['Starry Night','./background-assets/starry-night-realistic.png'],
 ['Wheat Field','photo-1500382017468-9049fed747ef'],
 ['Tea Garden - Green Plantation','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1800&q=90'],
 ['Green Farm','photo-1500382017468-9049fed747ef'],
@@ -2404,21 +2408,58 @@ reader.readAsDataURL(file);
 });
 }
 
-/* QR MAKER */
+/* QR MAKER - website URL QR, local generation first, online fallback */
+let generatedQRDataURL='';
+let generatedQRTargetURL='';
 function makeQR(){
-let t=E('qrText').value.trim();if(!t)return alert('Text ya URL likhein.');
-E('qrImage').src='https://api.qrserver.com/v1/create-qr-code/?size=350x350&data='+encodeURIComponent(t);
+ const raw=E('qrText').value.trim(),img=E('qrImage'),status=E('qrMakerStatus');
+ if(!raw){alert('Website URL paste karein.');return;}
+ let target=raw;
+ if(!/^https?:\/\//i.test(target)) target='https://'+target;
+ try{
+  const u=new URL(target);
+  if(!['http:','https:'].includes(u.protocol)) throw new Error('Only website links are supported.');
+  target=u.href;
+ }catch(e){
+  status.textContent='Valid website URL likhein, jaise https://example.com';
+  alert('Sahi website URL likhein. Example: https://example.com');return;
+ }
+ generatedQRTargetURL=target;
+ E('qrText').value=target;
+ img.removeAttribute('src'); generatedQRDataURL='';
+ status.textContent='QR ban raha hai…';
+ if(typeof QRCode!=='undefined'){
+  try{
+   const holder=document.createElement('div');
+   new QRCode(holder,{text:target,width:420,height:420,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+   const finish=()=>{
+    const c=holder.querySelector('canvas'),i=holder.querySelector('img');
+    if(c) generatedQRDataURL=c.toDataURL('image/png');
+    else if(i && i.src.startsWith('data:')) generatedQRDataURL=i.src;
+    if(generatedQRDataURL){img.src=generatedQRDataURL;img.alt='QR code linking to '+target;status.textContent='Ready! Scan this QR with your phone camera or Google Lens to open the website.';}
+    else status.textContent='QR generate nahi hua. Internet connection check karein.';
+   };
+   setTimeout(finish,120);
+   return;
+  }catch(err){console.warn('Local QR generation failed:',err);}
+ }
+ img.onload=()=>{status.textContent='Ready! Phone camera ya Google Lens se scan karke website open karein.';};
+ img.onerror=()=>{status.textContent='QR library/API load nahi hua. Internet connection check karke dobara try karein.';alert('QR generate nahi hua. Internet connection check karein.');};
+ img.src='https://api.qrserver.com/v1/create-qr-code/?format=png&size=420x420&margin=12&data='+encodeURIComponent(target);
+}
+function openQRWebsite(){
+ if(!generatedQRTargetURL){alert('Pehle website QR generate karein.');return;}
+ window.open(generatedQRTargetURL,'_blank','noopener');
 }
 async function downloadQR(){
-let img=E('qrImage');
-if(!img.src||!img.naturalWidth)return alert('Pehle QR generate karein.');
-try{
-let response=await fetch(img.src),blob=await response.blob(),url=URL.createObjectURL(blob);
-let a=document.createElement('a');a.href=url;a.download='sangram-qr.png';a.click();
-setTimeout(()=>URL.revokeObjectURL(url),10000);
-}catch(e){window.open(img.src,'_blank')}
+ const img=E('qrImage');
+ if(!img.src||!img.complete||!img.naturalWidth)return alert('Pehle QR generate karein.');
+ try{
+  let data=generatedQRDataURL;
+  if(!data){const response=await fetch(img.src);if(!response.ok)throw new Error('Download failed');const blob=await response.blob();data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);});}
+  const a=document.createElement('a');a.href=data;a.download='website-qr-code.png';document.body.appendChild(a);a.click();a.remove();
+ }catch(e){window.open(img.src,'_blank');}
 }
-
 
 /* ADDITIONAL STUDIO TOOLS */
 function saveCanvas(id,name){const c=E(id);if(!c||!c.toDataURL)return;const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=name;a.click();}
